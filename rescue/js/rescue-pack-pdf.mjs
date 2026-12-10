@@ -1,4 +1,4 @@
-// Rellony Rescue — the Rescue plan: Rellony's own document that goes with the owner's official SFBB pack.
+// Rellony — your plan (formerly the Rescue plan): Rellony's own document that goes with the owner's official SFBB pack.
 //   import { buildDocDefinition } from "./pack-pdf.mjs";
 //   const pack = buildPack(bank, library, input, fieldmap);
 //   const fill = buildFill(bank, fieldmap, input, pack);          // the same fill that went into the official pack
@@ -106,10 +106,10 @@ export function pointerText(s) {
 // ---------------------------------------------------------------- what Rellony does and doesn't (same wording as the website)
 const SCOPE_DOES = [
   "the FSA's own Safer food, better business for caterers pack, filled in on your device from your answers — you check it, finish it and sign it;",
-  "this Rescue plan: where you stand, a 4-week plan of the gaps in your answers, and where each fix goes in your SFBB pack;",
+  "this plan: where you stand, a 4-week plan of the gaps in your answers, and where each fix goes in your SFBB pack;",
   "an allergen matrix to fill in, and an optional daily fridge and freezer log;",
   "your private pack page, where you tick off your steps as you go;",
-  "answers to your emails about using your plan and your SFBB pack (rescue@rellony.com) within 2 working days, until support ends.",
+  "answers to your emails about using your plan and your SFBB pack (rescue@rellony.com) within 2 working days, for 30 days after your pack is released.",
 ];
 const SCOPE_DOESNT = [
   "visit or inspect your premises, or check the work you do;",
@@ -122,7 +122,7 @@ const SCOPE_DOESNT = [
 ];
 function scopeBox(pack) {
   const pr = pack.meta.programme;
-  const dates = pr ? `Your dates: programme ${fmtDate(pr.day0)} to ${fmtDate(pr.endsAt)} · email support until ${fmtDate(pr.supportEndsAt)} · this plan and its tools stay available until ${fmtDate(pr.accessUntil)}.` : null;
+  const dates = pr ? `Your dates: 4-week plan ${fmtDate(pr.day0)} to ${fmtDate(pr.endsAt)} · email support until ${fmtDate(pr.supportEndsAt)} · this plan and its tools stay available until ${fmtDate(pr.accessUntil)}.` : null;
   return {
     table: { widths: ["*"], body: [[{ stack: [
       { text: "What Rellony does — and doesn't", bold: true, margin: [0, 0, 0, 4] },
@@ -143,10 +143,10 @@ function cover(pack) {
   const pr = pack.meta.programme;
   const hasLetter = (pack.findings || []).length > 0;
   const parts = [
-    { text: "RELLONY RESCUE · YOUR 4-WEEK PLAN", style: "kicker", margin: [0, 110, 0, 6] },
+    { text: "RELLONY · YOUR 4-WEEK PLAN", style: "kicker", margin: [0, 110, 0, 6] },
     { text: t(b.name || "Your business"), style: "title" },
     p([b.address, b.postcode].filter(Boolean).join(", "), { margin: [0, 2, 0, 16] }),
-    p(`Made from your answers${hasLetter ? " and what you told us your council's letter says" : ""}. Prepared ${fmtDate(pack.meta.packDate)}${pr ? ` · programme ${fmtDate(pr.day0)} to ${fmtDate(pr.endsAt)}` : ""}.`, { color: C.muted }),
+    p(`Made from your answers${hasLetter ? " and what you told us your council's letter says" : ""}. Prepared ${fmtDate(pack.meta.packDate)}${pr ? ` · 4-week plan ${fmtDate(pr.day0)} to ${fmtDate(pr.endsAt)}` : ""}.`, { color: C.muted }),
     framed([
       { text: "Two documents, one food safety system", bold: true, margin: [0, 0, 0, 6] },
       { columns: [
@@ -159,7 +159,7 @@ function cover(pack) {
       { columns: [
         { width: 18, text: "2", style: "bigNum" },
         { stack: [
-          { text: "This Rescue plan", bold: true },
+          { text: "This plan", bold: true },
           p("From Rellony: where you stand, what to fix over the next 4 weeks, and where each fix goes in your SFBB pack. Rellony made this plan; the FSA did not."),
         ] },
       ] },
@@ -167,11 +167,35 @@ function cover(pack) {
     p("Start with the steps marked TODAY on the plan, then work through the weeks. Keep this plan with your SFBB pack in the kitchen.", { margin: [0, 14, 0, 0] }),
     { toc: { title: { text: "In this plan", style: "h3", margin: [0, 18, 0, 4] }, textStyle: "p", numberStyle: "p" } },
   ];
-  if (b.fictional) parts.push({ text: "SAMPLE — fictional business, invented answers. Council details are real.", style: "warnBox", margin: [0, 26, 0, 0] });
+  if (b.fictional) parts.push({ text: `SAMPLE — fictional business, invented answers.${pack.council ? " Council details are real." : ""}`, style: "warnBox", margin: [0, 26, 0, 0] });
   return parts;
 }
 
 // ---------------------------------------------------------------- where you stand
+// Per context (SFBB Phase 1b, decided 10 Dec 2026 — drafts for Giorgi's approval): new — not inspected yet;
+// keep — rated 3 to 5, or not sure; revisit — rated 1 or 2. A pack made before generator 1.4.0 has no
+// context and reads as before. A new business never sees "Your scores were not available".
+const KEEP_LINE = (r) => `${Number.isInteger(r) ? `Your current rating is ${r}. ` : ""}Keeping or raising it means showing the officer, at your next routine inspection, that your written system is in use every day — that is what this plan helps you do.`;
+function standingWithoutScores(pack) {
+  const context = pack.meta?.context;
+  const b = pack.business || {};
+  const r = Number.isInteger(pack.fsa?.rating) ? pack.fsa.rating : Number.isInteger(b.rating) ? b.rating : null;
+  if (context === "new") {
+    return [p("Your business hasn't been inspected yet, so it has no food hygiene rating or scores. At the first inspection, the officer scores the three areas below — hygienic food handling, structure and cleanliness, and confidence in management — and the scores decide the rating. This plan helps you have your written system in place, and in use every day, before then.")];
+  }
+  if (!context) return [p("Your scores were not available when this plan was made.")];
+  const out = [];
+  if (r === null) {
+    out.push(p("You weren't sure of your current rating, so this plan doesn't show it. It's on the sticker, in the letter the council sent after the inspection, and on ratings.food.gov.uk."));
+  } else if (pack.meta?.ratingSource === "fhrs") {
+    out.push(p(`Your current rating on the FSA's public listing is ${r}. The listing doesn't show the three scores behind it: they are in the letter or report the council sent after the inspection.`));
+  } else {
+    out.push(p(`You told us your current rating is ${r}. We don't have the three scores behind it: they are in the letter or report the council sent after the inspection.`));
+  }
+  if (context === "keep") out.push(p(KEEP_LINE(null)));
+  return out;
+}
+
 function whereYouStand(pack) {
   const out = [h1("Where you stand", NEW)];
   const f = pack.fsa;
@@ -194,11 +218,12 @@ function whereYouStand(pack) {
     if (pack.meta?.ratingSource === "fhrs") {
       out.push(small("Rating and scores from the Food Standards Agency's public ratings (ratings.food.gov.uk), used under the Open Government Licence v3.0.", { margin: [0, 2, 0, 10] }));
     }
+    if (pack.meta?.context === "keep") out.push(p(KEEP_LINE(f.rating)));
   } else {
-    out.push(p("Your scores were not available when this plan was made."));
+    out.push(...standingWithoutScores(pack));
   }
   out.push(h3("What 'confidence in management' looks for"));
-  out.push(p("The FSA's guidance for officers says this score is not only about documents: officers also weigh your food safety knowledge, how well you understand the hazards and control them, your attitude to food safety and your track record. A score of 20 describes things like insufficient food safety knowledge, a poor appreciation of hazards and controls, inadequate food safety procedures (for example Safer food, better business) or little progress since the last inspection, and staff not suitably trained. A score of 10 describes satisfactory procedures, or satisfactory progress towards them, with the significant hazards understood and controlled, records generally kept and staff generally trained. Your SFBB pack gives you the written procedures; using them every day, and making sure you and your staff understand them, is what an officer looks for."));
+  out.push(p("The FSA's guidance for officers says this score is not only about documents: officers also weigh your food safety knowledge, how well you understand the hazards and control them, your attitude to food safety and your track record. A score of 20 describes things like insufficient food safety knowledge, a poor appreciation of hazards and controls, inadequate food safety procedures (for example Safer food, better business) or, for a business inspected before, little progress since the last inspection, and staff not suitably trained. A score of 10 describes satisfactory procedures, or satisfactory progress towards them, with the significant hazards understood and controlled, records generally kept and staff generally trained. Your SFBB pack gives you the written procedures; using them every day, and making sure you and your staff understand them, is what an officer looks for."));
   out.push(small("Source: FHRS Brand Standard — confidence in management guidance and score descriptions, paraphrased.", { margin: [0, 2, 0, 6] }));
   // The council's fee and how to ask for a re-visit: only for a re-visit in England (decision 4, 10 Dec 2026).
   // A pack made before generator 1.4.0 has no meta.feeBlock and keeps the block as it was.
@@ -277,7 +302,7 @@ function howToUse(pack, fill) {
 function plan(pack) {
   const hasLetter = (pack.findings || []).length > 0;
   const out = [h1("Your 4-week plan", NEW),
-    p(`Every gap found in your answers${hasLetter ? " (and in your inspection letter, as you told us)" : ""} is listed here once, by topic, in our practical wording of official guidance — mainly the FSA's Safer food, better business. If your officer told you something different, follow the officer. Tick each step when done and write the date; keep photos and receipts as evidence.`),
+    p(`Every gap found in your answers${hasLetter ? " (and in your inspection letter, as you told us)" : ""} is listed here once, by topic, in our practical wording of official guidance — mainly the FSA's Safer food, better business. If your council's officer tells you something different, follow the officer. Tick each step when done and write the date; keep photos and receipts as evidence.`),
     p([{ text: "Your SFBB pack: ", bold: true }, "under each topic, the safe method it belongs to. Where a step says 'When this is done: tick Yes on page …', we left that box blank because your answers showed a gap — tick it only when the step really is done."], { margin: [0, 2, 0, 0] })];
   if (!pack.plan.items.length) {
     out.push(framed([p("Your answers showed no gaps to fix. Follow the weekly routine below, use your SFBB pack every day, and keep it up to date when anything in your kitchen changes.")], C.accent, [0, 10, 0, 0]));
@@ -392,7 +417,7 @@ function about(pack) {
   return [h1("About this plan", { pageBreak: "before", pageOrientation: "portrait" }),
     p(pack.meta.attribution),
     p(`Safer food, better business for caterers: ${pack.meta.sourcePage}`),
-    p(`This plan was made by Rellony's software, using fixed rules, from your answers${hasLetter ? " (and what you told us your council's letter says)" : ""}. No one from Rellony has seen or assessed your premises. It is information to help you comply, not legal advice, and it cannot guarantee any food hygiene rating — the officer decides at inspection. Where your officer's instructions differ from this plan, follow the officer.`),
+    p(`This plan was made by Rellony's software, using fixed rules, from your answers${hasLetter ? " (and what you told us your council's letter says)" : ""}. No one from Rellony has seen or assessed your premises. It is information to help you comply, not legal advice, and it cannot guarantee any food hygiene rating — the officer decides at inspection. Where an officer's instructions differ from this plan, follow the officer.`),
     p("Your SFBB pack is the FSA's own PDF from GOV.UK, unaltered: only its form boxes were filled in, on your device, from your answers. You, as the food business operator, are responsible for checking that it describes what really happens in your kitchen, completing it and following it."),
     p("Allergen information is never decided by Rellony or by software: fill in the allergen matrix from your own recipes and labels."),
     scopeBox(pack),
@@ -406,8 +431,8 @@ export function buildDocDefinition(pack, fill = null) {
     pageSize: "A4",
     pageOrientation: "portrait",
     pageMargins: [40, 46, 40, 46],
-    info: { title: `${name} — Rescue plan`, author: "Rellony", subject: "4-week plan to go with the owner's Safer food, better business pack" },
-    header: (page) => (page === 1 ? null : { columns: [{ text: `${name} — Rescue plan`, style: "hdr" }, { text: "Keep with your SFBB pack", style: "hdr", alignment: "right" }], margin: [40, 20, 40, 0] }),
+    info: { title: `${name} — your plan`, author: "Rellony", subject: "4-week plan to go with the owner's Safer food, better business pack" },
+    header: (page) => (page === 1 ? null : { columns: [{ text: `${name} — your plan`, style: "hdr" }, { text: "Keep with your SFBB pack", style: "hdr", alignment: "right" }], margin: [40, 20, 40, 0] }),
     footer: (page, pages) => ({ columns: [
       { text: "Made by Rellony from your answers. Not produced or endorsed by the Food Standards Agency.", style: "ftr", width: "*" },
       { text: `${page} / ${pages}`, style: "ftr", alignment: "right", width: 50 },

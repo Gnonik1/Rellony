@@ -8,7 +8,7 @@ import { busy, linkAgain, problem, scoreCard, show } from "./cards.js";
 import { checkout } from "./checkout.js";
 import { GET, item, NOT } from "./scope.js";
 import { h, hairline, newTab, skeleton, stickyBar } from "./dom.js";
-import { fmt, phrases, say } from "./text.js";
+import { fmt, money, phrases, say } from "./text.js";
 
 // where the free check sends a visitor with something unanswered: F1's steps and F2, or (a website
 // visitor, SFBB Phase 1a) the business screens — B1 where it is and whether it was inspected, B2 its rating
@@ -91,8 +91,11 @@ function scopeSection(counts) {
       h("div", {}, h("h3", {}, "What Rellony does not do"), h("ul", {}, NOT.map(item)))),
     h("p", { class: "rx-sample" },
       h("a", { href: "/rescue/sample.pdf", target: "_blank", rel: "noopener" }, "See a sample plan (PDF)", newTab()),
-      fmt(" — "), em("our Rescue plan for a fictional business")));
+      fmt(" — "), em("our plan for a fictional new business")));
 }
+
+// The price as the server gives it (settings.price_gbp): the one place the pages take it from (Phase 1b, C5)
+const pounds = (price) => `£${money(price)}`;
 
 function pricePanel(v) {
   const exit = h("div", { class: "rx-exit" });
@@ -101,18 +104,18 @@ function pricePanel(v) {
   exit.append(ask);
   return h("section", { class: "panel rx-price", id: "price", "aria-labelledby": "h-price" },
     h("div", { class: "rx-price__head rx-olive" },
-      h("h2", { id: "h-price" }, h("span", {}, fmt("Build your full system —")), " ", h("span", { class: "price__figure" }, "£79")),
+      h("h2", { id: "h-price" }, h("span", {}, fmt("Build your full system —")), " ", h("span", { class: "price__figure" }, pounds(v.price))),
       h("ul", { class: "rx-price__points" },
         h("li", {}, fmt("About 12 more minutes of questions")),
-        h("li", {}, fmt("Your pack the same day — we check our first orders by hand, so allow up to 24 hours")),
-        h("li", {}, fmt("£79 in total — we don't add VAT or any other charge")))),
-    checkout({ code, businessName: v.businessName, onPaid: paidScreen }),
+        h("li", {}, fmt("Your pack as soon as you finish — our software checks it first")),
+        h("li", {}, fmt(`${pounds(v.price)} in total — we don't add VAT or any other charge`)))),
+    checkout({ code, businessName: v.businessName, price: v.price, onPaid: (paid) => paidScreen({ ...paid, price: v.price }) }),
     exit);
 }
 
 // ---------------------------------------------------------------- after payment (page copy §7)
-function paidScreen({ ref, email }) {
-  document.title = "Payment received · Rellony Rescue";
+function paidScreen({ ref, email, price }) {
+  document.title = "Payment received · Rellony";
   document.querySelector(".rx-sticky")?.remove();
   const title = h("h1", { class: "rx-h1", tabindex: "-1" }, "Payment received");
   show(h("div", { class: "rx-done" },
@@ -122,7 +125,7 @@ function paidScreen({ ref, email }) {
       h("p", { class: "rx-action__lead" }, fmt("Let's finish your system — about 12 minutes. Your answers save as you go.")),
       h("a", { class: "btn", href: "/rescue/q/", id: "main-action" }, "Finish your system"),
       h("p", { class: "btn-note" }, fmt(`We've emailed a private link to ${email} so you can carry on later on any device.`))),
-    h("p", { class: "rx-done__ref rx-fine" }, phrases(`Order ${ref} · £79 · PayPal emails you its own receipt`))));
+    h("p", { class: "rx-done__ref rx-fine" }, phrases(`Order ${ref} · ${pounds(price)} · PayPal emails you its own receipt`))));
   scrollTo(0, 0);
   title.focus({ preventScroll: true });
 }
@@ -132,9 +135,9 @@ function boughtScreen(v) {
   // this browser holds the order's private link: straight to the pack page (it opens the questions
   // while they're unfinished)
   if (orderLink.get()) { location.replace("/p/"); return; }
-  document.title = "Already bought · Rellony Rescue";
+  document.title = "Already bought · Rellony";
   show(h("div", { class: "rx-done" },
-    h("h1", { class: "rx-h1", tabindex: "-1" }, fmt("You've already bought Rellony Rescue")),
+    h("h1", { class: "rx-h1", tabindex: "-1" }, fmt("You've already bought your pack")),
     v.businessName ? h("p", { class: "rx-lede" }, fmt(`For ${v.businessName}`)) : null,
     hairline(),
     h("section", { class: "panel rx-action rx-olive", "aria-label": "Your private link" },
@@ -184,7 +187,7 @@ function exitQuestion(box) {
 }
 
 function freeCheck(v) {
-  document.title = "Your free check · Rellony Rescue";
+  document.title = "Your free check · Rellony";
   const officer = officerSection(v.profileGaps);
   const price = pricePanel(v);
   // a visitor from the website has no letter, so no published scores: no score card or rule
@@ -201,7 +204,7 @@ function freeCheck(v) {
       h("div", { class: "rx-stack rx-aside" }, price)));
 
   // the phone's bar: from the start, hidden while the price panel (or the footer) is on screen
-  const jump = h("a", { class: "btn", href: "#price" }, fmt("Build your full system — £79"));
+  const jump = h("a", { class: "btn", href: "#price" }, fmt(`Build your full system — ${pounds(v.price)}`));
   const bar = h("div", { class: "rx-sticky", hidden: true }, jump);
   document.body.append(bar);
   stickyBar(bar, { hide: [price] });
@@ -225,10 +228,10 @@ const REFER = {
 function refer(v) {
   const r = REFER[v.gate] ?? REFER.G2;
   const council = v.council || "your council";
-  document.title = fmt(`${r.h1} · Rellony Rescue`);
+  document.title = fmt(`${r.h1} · Rellony`);
   const message = r.text
     ? h("p", {}, fmt(r.text(council)))
-    : h("p", {}, fmt("Rellony Rescue is built on the FSA's pack for caterers. For shops, manufacturers and care settings there are other "),
+    : h("p", {}, fmt("Rellony is built on the FSA's pack for caterers. For shops, manufacturers and care settings there are other "),
       em("Safer food, better business"), fmt(" packs — start with your council's food team. You haven't been charged."));
   // a rating of 0 the website visitor gave or picked can be changed (a mistap, the wrong listing); a letter's can't
   const change = r.change ?? (v.gate !== "G1" ? null : v.ratingSource === "self" ? "rating" : v.ratingSource === "fhrs" ? "find" : null);

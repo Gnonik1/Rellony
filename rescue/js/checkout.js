@@ -10,10 +10,9 @@
 import { call, orderLink, session, sleep } from "./api.js";
 import { PAYPAL } from "./config.js";
 import { h, newTab } from "./dom.js";
-import { fmt } from "./text.js";
+import { fmt, money } from "./text.js";
 
-export const TERMS_VERSION = "1.1";
-const AMOUNT = "79.00";
+export const TERMS_VERSION = "1.2";
 
 // ---------------------------------------------------------------- an email address that looks mistyped
 // The usual slips in the big providers' names ("gmial.com", "hotmail.co"): suggested in the order
@@ -72,8 +71,10 @@ function loadSdk() {
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---------------------------------------------------------------- the checkout
-// { code, businessName, onPaid({ ref, email }) } → the paper under the price panel's olive head
-export function checkout({ code, businessName, onPaid }) {
+// { code, businessName, price, onPaid({ ref, email }) } → the paper under the price panel's olive head. The price is
+// the server's (settings.price_gbp, through the free check): shown here and handed to PayPal's eligibility check
+// only — the order's amount is the database's.
+export function checkout({ code, businessName, price, onPaid }) {
   const website = !code;
   const box = h("div", { class: "rx-pay", id: "pay" });
   let email = "";
@@ -92,7 +93,7 @@ export function checkout({ code, businessName, onPaid }) {
     const form = h("form", { class: "rx-pay__form", novalidate: true },
       website ? h("div", { class: "field" },
         h("label", { for: "pay-business" }, "Your business name"),
-        h("p", { class: "hint", id: "pay-business-hint" }, fmt("As it's shown on your food hygiene rating")),
+        h("p", { class: "hint", id: "pay-business-hint" }, fmt("As registered with your council")),
         bizInput) : null,
       h("div", { class: "field" },
         h("label", { for: "pay-email" }, "Where should we send your pack?"),
@@ -114,7 +115,7 @@ export function checkout({ code, businessName, onPaid }) {
       const b = bizInput ? bizInput.value.trim().replace(/\s+/g, " ") : business;
       const t = cleanVat(vatInput.value);
       let first = null;
-      if (bizInput && b.length < 2) { fieldError(bizInput, "Enter your business name, as it's shown on your food hygiene rating"); first ??= bizInput; }
+      if (bizInput && b.length < 2) { fieldError(bizInput, "Enter your business name, as registered with your council"); first ??= bizInput; }
       if (!v) { fieldError(emailInput, "Enter your email address, like name@business.co.uk"); first ??= emailInput; }
       else if (!looksLikeEmail(v)) { fieldError(emailInput, "Check the email address — it should look like name@business.co.uk"); first ??= emailInput; }
       if (t === null) { fieldError(vatInput, "Check the VAT number — it should look like GB123456789, or leave it empty"); first ??= vatInput; }
@@ -142,8 +143,8 @@ export function checkout({ code, businessName, onPaid }) {
     const editUrl = `/rescue/start/${code ? `?c=${code}` : ""}#2`;
     const summary = h("div", { class: "rx-well rx-summary", id: "pay-summary", tabindex: "-1", "aria-labelledby": "pay-summary-h" },
       h("p", { class: "rx-summary__h", id: "pay-summary-h" }, "Your order"),
-      h("p", {}, fmt("You're buying "), h("strong", {}, "Rellony Rescue"), " for ", h("strong", {}, business)),
-      h("p", {}, h("strong", {}, "£79 in total"), fmt(" — no VAT or any other charge")),
+      h("p", {}, fmt("You're buying "), h("strong", {}, "the Rellony SFBB pack"), " for ", h("strong", {}, business)),
+      h("p", {}, h("strong", {}, `£${money(price)} in total`), fmt(" — no VAT or any other charge")),
       vat ? h("p", { class: "rx-summary__vat" }, fmt("Your VAT number: "), h("strong", {}, vat)) : null,
       h("p", { class: "rx-summary__email" }, fmt("Your confirmation and private link go to "), addr, " ", change),
       fix,
@@ -188,7 +189,7 @@ export function checkout({ code, businessName, onPaid }) {
         // sandbox only: test as a buyer in the UK from wherever the test runs (Giorgi tests from Tbilisi)
         ...(PAYPAL.env === "sandbox" ? { testBuyerCountry: "GB" } : {}),
       });
-      methods = await instance.findEligibleMethods({ currencyCode: "GBP", amount: AMOUNT });
+      methods = await instance.findEligibleMethods({ currencyCode: "GBP", amount: Number(price).toFixed(2) });
     } catch {
       const again = h("button", { type: "button", class: "btn btn--secondary" }, "Try again");
       again.addEventListener("click", () => { area.replaceChildren(payLoading()); setUpPayPal(area, status, s3, s3Tile); });

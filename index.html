@@ -180,13 +180,14 @@
 <main id="main">
 
   <!-- ============================ RELLONY RESCUE ============================ -->
-  <!-- For food businesses rated 1: a short way in, so a letter's recipient who types rellony.com finds it -->
-  <aside class="rescue-band" aria-label="Rellony Rescue">
+  <!-- For food businesses: a short way in, so a letter's recipient who types rellony.com finds it too
+       (SFBB Phase 1b: the name, and words for a business never inspected — Giorgi's headline, 10 Dec 2026) -->
+  <aside class="rescue-band" aria-label="Rellony for food businesses">
     <div class="shell rescue-band__inner">
       <div>
-        <p class="rescue-band__eyebrow">Rellony Rescue · for food businesses in England</p>
-        <p class="rescue-band__h">Rated 1 for food hygiene?</p>
-        <p class="rescue-band__sub">We fill in the FSA’s own <em>Safer food, better business</em> pack from your answers and give you a four-week plan to fix every gap.</p>
+        <p class="rescue-band__eyebrow">Rellony for food businesses · England and Wales</p>
+        <p class="rescue-band__h">Your Safer food, better business pack&nbsp;— filled in for your kitchen</p>
+        <p class="rescue-band__sub">We fill in the FSA’s own <em>Safer food, better business</em> pack from your answers and give you a 4‑week plan to fix every gap.</p>
       </div>
       <div class="rescue-band__actions">
         <a class="rescue-band__go" href="/rescue/start/">Check your business free</a>
@@ -200,6 +201,22 @@
       </div>
     </div>
   </aside>
+  <script>
+    /* SFBB Phase 1b: the campaign tags of the link that brought a visitor here (an advert's utm_source,
+       utm_medium, utm_campaign, and gclid for later) go on in "Check your business free", so the start
+       page can keep them with the visitor's session. In the link only: no cookie, no storage. */
+    (function () {
+      try {
+        var q = new URLSearchParams(location.search), keep = new URLSearchParams();
+        ['utm_source', 'utm_medium', 'utm_campaign', 'gclid'].forEach(function (k) {
+          var v = (q.get(k) || '').trim();
+          if (v) keep.set(k, v.slice(0, k === 'gclid' ? 200 : 100));
+        });
+        var go = document.querySelector('.rescue-band__go');
+        if (go && keep.toString()) go.href = '/rescue/start/?' + keep.toString();
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- ============================ HERO + FORM ============================ -->
   <section class="hero">

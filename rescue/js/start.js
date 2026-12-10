@@ -11,7 +11,7 @@
 //            `business`, never from this page; optional after "Not yet"
 //   #rating  the rating the owner tells us, when it isn't listed, the listing shows none, or the lookup fails
 // A rating of 0, from either, stops at once. A letter's business is the letter's: these screens never show.
-import { call, normaliseCode, rawCode, session, sleep, startSession } from "./api.js";
+import { call, campaignTags, normaliseCode, rawCode, session, sleep, startSession } from "./api.js";
 import { busy, problem, show } from "./cards.js";
 import { h, newTab, skeleton, toast } from "./dom.js";
 import { applyVisibility, firstField, readAnswer, renderQuestion, showError } from "./questions.js";
@@ -26,7 +26,7 @@ const STEPS = [
 ];
 // The website visitor's business screens (drafts, for Giorgi's approval — SFBB Phase 1a)
 const SCREENS = {
-  where: { title: "Your business", sub: "Where it is, and whether it has been inspected", lead: "Free · about 3 minutes · no account" },
+  where: { title: "Your business", sub: "Where it is, and whether it has been inspected", lead: "Free · about 4 minutes · no account" },
   find: { title: "Find your business", sub: { yes: "We'll use the rating the FSA publishes for it", not_yet: "If the council has listed it already, we'll use the FSA's record — or skip this" } },
   rating: { title: "Your food hygiene rating", sub: "As the officer gave it" },
 };
@@ -111,7 +111,7 @@ async function business(body) {
 
 function frame(title, sub, lead, body, { focus = true } = {}) {
   const h1 = h("h1", { class: "rx-h1", tabindex: "-1" }, h("span", { class: "vh" }, "Step 1 of 5: "), fmt(title));
-  document.title = fmt(`${title} · Rellony Rescue`);
+  document.title = fmt(`${title} · Rellony`);
   show(h("div", { class: "rx-flow rx-screen" },
     h("ol", { class: "rx-progress", "aria-label": "Your free check" },
       PROGRESS.map((p, i) => h("li", { "aria-current": i === 0 ? "step" : null }, h("span", {}, fmt(p))))),
@@ -393,7 +393,7 @@ function renderStep(step, { focus = true } = {}) {
     h("div", { class: "rx-form__foot" }, submit, back ? h("a", { class: "backlink", href: back }, "Back") : null));
 
   const title = h("h1", { class: "rx-h1", tabindex: "-1" }, h("span", { class: "vh" }, `Step ${step} of 5: `), fmt(s.title));
-  document.title = fmt(`${s.title} · Rellony Rescue`);
+  document.title = fmt(`${s.title} · Rellony`);
   // the note "Free · about 3 minutes" is the first screen's: a website visitor saw it on #where
   const lead = s.lead && (code || step > 1) ? s.lead : null;
   show(h("div", { class: "rx-flow rx-screen" },
@@ -507,7 +507,7 @@ async function load() {
   code = typed ? normaliseCode(typed) : null;
   if (typed && !code) { location.replace(`/r/?c=${encodeURIComponent(typed)}`); return; }
   busy(skeleton());
-  const [r, b] = await Promise.all([startSession(code), bank ?? loadBank()]);
+  const [r, b] = await Promise.all([startSession(code, campaignTags()), bank ?? loadBank()]);
   if (r.status === 404) { location.replace(`/r/?c=${code}`); return; }
   if (r.status === 410) { expired(); return; }
   if (!(r.status === 200 || r.status === 201) || !b) { problem(load); return; }

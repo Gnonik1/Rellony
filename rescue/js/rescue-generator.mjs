@@ -30,18 +30,16 @@ const addDays = (iso, n) => { const d = new Date(iso + "T00:00:00Z"); d.setUTCDa
 const addMonths = (iso, n) => { const d = new Date(iso + "T00:00:00Z"); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 10); };
 
 /**
- * Programme dates from the day the pack is released (day 0).
- * Weekly emails on days 3, 7, 14, 21; final email + self-check on day 28 (programme ends);
- * email support until day 35; pack and tools available for 12 months.
+ * The dates of a pack, from the day it is released (day 0), as Terms 1.2 promises them (SFBB Phase 1b,
+ * decided 10 Dec 2026): the 4-week plan runs to day 28; email support for 30 days (to day 30); the pack
+ * and its tools stay available for 12 months. No programme emails or self-check (never built).
  */
 export function programmeDates(day0) {
   if (!day0 || !/^\d{4}-\d{2}-\d{2}$/.test(day0)) return null;
   return {
     day0,
-    emails: [3, 7, 14, 21, 28].map((n) => ({ day: n, date: addDays(day0, n) })),
-    selfCheckDay: addDays(day0, 28),
     endsAt: addDays(day0, 28),
-    supportEndsAt: addDays(day0, 35),
+    supportEndsAt: addDays(day0, 30),
     accessUntil: addMonths(day0, 12),
   };
 }
@@ -512,7 +510,7 @@ export function buildPack(bank, library, input, fieldmap = null) {
 
   return {
     meta: {
-      generator: "rellony-rescue-generator 1.4.0",
+      generator: "rellony-rescue-generator 1.5.0",
       bankVersion: bank.version,
       packDate: input.packDate,
       context,

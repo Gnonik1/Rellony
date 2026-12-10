@@ -8,7 +8,7 @@ import { fmt, longDate, money, phrases } from "./text.js";
 
 // ---------------------------------------------------------------- the code box
 function codeBox(typed, unknown) {
-  document.title = "Got our letter? · Rellony Rescue";
+  document.title = "Got our letter? · Rellony";
   const error = h("p", { class: "form-error", id: "code-error", role: "alert" }, fmt("We can't find that code — check it against your letter (4 or 5 letters and numbers)"));
   const input = h("input", {
     type: "text", id: "code", name: "c", value: typed ?? "", maxlength: "5", autocomplete: "off",
@@ -57,7 +57,7 @@ function councilCard(p) {
 
 function render(p) {
   const name = p.businessName;
-  document.title = fmt(`${name} — your food hygiene scores · Rellony Rescue`);
+  document.title = fmt(`${name} — your food hygiene scores · Rellony`);
   const start = `/rescue/start/?c=${p.code}`;
   const h1 = p.r10 > 1 ? `${name}: one score is holding you at 1` : `${name}, here's where you stand`;
 
@@ -108,8 +108,8 @@ function render(p) {
 // the link emailed again to the address used to pay.
 function boughtCard(p) {
   const held = orderLink.get();
-  return h("section", { class: "panel rx-action rx-olive", "aria-label": "Rellony Rescue" },
-    h("p", { class: "rx-action__lead" }, fmt("You've bought Rellony Rescue for this business")),
+  return h("section", { class: "panel rx-action rx-olive", "aria-label": "Your pack" },
+    h("p", { class: "rx-action__lead" }, fmt("You've bought your pack for this business")),
     held
       ? h("a", { class: "btn", href: "/p/", id: "main-action" }, "Open your pack page")
       : [h("p", { class: "btn-note btn-note--top" }, fmt("Your questions and your pack page open from the private link we emailed to the address used to pay")),

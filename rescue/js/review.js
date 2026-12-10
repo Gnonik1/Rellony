@@ -1,7 +1,7 @@
 // /rescue/review/ — Giorgi's page for one order (brief §0g D7, D8): opened from the review email by a
 // signed link https://rellony.com/rescue/review/#t=… (valid 7 days; an expired one can ask for a new one).
 // The quality hold (the first 10 orders) and any order the checks held come here: Approve releases the
-// pack with today as day 0 (the checks run again first); Refund refunds £79 through PayPal with a reason
+// pack with today as day 0 (the checks run again first); Refund refunds the order's amount through PayPal with a reason
 // the owner is told. The token stays in this tab only (sessionStorage), and leaves the address bar.
 import { call } from "./api.js";
 import { problem, show } from "./cards.js";
@@ -30,7 +30,7 @@ function row(label, value) { return h("div", { class: "rx-sum__row" }, h("dt", {
 let flash = null;
 
 function render(d) {
-  document.title = `Review ${d.ref} · Rellony Rescue`;
+  document.title = `Review ${d.ref} · Rellony`;
   const status = h("div", { role: "status", "aria-live": "polite" }, flash ? h("p", { class: "rx-well" }, flash) : null);
   flash = null;
   // the quality hold counts down when an order is approved: this order, then the rest (as the review email says)
@@ -39,6 +39,8 @@ function render(d) {
     ? `This order, then ${hold - 1} more` : `${hold} more ${hold === 1 ? "order" : "orders"}`;
   const facts = h("section", { class: "rx-card rx-sum rx-review__facts" }, h("dl", {},
     row("Business", d.businessName), row("Email", d.email), row("Letter code", d.code), row("Council", d.council),
+    // evidence of business status (SFBB Phase 1b, C8): the VAT number if given, the address from the FSA listing
+    row("VAT number", d.vatNumber), row("Address", d.businessAddress),
     row("Status", d.status), row("Paid", `${day(d.paidAt)} · £${d.amount} · ${d.method ?? ""}`), row("Finished questions", day(d.finishedAt)),
     row("Held by the checks", d.heldReasons?.length ? d.heldReasons.join(", ") : "No"),
     row("Quality hold", holdText),
@@ -50,9 +52,9 @@ function render(d) {
   const actions = [];
   const p = d.pack?.pack;
   if (p) {
-    const pdf = h("button", { type: "button", class: "btn btn--secondary" }, "Download the Rescue plan (PDF)");
+    const pdf = h("button", { type: "button", class: "btn btn--secondary" }, "Download the plan (PDF)");
     pdf.addEventListener("click", async () => {
-      try { (await loadPdfmake()).createPdf(buildDocDefinition(p, d.pack.fill)).download(`Rescue plan — ${d.ref}.pdf`); }
+      try { (await loadPdfmake()).createPdf(buildDocDefinition(p, d.pack.fill)).download(`Plan — ${d.ref}.pdf`); }
       catch { status.replaceChildren(h("p", { class: "form-error" }, "The PDF didn't load — try again")); }
     });
     parts.push(h("section", { class: "rx-card" },
@@ -90,12 +92,12 @@ function refundForm(d, status) {
   const noteField = h("div", { class: "field", hidden: true }, h("label", { for: "refund-note" }, "The reason the owner will read (at least 10 characters)"), note);
   select.addEventListener("change", () => { noteField.hidden = select.value !== "other"; });
   const sure = h("input", { type: "checkbox", id: "refund-sure" });
-  const go = h("button", { type: "submit", class: "btn btn--secondary" }, `Refund £${d.amount ?? 79}`);
+  const go = h("button", { type: "submit", class: "btn btn--secondary" }, `Refund £${d.amount}`);
   const form = h("form", { class: "rx-card", novalidate: true },
     h("h2", {}, "Refund this order"),
     h("div", { class: "field" }, h("label", { for: "refund-reason" }, "Reason (the owner reads it in the refund email)"), select),
     noteField,
-    h("label", { class: "rx-option", for: "refund-sure" }, sure, h("span", { class: "rx-tile__text" }, fmt(`I've checked: refund the full £${d.amount ?? 79} to ${d.businessName} through PayPal. This stops the programme emails.`))),
+    h("label", { class: "rx-option", for: "refund-sure" }, sure, h("span", { class: "rx-tile__text" }, fmt(`I've checked: refund the full £${d.amount} to ${d.businessName} through PayPal. This stops the programme emails.`))),
     go);
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -114,7 +116,7 @@ function refundForm(d, status) {
 }
 
 function expired() {
-  document.title = "Review link expired · Rellony Rescue";
+  document.title = "Review link expired · Rellony";
   const again = h("button", { type: "button", class: "btn" }, "Email me a new link");
   const done = h("div", { role: "status" });
   again.addEventListener("click", async () => {

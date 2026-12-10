@@ -144,7 +144,7 @@ function renderScreen(screen, { focus = true } = {}) {
     h("div", { class: "rx-form__foot" }, submit, back ? h("a", { class: "backlink", href: `#${back}` }, back === "check" ? "Back to your answers" : "Back") : null));
   const { bar, label } = progress(screen);
   const h1 = h("h1", { class: "rx-h1", tabindex: "-1" }, h("span", { class: "vh" }, `${label}: `), fmt(title));
-  document.title = fmt(`${title} · Rellony Rescue`);
+  document.title = fmt(`${title} · Rellony`);
   show(h("div", { class: "rx-flow rx-screen" },
     bar,
     h("header", { class: "rx-screen-head" },
@@ -243,7 +243,7 @@ function renderCheck({ focus = true } = {}) {
   make.addEventListener("click", () => finish(make, status));
   const { bar, label } = progress("check");
   const h1 = h("h1", { class: "rx-h1", tabindex: "-1" }, h("span", { class: "vh" }, `${label}: `), "Check your answers");
-  document.title = "Check your answers · Rellony Rescue";
+  document.title = "Check your answers · Rellony";
   show(h("div", { class: "rx-flow rx-screen" },
     bar,
     h("header", { class: "rx-screen-head" },

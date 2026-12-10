@@ -69,6 +69,16 @@ export const orderLink = {
   },
 };
 
+// Where a visitor came from (SFBB Phase 1b, C6): the campaign tags in this page's own address — utm_source,
+// utm_medium, utm_campaign, and gclid for later — or null. Read from the link only: no cookies, nothing kept
+// in the browser. The home page passes them on in its "Check your business free" link.
+export const TAGS = ["utm_source", "utm_medium", "utm_campaign", "gclid"];
+export function campaignTags(search = location.search) {
+  const q = new URLSearchParams(search);
+  const out = Object.fromEntries(TAGS.map((k) => [k, (q.get(k) ?? "").trim().slice(0, k === "gclid" ? 200 : 100)]).filter(([, v]) => v));
+  return Object.keys(out).length ? out : null;
+}
+
 // The letter code in the address bar (?c=…), as typed, or null.
 export function rawCode() {
   const c = new URLSearchParams(location.search).get("c");
@@ -83,10 +93,11 @@ export function normaliseCode(value) {
 
 // Start or resume this browser's session for a letter code (or for none: a website visitor).
 // Sends the token we hold only if it belongs to the same code. Keeps whatever token comes back.
-export async function startSession(code) {
+// source: the campaign tags of the link the visitor followed (campaignTags()), kept on a new session only.
+export async function startSession(code, source = null) {
   const held = session.get();
   const token = held && held.code === (code ?? null) ? held.token : undefined;
-  const r = await call("session-start", code ? { code, token } : { token });
+  const r = await call("session-start", { ...(code ? { code } : {}), token, ...(source ? { source } : {}) });
   if (r.status === 200 || r.status === 201) session.set(r.data.token, code);
   return r;
 }

@@ -22,7 +22,7 @@ const date = (d) => (/^\d{4}-\d{2}-\d{2}/.test(String(d ?? "")) ? longDate(iso(d
 
 // ---------------------------------------------------------------- a page with one message
 function message(title, text, extra = null) {
-  document.title = fmt(`${title} · Rellony Rescue`);
+  document.title = fmt(`${title} · Rellony`);
   show(h("div", { class: "rx-done" },
     h("h1", { class: "rx-h1", tabindex: "-1" }, fmt(title)),
     hairline(),
@@ -30,7 +30,7 @@ function message(title, text, extra = null) {
 }
 
 function noLink() {
-  document.title = "Your pack page · Rellony Rescue";
+  document.title = "Your pack page · Rellony";
   show(h("div", { class: "rx-done" },
     h("h1", { class: "rx-h1", tabindex: "-1" }, "Your pack page"),
     hairline(),
@@ -44,7 +44,7 @@ function stateScreen(d) {
   const ref = d.ref ? ` Your order: ${d.ref}.` : "";
   if (d.status === "checking") {
     return message("We're checking your plan",
-      `We check our first orders by hand before they're released. We'll email ${d.email || "you"} as soon as your pack is ready — within 24 hours of finishing your questions.${ref}`);
+      `We're looking at your pack ourselves before it's released. We'll email ${d.email || "you"} as soon as it's ready — within 24 hours of finishing your questions.${ref}`);
   }
   if (d.status === "pending") {
     return message("Your payment is being checked",
@@ -54,7 +54,7 @@ function stateScreen(d) {
     return message("This order was refunded", `We've refunded this order in full${d.refundedAt ? ` on ${date(d.refundedAt)}` : ""}. Questions: rescue@rellony.com.${ref}`);
   }
   if (d.status === "expired") {
-    return message("Your pack page has closed", `Your plan and its tools were available for 12 months${d.expiresAt ? `, until ${date(d.expiresAt)}` : ""}, and have now been deleted. Your SFBB pack and Rescue plan stay on your device if you saved them.`);
+    return message("Your pack page has closed", `Your plan and its tools were available for 12 months${d.expiresAt ? `, until ${date(d.expiresAt)}` : ""}, and have now been deleted. Your SFBB pack and plan stay on your device if you saved them.`);
   }
   return message("This payment didn't go through", `Nothing was taken for this order. If you think that's wrong, email rescue@rellony.com.${ref}`);
 }
@@ -115,7 +115,7 @@ function sfbbCard(d) {
         ms: Math.round(performance.now() - t0), filled: report.text + report.check } });
     } catch (e) {
       out.replaceChildren(h("p", { class: "rx-sfbb__wrong" }, fmt(e?.wrong
-        ? "This isn't the version of the FSA's pack we fill in. Choose the file you saved from the GOV.UK link in step 1. If that is the one you chose, the FSA may have updated its pack — email rescue@rellony.com, and follow your Rescue plan meanwhile: it gives the page for every step."
+        ? "This isn't the version of the FSA's pack we fill in. Choose the file you saved from the GOV.UK link in step 1. If that is the one you chose, the FSA may have updated its pack — email rescue@rellony.com, and follow your plan meanwhile: it gives the page for every step."
         : "We couldn't fill in this file on this device. Try again, or try another browser — and if it keeps happening, email rescue@rellony.com.")));
     }
   });
@@ -133,15 +133,15 @@ function sfbbCard(d) {
 
 // ---------------------------------------------------------------- the Rescue plan PDF, on this device
 function planButton(d) {
-  const b = h("button", { type: "button", class: "btn btn--secondary", id: "plan-pdf" }, "Download your Rescue plan (PDF)");
+  const b = h("button", { type: "button", class: "btn btn--secondary", id: "plan-pdf" }, "Download your plan (PDF)");
   const note = h("p", { class: "rx-fine", role: "status" });
   b.addEventListener("click", async () => {
     if (b.getAttribute("aria-busy") === "true") return;
     b.setAttribute("aria-busy", "true");
-    note.textContent = "Making your Rescue plan…";
+    note.textContent = "Making your plan…";
     try {
       const pdfMake = await loadPdfmake();
-      pdfMake.createPdf(buildDocDefinition(d.pack, d.fill)).download(fileName(d.businessName, "Rescue plan"));
+      pdfMake.createPdf(buildDocDefinition(d.pack, d.fill)).download(fileName(d.businessName, "Your plan"));
       note.textContent = "";
     } catch {
       note.textContent = fmt("We couldn't make the PDF on this device — check your connection and try again");
@@ -236,17 +236,17 @@ function planSection(d) {
   const has = d.pack.plan.items.length;
   return h("section", { class: "rx-plan", "aria-labelledby": "h-plan" },
     h("h2", { id: "h-plan" }, "Your 4-week plan"),
-    h("p", { class: "rx-plan__intro" }, fmt(`Every gap found in your answers${(d.pack.findings || []).length ? " (and in your inspection letter, as you told us)" : ""} is listed here once, by topic, in our practical wording of official guidance — mainly the FSA's Safer food, better business. If your officer told you something different, follow the officer.`)),
+    h("p", { class: "rx-plan__intro" }, fmt(`Every gap found in your answers${(d.pack.findings || []).length ? " (and in your inspection letter, as you told us)" : ""} is listed here once, by topic, in our practical wording of official guidance — mainly the FSA's Safer food, better business. If your council's officer tells you something different, follow the officer.`)),
     has ? total : null,
     has ? weeks
-      : h("p", { class: "rx-well" }, fmt("Your answers showed no gaps to fix. Follow the weekly routine in your Rescue plan, use your SFBB pack every day, and keep it up to date when anything in your kitchen changes.")),
+      : h("p", { class: "rx-well" }, fmt("Your answers showed no gaps to fix. Follow the weekly routine in your plan, use your SFBB pack every day, and keep it up to date when anything in your kitchen changes.")),
     h("p", { class: "rx-fine" }, fmt("Your ticks are saved with your plan — only you can see them")));
 }
 
 function delivered(d) {
   const name = d.businessName;
-  document.title = fmt(`${name} — your food safety system · Rellony Rescue`);
-  const strip = phrases(`Programme ${date(d.day0)}–${date(d.endsAt)} · Email support until ${date(d.supportEndsAt)} · Pack available until ${date(d.expiresAt)}`);
+  document.title = fmt(`${name} — your food safety system · Rellony`);
+  const strip = phrases(`4-week plan ${date(d.day0)}–${date(d.endsAt)} · Email support until ${date(d.supportEndsAt)} · Pack available until ${date(d.expiresAt)}`);
   const scope = h("details", { class: "rx-card rx-scope rx-scope--fold rx-fold" },
     h("summary", {}, h("span", {}, fmt("What Rellony does — and doesn't"))),
     h("div", { class: "rx-scope__cols" },
@@ -261,7 +261,7 @@ function delivered(d) {
     // stands beside the plan (rescue.css .rx-packgrid)
     h("div", { class: "rx-packgrid" },
       h("section", { class: "rx-card rx-intro" },
-        h("p", {}, fmt("Two documents. Your SFBB pack is the FSA's own pack, filled in on this device from your answers. Your Rescue plan shows what to fix and where each fix goes in the pack. Start with Today. Check the pack page by page, sign each safe method on its completion record, and keep it where you and your staff use it every day — on a device or printed (you only need to print the pages you write on, such as the diary). Tick your steps here as you go — only you can see them.")),
+        h("p", {}, fmt("Two documents. Your SFBB pack is the FSA's own pack, filled in on this device from your answers. Your plan shows what to fix and where each fix goes in the pack. Start with Today. Check the pack page by page, sign each safe method on its completion record, and keep it where you and your staff use it every day — on a device or printed (you only need to print the pages you write on, such as the diary). Tick your steps here as you go — only you can see them.")),
         planButton(d)),
       sfbbCard(d),
       planSection(d),

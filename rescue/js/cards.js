@@ -21,7 +21,7 @@ export function busy(placeholder) {
 
 // When the page can't load, or can't go on: one line and a way to try again.
 export function problem(retry, text = "We couldn't load your page — check your connection and try again", label = "Try again") {
-  document.title = "Rellony Rescue";
+  document.title = "Rellony";
   const again = h("button", { type: "button", class: "btn" }, label);
   again.addEventListener("click", retry);
   show(h("div", { class: "rx-card rx-problem", role: "alert" }, h("p", {}, fmt(text)), again));
