@@ -47,7 +47,9 @@ export function programmeDates(day0) {
 }
 
 // ---------------------------------------------------------------- conditions
-const ATOM = /^(!?)([pa])\.(.+)\.([A-Za-z0-9_+\-]+)$/;
+// p.<question>.<value> a profile answer · a.<question>.<value> an answer · b.<question>.<value> one of
+// the website's business questions (bank 1.3.0: where the business is, whether it has been inspected)
+const ATOM = /^(!?)([pab])\.(.+)\.([A-Za-z0-9_+\-]+)$/;
 
 // An answer holds `val`: a plain value, a list, "Something else" on a choice ({ value: "other", other })
 // or on a multi ({ values, other } — "other" holds when its text isn't empty).
@@ -67,7 +69,7 @@ export function evalCond(expr, ctx) {
       const m = ATOM.exec(raw.trim());
       if (!m) throw new Error(`bad condition atom: ${raw}`);
       const [, neg, kind, ref, val] = m;
-      const src = kind === "p" ? ctx.profile?.["p." + ref] : ctx.answers?.[ref];
+      const src = kind === "p" ? ctx.profile?.["p." + ref] : kind === "b" ? ctx.business?.["b." + ref] : ctx.answers?.[ref];
       const r = has(src, val);
       return neg ? !r : r;
     })
@@ -262,21 +264,52 @@ export function findingHints(bank, findings) {
   return out;
 }
 
+// ---------------------------------------------------------------- the business and its rating (SFBB Phase 1a)
+/**
+ * The rating we hold for the business, or null: the website's lookup or the owner's own answer
+ * (input.business.rating), else the letter's published rating (input.fsa), else the rating the owner
+ * read off the letter (input.letter.ratingOnLetter).
+ */
+export function ratingOf(input) {
+  const r = input?.business?.rating ?? input?.fsa?.rating ?? input?.letter?.ratingOnLetter;
+  return Number.isInteger(r) && r >= 0 && r <= 5 ? r : null;
+}
+
+/**
+ * Who the plan is for (decided 10 Dec 2026): "new" — not inspected yet; "revisit" — rated 1 or 2 (a 0
+ * never gets this far: G1); "keep" — rated 3 to 5, or the owner isn't sure.
+ * input.business: { country, inspected, rating, ratingSource, … } — a letter's business is in England
+ * and was inspected; an input without it (older callers) is read from its rating alone.
+ */
+export function contextOf(input) {
+  if (input?.business?.inspected === false) return "new";
+  const r = ratingOf(input);
+  return r !== null && r <= 2 ? "revisit" : "keep";
+}
+
+// England unless the business says otherwise (letters only go to England)
+const countryOf = (input) => input?.business?.country || "england";
+
 // ---------------------------------------------------------------- preview (free part)
 /**
  * @param bank   rescue-sfbb-bank.json
- * @param input  { profile, answers, fsa: {rating, scores:{hygiene,structure,management}}, letter: {formalAction, ratingOnLetter} }
+ * @param input  { profile, answers, business: {country, inspected, rating, ratingSource}, fsa: {rating, scores:{hygiene,structure,management}},
+ *                 letter: {formalAction, harmMentioned, ratingOnLetter} }
  */
 export function buildPreview(bank, input) {
   const ctx = ctxOf(input);
   const gates = [];
+  // the FSA's pack for caterers is England's and Wales's (decision 1): Scotland and Northern Ireland have their own
+  const country = input.business?.country;
+  if (country === "scotland") gates.push({ id: "G9", reason: "scotland" });
+  if (country === "northern_ireland") gates.push({ id: "G10", reason: "northern_ireland" });
   const type = bank.profile.find((q) => q.id === "p.type").options.find((o) => o.v === ctx.profile["p.type"]);
   if (type?.scope === "out") gates.push({ id: "G5", reason: "out_of_scope", detail: type.label });
   if (ctx.profile["p.formal"] === "yes" || input.letter?.formalAction) gates.push({ id: "G2", reason: "formal_action" });
-  if (input.letter?.harmMentioned) gates.push({ id: "G6", reason: "harm_mentioned" });
-  const rating = input.fsa?.rating ?? input.letter?.ratingOnLetter;
+  if (ctx.profile["p.harm"] === "yes" || input.letter?.harmMentioned) gates.push({ id: "G6", reason: "harm_mentioned" });
+  const rating = ratingOf(input);
   if (rating === 0) gates.push({ id: "G1", reason: "rating_0" });
-  if (rating === 5) gates.push({ id: "G8", reason: "rating_5" });
+  // G8 (rating 5) no longer refers (decided 10 Dec 2026): a 5 is the "keep" context
 
   // A profile gap becomes urgent (and joins the officer's topic) when a confirmed letter finding raises it,
   // e.g. no probe thermometer + the officer's point about how cooking is checked (H09).
@@ -292,6 +325,7 @@ export function buildPreview(bank, input) {
   return {
     canBuy: gates.length === 0,
     gates,
+    context: contextOf(input),
     scores: input.fsa?.scores || null,
     counterfactual: managementCounterfactual(input.fsa?.scores),
     profileGaps,
@@ -466,11 +500,25 @@ export function buildPack(bank, library, input, fieldmap = null) {
   const applicable = methods.filter((m) => m.applies);
   const evidence = planGroups.filter((g) => g.evidence).map((g) => ({ group: g.n, title: g.title, evidence: g.evidence }));
 
+  // The council's re-visit fee and the table's re-visit rule are for a business working towards a re-visit
+  // in England, where we hold council data (decision 4, 10 Dec 2026); Wales gets one neutral line instead
+  // (rescue-pack-pdf.mjs). The council's name and food team stay for everyone (the pack's contacts list).
+  const context = contextOf(input);
+  const country = countryOf(input);
+  const revisit = context === "revisit";
+  const feeBlock = revisit && country === "england";
+  const council = !input.council ? null : feeBlock ? input.council
+    : { ...input.council, revisit_fee: null, revisit_fee_source: null, form_url: null, apply: null };
+
   return {
     meta: {
-      generator: "rellony-rescue-generator 1.3.1",
+      generator: "rellony-rescue-generator 1.4.0",
       bankVersion: bank.version,
       packDate: input.packDate,
+      context,
+      country,
+      feeBlock,
+      ratingSource: input.business?.ratingSource ?? (input.fsa ? "letter" : null),
       programme: programmeDates(input.packDate),
       attribution: bank.source.attribution,
       sourcePage: bank.source.page,
@@ -480,9 +528,9 @@ export function buildPack(bank, library, input, fieldmap = null) {
                          methodPages: Object.fromEntries(bank.methods.map((m) => [m.id, m.sfbb_pages])) } : null,
     },
     business: input.business,
-    council: input.council || null,
+    council,
     fsa: input.fsa || null,
-    counterfactual: managementCounterfactual(input.fsa?.scores),
+    counterfactual: revisit ? managementCounterfactual(input.fsa?.scores) : null,
     gates: preview.gates,
     missing,
     plan: {

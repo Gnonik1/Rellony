@@ -1,6 +1,7 @@
 // The checkout inside the free check's price panel (page copy v0.7 §5, design v1.5 §11, brief §0g D1).
 // Two short stages on the panel's paper:
-//   1. "Where should we send your pack?" (and, for a visitor from the website, the business name)
+//   1. "Where should we send your pack?" (and, for a visitor from the website, the business name), and the
+//      optional UK VAT number (SFBB Phase 1a: evidence of business status, kept with the order)
 //   2. The order summary (E-Commerce Regs reg 11: correct mistakes before paying), the required S3 tick
 //      box, then PayPal's own buttons — PayPal, and "Debit or credit card" where PayPal offers it — and
 //      the line saying the payment happens in PayPal's window.
@@ -42,6 +43,15 @@ export function suggestEmail(value) {
 }
 export const looksLikeEmail = (v) => /^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/.test(String(v).trim()) && String(v).trim().length <= 254;
 
+// A UK VAT number as HMRC prints it (GB and 9 digits, 12 for a branch, GD or HA and 3), upper case without
+// spaces, "" for none, or null when it isn't one in form. The server checks the same (checkout/handler.ts).
+export function cleanVat(value) {
+  const s = String(value ?? "").toUpperCase().replace(/[\s.-]+/g, "");
+  if (!s) return "";
+  const n = s.startsWith("GB") ? s : `GB${s}`;
+  return /^GB([0-9]{9}|[0-9]{12}|GD[0-9]{3}|HA[0-9]{3})$/.test(n) ? n : null;
+}
+
 // ---------------------------------------------------------------- PayPal's script
 let sdkPromise = null;
 function loadSdk() {
@@ -68,6 +78,7 @@ export function checkout({ code, businessName, onPaid }) {
   const box = h("div", { class: "rx-pay", id: "pay" });
   let email = "";
   let business = businessName || "";
+  let vat = "";                   // the optional UK VAT number (evidence of business status, SFBB Phase 1a)
   let opening = false;            // a click is creating our order (PayPal's window is opening)
 
   // ---- stage 1: the email address (and the business name for a website visitor)
@@ -76,6 +87,8 @@ export function checkout({ code, businessName, onPaid }) {
       autocapitalize: "off", spellcheck: "false", maxlength: "254", value: email, required: true, "aria-describedby": "pay-email-hint" });
     const bizInput = website ? h("input", { type: "text", id: "pay-business", name: "organization", autocomplete: "organization",
       maxlength: "120", value: business, required: true, "aria-describedby": "pay-business-hint" }) : null;
+    const vatInput = h("input", { type: "text", id: "pay-vat", name: "vat", autocomplete: "off", autocapitalize: "characters", spellcheck: "false",
+      maxlength: "20", value: vat, "aria-describedby": "pay-vat-hint" });
     const form = h("form", { class: "rx-pay__form", novalidate: true },
       website ? h("div", { class: "field" },
         h("label", { for: "pay-business" }, "Your business name"),
@@ -85,21 +98,30 @@ export function checkout({ code, businessName, onPaid }) {
         h("label", { for: "pay-email" }, "Where should we send your pack?"),
         h("p", { class: "hint", id: "pay-email-hint" }, fmt("Used only for this service — your pack and our replies, never marketing")),
         emailInput),
+      // draft wording, for Giorgi's approval (SFBB Phase 1a: evidence of business status)
+      h("div", { class: "field" },
+        h("label", { for: "pay-vat" }, "UK VAT number (if your business is VAT-registered)"),
+        h("p", { class: "hint", id: "pay-vat-hint" }, fmt("Optional — it starts with GB, like GB123456789")),
+        vatInput),
       h("button", { type: "submit", class: "btn" }, "Continue to payment"));
     emailInput.addEventListener("input", () => clearError(emailInput));
     bizInput?.addEventListener("input", () => clearError(bizInput));
+    vatInput.addEventListener("input", () => clearError(vatInput));
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const v = emailInput.value.trim();
       const b = bizInput ? bizInput.value.trim().replace(/\s+/g, " ") : business;
+      const t = cleanVat(vatInput.value);
       let first = null;
       if (bizInput && b.length < 2) { fieldError(bizInput, "Enter your business name, as it's shown on your food hygiene rating"); first ??= bizInput; }
       if (!v) { fieldError(emailInput, "Enter your email address, like name@business.co.uk"); first ??= emailInput; }
       else if (!looksLikeEmail(v)) { fieldError(emailInput, "Check the email address — it should look like name@business.co.uk"); first ??= emailInput; }
+      if (t === null) { fieldError(vatInput, "Check the VAT number — it should look like GB123456789, or leave it empty"); first ??= vatInput; }
       if (first) { first.focus(); return; }
       email = v;
       business = b;
+      vat = t;
       stageTwo();
     });
     box.replaceChildren(form);
@@ -122,6 +144,7 @@ export function checkout({ code, businessName, onPaid }) {
       h("p", { class: "rx-summary__h", id: "pay-summary-h" }, "Your order"),
       h("p", {}, fmt("You're buying "), h("strong", {}, "Rellony Rescue"), " for ", h("strong", {}, business)),
       h("p", {}, h("strong", {}, "£79 in total"), fmt(" — no VAT or any other charge")),
+      vat ? h("p", { class: "rx-summary__vat" }, fmt("Your VAT number: "), h("strong", {}, vat)) : null,
       h("p", { class: "rx-summary__email" }, fmt("Your confirmation and private link go to "), addr, " ", change),
       fix,
       h("p", { class: "rx-summary__edit" }, h("a", { href: editUrl }, "Edit my answers")));
@@ -225,13 +248,13 @@ export function checkout({ code, businessName, onPaid }) {
 
   async function createOrder(method, status) {
     const r = await call("checkout", { token: session.get()?.token, action: "create", email, businessName: website ? business : undefined,
-      accepted: true, terms: TERMS_VERSION, method });
+      vatNumber: vat || undefined, accepted: true, terms: TERMS_VERSION, method });
     if (r.status === 200 && r.data?.orderId) return { orderId: r.data.orderId };
     status.dataset.kept = "1";                      // PayPal closes its window with onError: our message stays
     const err = r.data?.error;
     if (r.status === 409 && (err === "bought" || err === "no_check")) location.reload();
     else if (r.status === 409 && err === "terms") say(status, "error", "Our Terms have just been updated — please reload this page and read them again before you pay.");
-    else if (r.status === 400 && (err === "email" || err === "business")) { delete status.dataset.kept; stageOne(true); }
+    else if (r.status === 400 && (err === "email" || err === "business" || err === "vat")) { delete status.dataset.kept; stageOne(true); }
     else if (r.status === 0) say(status, "error", "We couldn't reach our server, so nothing was taken. Check your connection and try again.");
     else say(status, "error", "Something went wrong on our side, so nothing was taken. Try again in a minute.");
     throw new Error("create");

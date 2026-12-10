@@ -10,7 +10,9 @@ import { GET, item, NOT } from "./scope.js";
 import { h, hairline, newTab, skeleton, stickyBar } from "./dom.js";
 import { fmt, phrases, say } from "./text.js";
 
-const STEP_OF = { "F1.1": 1, "F1.2": 2, "F1.3": 3, F2: 4 };
+// where the free check sends a visitor with something unanswered: F1's steps and F2, or (a website
+// visitor, SFBB Phase 1a) the business screens — B1 where it is and whether it was inspected, B2 its rating
+const STEP_OF = { "F1.1": 1, "F1.2": 2, "F1.3": 3, F2: 4, B1: "where", B2: "find" };
 const PILL = { "Today": "today", "Do first": "first", "Important": "important", "Good practice": "good" };
 
 let code = null;
@@ -206,12 +208,18 @@ function freeCheck(v) {
 }
 
 // ---------------------------------------------------------------- when we can't help
+// change: the start-page screen whose answer brought the owner here ("Change my answer"); never for a
+// rating from a letter. Scotland, Northern Ireland and illness or an allergic reaction are drafts for
+// Giorgi's approval (SFBB Phase 1a); G8 (rating 5) no longer refers (decided 10 Dec 2026).
 const REFER = {
   G1: { h1: "This needs direct help", text: (c) => `A rating of 0 means urgent improvement is required. That needs direct help from ${c}'s food team or a food safety professional, not a self-help service. Use the contact details in your council's letter. You haven't been charged.` },
-  G2: { h1: "This needs direct help", text: (c) => `You told us the council has served a formal notice or asked you to close. Notices have their own deadlines and rights of appeal, so please contact ${c}'s food team or a food safety professional now. You haven't been charged.`, change: true },
-  G6: { h1: "This needs direct help", text: (c) => `You told us your letter mentions illness or an allergic reaction. That needs direct help from ${c}'s food team or a food safety professional. You haven't been charged.` },
-  G5: { h1: "This pack isn't the right one", text: null, change: true },
-  G8: { h1: "Your rating is already 5", text: () => "Your rating is already 5. You don't need this." },
+  G2: { h1: "This needs direct help", text: (c) => `You told us the council has served a formal notice or asked you to close. Notices have their own deadlines and rights of appeal, so please contact ${c}'s food team or a food safety professional now. You haven't been charged.`, change: 1 },
+  G6: { h1: "This needs direct help", text: (c) => `You told us someone became ill or had an allergic reaction after eating your food. Please contact ${c}'s food safety team — this isn't something we can help with. You haven't been charged.`, change: 1 },
+  G5: { h1: "This pack isn't the right one", text: null, change: 1 },
+  G9: { h1: "Scotland has its own pack", text: () => "Food businesses in Scotland use CookSafe, from Food Standards Scotland, instead of Safer food, better business. You haven't been charged.",
+        link: ["https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/cooksafe-guide", "CookSafe on Food Standards Scotland's website"], change: "where" },
+  G10: { h1: "Northern Ireland has its own pack", text: () => "Food businesses in Northern Ireland use Safe Catering, from the Food Standards Agency in Northern Ireland, instead of Safer food, better business. You haven't been charged.",
+         link: ["https://www.gov.uk/government/publications/safe-catering", "Safe Catering on GOV.UK"], change: "where" },
 };
 
 function refer(v) {
@@ -222,13 +230,15 @@ function refer(v) {
     ? h("p", {}, fmt(r.text(council)))
     : h("p", {}, fmt("Rellony Rescue is built on the FSA's pack for caterers. For shops, manufacturers and care settings there are other "),
       em("Safer food, better business"), fmt(" packs — start with your council's food team. You haven't been charged."));
+  // a rating of 0 the website visitor gave or picked can be changed (a mistap, the wrong listing); a letter's can't
+  const change = r.change ?? (v.gate !== "G1" ? null : v.ratingSource === "self" ? "rating" : v.ratingSource === "fhrs" ? "find" : null);
   show(h("div", { class: "rx-narrow" },
     h("h1", { class: "rx-h1", tabindex: "-1" }, fmt(r.h1)),
     hairline(),
     h("section", { class: "rx-card rx-refer" },
       message,
-      // only when an answer brought the owner here (business type, formal notice) — never for a rating
-      r.change ? h("a", { class: "rx-quiet", href: startUrl(1) }, "Change my answer") : null)));
+      r.link ? h("p", {}, h("a", { href: r.link[0], target: "_blank", rel: "noopener noreferrer" }, fmt(r.link[1]), newTab())) : null,
+      change ? h("a", { class: "rx-quiet", href: startUrl(change) }, "Change my answer") : null)));
 }
 
 // ---------------------------------------------------------------- load

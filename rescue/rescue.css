@@ -755,6 +755,18 @@ html:has(body.rx) { background: var(--vellum); scroll-padding-bottom: 6rem; over
 .rx-legal .rx-legal__summary { margin: 1rem 0 0.5rem; }
 .rx-legal .rx-fine { margin-top: 2rem; }
 
+/* --- SFBB Phase 1a: a website visitor's business (start page: #where, #find, #rating) --------------- */
+.rx-note { margin: 0 0 1rem; }
+.rx-find .field input { width: 100%; min-height: 3rem; }
+.rx .rx-find .rx-postcode { max-width: 11rem; text-transform: uppercase; }
+.rx-found:empty { display: none; }
+.rx-found { margin-top: 1.25rem; }
+.rx-found > .rx-well { margin-bottom: 1rem; }
+.rx-found__list { margin: 0; }
+.rx-listing strong { display: block; font-weight: 600; }
+.rx-find__out { margin: 1.25rem 0 0; text-align: center; }
+.rx-find__source { margin: 1rem 0 0; }
+
 /* --- Giorgi's review page ----------------------------------------------------------------------------- */
 .rx-review__facts .rx-sum__row:first-child { border-top: 0; padding-top: 0; }
 .rx-review__fold > summary { font-family: var(--display); font-weight: 600; font-size: 1.0625rem; }

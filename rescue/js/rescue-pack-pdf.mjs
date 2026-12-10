@@ -190,13 +190,24 @@ function whereYouStand(pack) {
       out.push(p(`Current rating: ${c.current}. Under the FSA's published scoring table, if your management score were ${c.withManagement} and the other two scores stayed the same, the table gives a rating of ${c.result}.`));
       out.push(small("This is how the table works, not a forecast: at a re-visit the officer assesses everything again, and the rating can go up, down or stay the same. Source: FHRS Brand Standard (scoring table; Section 8, Q&A 14).", { margin: [0, 2, 0, 10] }));
     }
+    // scores from the FSA's public listing (the website's lookup): the Open Government Licence asks for the source
+    if (pack.meta?.ratingSource === "fhrs") {
+      out.push(small("Rating and scores from the Food Standards Agency's public ratings (ratings.food.gov.uk), used under the Open Government Licence v3.0.", { margin: [0, 2, 0, 10] }));
+    }
   } else {
     out.push(p("Your scores were not available when this plan was made."));
   }
   out.push(h3("What 'confidence in management' looks for"));
   out.push(p("The FSA's guidance for officers says this score is not only about documents: officers also weigh your food safety knowledge, how well you understand the hazards and control them, your attitude to food safety and your track record. A score of 20 describes things like insufficient food safety knowledge, a poor appreciation of hazards and controls, inadequate food safety procedures (for example Safer food, better business) or little progress since the last inspection, and staff not suitably trained. A score of 10 describes satisfactory procedures, or satisfactory progress towards them, with the significant hazards understood and controlled, records generally kept and staff generally trained. Your SFBB pack gives you the written procedures; using them every day, and making sure you and your staff understand them, is what an officer looks for."));
   out.push(small("Source: FHRS Brand Standard — confidence in management guidance and score descriptions, paraphrased.", { margin: [0, 2, 0, 6] }));
-  if (pack.council) {
+  // The council's fee and how to ask for a re-visit: only for a re-visit in England (decision 4, 10 Dec 2026).
+  // A pack made before generator 1.4.0 has no meta.feeBlock and keeps the block as it was.
+  const feeBlock = pack.meta?.feeBlock ?? true;
+  if (pack.meta?.context === "revisit" && pack.meta?.country === "wales") {
+    // draft wording, for Giorgi's approval (SFBB Phase 1a)
+    out.push(p("In Wales, the council must tell you the cost of a re-rating, and how it was worked out, before it carries out the re-rating (Food Hygiene Rating (Wales) Act 2013, section 13).", { margin: [0, 10, 0, 0] }));
+  }
+  if (pack.council && feeBlock) {
     const k = pack.council;
     out.push(h3("Your council", { margin: [0, 10, 0, 4] }));
     const rows = [[th("Council"), td(k.name)]];
