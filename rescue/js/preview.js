@@ -10,9 +10,11 @@ import { GET, item, NOT } from "./scope.js";
 import { h, hairline, newTab, skeleton, stickyBar } from "./dom.js";
 import { fmt, money, phrases, say } from "./text.js";
 
-// where the free check sends a visitor with something unanswered: F1's steps and F2, or (a website
-// visitor, SFBB Phase 1a) the business screens — B1 where it is and whether it was inspected, B2 its rating
+// where the free check sends a visitor with something unanswered: F1's steps and F2 ("missing"), or a website
+// visitor's business screen ("business": where, find or rating — the server reads the business first, 11 Dec 2026).
+// B1 and B2 are the preview function's names before that fix, for the minutes between the site and the function.
 const STEP_OF = { "F1.1": 1, "F1.2": 2, "F1.3": 3, F2: 4, B1: "where", B2: "find" };
+const BUSINESS_SCREENS = new Set(["where", "find", "rating"]);
 const PILL = { "Today": "today", "Do first": "first", "Important": "important", "Good practice": "good" };
 
 let code = null;
@@ -266,6 +268,7 @@ async function load(retaken = false) {
   else if (r.status === 200 && r.data?.kind === "refer") refer(r.data);
   else if (r.status === 200 && r.data?.kind === "bought") boughtScreen(r.data);
   else if (r.status === 409 && r.data?.error === "missing") location.replace(startUrl(STEP_OF[r.data.screen] ?? 1));
+  else if (r.status === 409 && r.data?.error === "business") location.replace(startUrl(BUSINESS_SCREENS.has(r.data.screen) ? r.data.screen : "where"));
   else if (r.status === 401 && code && !retaken) { const s = await startSession(code); if (s.status === 200 || s.status === 201) load(true); else problem(() => load()); }
   else if (r.status === 401) location.replace(startUrl());
   else problem(() => load());

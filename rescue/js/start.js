@@ -11,6 +11,8 @@
 //            `business`, never from this page; optional after "Not yet"
 //   #rating  the rating the owner tells us, when it isn't listed, the listing shows none, or the lookup fails
 // A rating of 0, from either, stops at once. A letter's business is the letter's: these screens never show.
+// Coming back opens the first of these still to answer — a stop counts: #where, with its country chosen — and no step
+// opens before them; step 1's Back always leads to #where.
 import { call, campaignTags, normaliseCode, rawCode, session, sleep, startSession } from "./api.js";
 import { busy, problem, show } from "./cards.js";
 import { h, newTab, skeleton, toast } from "./dom.js";
@@ -75,12 +77,14 @@ const hasConditions = () => !code || [1, 2, 3, 4].some((n) => questionsOf(n).som
 
 // ---------------------------------------------------------------- the website visitor's business
 const here = () => ["england", "wales"].includes(state.business?.country);
-// the business screen still to answer, or null when the business is settled (a stop is the free check's to show)
+// The business screen to answer first, or null when the business is settled: #where while there is no country, the
+// country is Scotland or Northern Ireland (a stop: Continue there shows it again) or the inspected answer is missing;
+// then #find, or #rating for a listing without a rating. The server reads the business the same way (businessNeeds).
+// Bug found by Giorgi on the live site (11 Dec 2026): a saved stop counted as settled, so coming back opened step 1.
 function businessOpen() {
   if (code) return null;
   const b = state.business || {};
-  if (!b.country || (here() && (b.inspected === null || b.inspected === undefined))) return "where";
-  if (!here()) return null;
+  if (!here() || b.inspected === null || b.inspected === undefined) return "where";
   if (b.inspected && !b.ratingSource) return b.listed ? "rating" : "find";
   return null;
 }

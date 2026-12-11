@@ -253,7 +253,8 @@ export function checkout({ code, businessName, price, onPaid }) {
     if (r.status === 200 && r.data?.orderId) return { orderId: r.data.orderId };
     status.dataset.kept = "1";                      // PayPal closes its window with onError: our message stays
     const err = r.data?.error;
-    if (r.status === 409 && (err === "bought" || err === "no_check")) location.reload();
+    // bought, no current free check, or a business to settle first: the free check, loaded again, shows what to do
+    if (r.status === 409 && (err === "bought" || err === "no_check" || err === "business")) location.reload();
     else if (r.status === 409 && err === "terms") say(status, "error", "Our Terms have just been updated — please reload this page and read them again before you pay.");
     else if (r.status === 400 && (err === "email" || err === "business" || err === "vat")) { delete status.dataset.kept; stageOne(true); }
     else if (r.status === 0) say(status, "error", "We couldn't reach our server, so nothing was taken. Check your connection and try again.");
