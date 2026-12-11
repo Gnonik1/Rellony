@@ -778,3 +778,9 @@ html:has(body.rx) { background: var(--vellum); scroll-padding-bottom: 6rem; over
   .rx .site-head, .rx .site-foot, .rx-sfbb, .rx-plan-pdf, .rx-sticky, .rx-toast { display: none !important; }
   .rx-card, .rx .panel { box-shadow: none; }
 }
+
+/* --- SFBB Phase 1c: "Welcome back", and checkout closed while the FSA's pack changes ---------------- */
+.rx-welcome { margin: 0 0 1rem; }
+.rx-welcome .linkish { position: relative; }
+.rx-welcome .linkish::after { content: ""; position: absolute; inset: -12px -8px; }
+.rx-closed .rx-price__head p { margin: 0.6rem 0 0; }

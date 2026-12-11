@@ -4,7 +4,7 @@
 // payment the page becomes "Payment received", with the way into the paid questions. A session whose
 // business has bought shows that instead, with its private link (or a way to have it emailed again).
 import { call, normaliseCode, orderLink, rawCode, session, sleep, startSession } from "./api.js";
-import { busy, linkAgain, problem, scoreCard, show } from "./cards.js";
+import { arrivedFromOutside, busy, linkAgain, problem, scoreCard, show, welcomeBack } from "./cards.js";
 import { checkout } from "./checkout.js";
 import { GET, item, NOT } from "./scope.js";
 import { h, hairline, newTab, skeleton, stickyBar } from "./dom.js";
@@ -115,6 +115,16 @@ function pricePanel(v) {
     exit);
 }
 
+// Checkout closed while we move to the FSA's new pack (SFBB Phase 1c: the weekly check found the pinned pack changed):
+// in place of the price panel, and no bar to it on a phone. Draft wording, for Giorgi's approval.
+function closedPanel() {
+  return h("section", { class: "panel rx-price rx-closed", id: "price", "aria-labelledby": "h-closed" },
+    h("div", { class: "rx-price__head rx-olive" },
+      h("h2", { id: "h-closed" }, fmt("Temporarily unavailable")),
+      h("p", {}, fmt("Rellony is temporarily unavailable while we move to the FSA's new "), em("Safer food, better business"),
+        fmt(" pack. You haven't been charged. Your free check stays here, and your answers are saved."))));
+}
+
 // ---------------------------------------------------------------- after payment (page copy §7)
 function paidScreen({ ref, email, price }) {
   document.title = "Payment received · Rellony";
@@ -191,7 +201,7 @@ function exitQuestion(box) {
 function freeCheck(v) {
   document.title = "Your free check · Rellony";
   const officer = officerSection(v.profileGaps);
-  const price = pricePanel(v);
+  const price = v.closed ? closedPanel() : pricePanel(v);
   // a visitor from the website has no letter, so no published scores: no score card or rule
   show(
     h("h1", { class: "rx-h1", tabindex: "-1" }, "Your free check"),
@@ -206,6 +216,7 @@ function freeCheck(v) {
       h("div", { class: "rx-stack rx-aside" }, price)));
 
   // the phone's bar: from the start, hidden while the price panel (or the footer) is on screen
+  if (v.closed) return;
   const jump = h("a", { class: "btn", href: "#price" }, fmt(`Build your full system — ${pounds(v.price)}`));
   const bar = h("div", { class: "rx-sticky", hidden: true }, jump);
   document.body.append(bar);
@@ -263,9 +274,15 @@ async function load(retaken = false) {
     if (!(s.status === 200 || s.status === 201)) { problem(() => load()); return; }
   }
 
+  // a website visitor back to saved answers (SFBB Phase 1c): sent on by the start page (#welcome), or arriving here
+  const welcome = !code && (location.hash === "#welcome" || arrivedFromOutside());
+  if (location.hash === "#welcome") history.replaceState(null, "", location.pathname + location.search);
   const r = await call("preview", { token: session.get()?.token });
-  if (r.status === 200 && r.data?.kind === "check") freeCheck(r.data);
-  else if (r.status === 200 && r.data?.kind === "refer") refer(r.data);
+  if (r.status === 200 && (r.data?.kind === "check" || r.data?.kind === "refer")) {
+    if (r.data.kind === "check") freeCheck(r.data);
+    else refer(r.data);
+    if (welcome) { const h1 = document.querySelector("#app h1"); (h1?.nextElementSibling?.classList.contains("rx-lede") ? h1.nextElementSibling : h1)?.after(welcomeBack()); }
+  }
   else if (r.status === 200 && r.data?.kind === "bought") boughtScreen(r.data);
   else if (r.status === 409 && r.data?.error === "missing") location.replace(startUrl(STEP_OF[r.data.screen] ?? 1));
   else if (r.status === 409 && r.data?.error === "business") location.replace(startUrl(BUSINESS_SCREENS.has(r.data.screen) ? r.data.screen : "where"));

@@ -97,7 +97,7 @@ function refundForm(d, status) {
     h("h2", {}, "Refund this order"),
     h("div", { class: "field" }, h("label", { for: "refund-reason" }, "Reason (the owner reads it in the refund email)"), select),
     noteField,
-    h("label", { class: "rx-option", for: "refund-sure" }, sure, h("span", { class: "rx-tile__text" }, fmt(`I've checked: refund the full £${d.amount} to ${d.businessName} through PayPal. This stops the programme emails.`))),
+    h("label", { class: "rx-option", for: "refund-sure" }, sure, h("span", { class: "rx-tile__text" }, fmt(`I've checked: refund the full £${d.amount} to ${d.businessName} through PayPal. The owner gets the refund email, and their link stops opening the pack.`))),
     go);
   form.addEventListener("submit", async (e) => {
     e.preventDefault();

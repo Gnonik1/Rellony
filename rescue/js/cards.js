@@ -1,6 +1,6 @@
 // What more than one Rescue page shows: the page frame, the "can't load" card, the score card and
 // "Email my link again".
-import { call } from "./api.js";
+import { call, session } from "./api.js";
 import { h } from "./dom.js";
 import { fmt } from "./text.js";
 
@@ -100,4 +100,27 @@ export function linkAgain({ code = null, olive = false } = {}) {
   });
   box.append(form);
   return box;
+}
+
+// "Welcome back" (SFBB Phase 1c): a website visitor who comes back to saved answers sees one line on the screen they
+// land on, with "Start again" — a new session; the old one is left for the cleanup (unpaid answers go 30 days after
+// the last visit). Coming back means arriving from outside the free questions: another site, an email, a bookmark,
+// a typed address or our own home page. Nothing is kept in the browser to know it: the page they came from says it.
+export function arrivedFromOutside() {
+  try {
+    if (!document.referrer) return true;
+    const from = new URL(document.referrer);
+    return from.origin !== location.origin || !/^\/rescue\/(start|preview)\//.test(from.pathname);
+  } catch {
+    return true;
+  }
+}
+export function welcomeBack() {
+  const again = h("button", { type: "button", class: "linkish" }, "Start again");
+  again.addEventListener("click", () => {
+    session.clear();
+    // the start page keeps the address's campaign tags, so a new session still knows where the visitor came from
+    location.assign(`/rescue/start/${location.pathname.startsWith("/rescue/start/") ? location.search : ""}`);
+  });
+  return h("p", { class: "rx-well rx-welcome" }, fmt("Welcome back — your answers are saved. "), again);
 }

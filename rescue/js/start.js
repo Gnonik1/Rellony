@@ -14,7 +14,7 @@
 // Coming back opens the first of these still to answer — a stop counts: #where, with its country chosen — and no step
 // opens before them; step 1's Back always leads to #where.
 import { call, campaignTags, normaliseCode, rawCode, session, sleep, startSession } from "./api.js";
-import { busy, problem, show } from "./cards.js";
+import { arrivedFromOutside, busy, problem, show, welcomeBack } from "./cards.js";
 import { h, newTab, skeleton, toast } from "./dom.js";
 import { applyVisibility, firstField, readAnswer, renderQuestion, showError } from "./questions.js";
 import { fmt, longDate, phrases, say } from "./text.js";
@@ -471,11 +471,13 @@ function screenFromHash() {
   return Number.isInteger(n) && n >= 1 && n <= 4 ? n : null;
 }
 
-function route({ initial = false } = {}) {
+// welcome: a website visitor back to saved answers (SFBB Phase 1c) — the line goes on the first screen shown, or with
+// them to the free check when everything is answered
+function route({ initial = false, welcome = false } = {}) {
   let asked = screenFromHash();
   if (code && typeof asked === "string") asked = null;
   const open = businessOpen() ?? firstIncomplete();
-  if (initial && !asked && open === null) { location.replace(previewUrl()); return; }
+  if (initial && !asked && open === null) { location.replace(previewUrl() + (welcome ? "#welcome" : "")); return; }
   // never past the first screen that still needs answers (#find and #rating settle the same thing, the rating:
   // either may be shown while it is open)
   const order = code ? [1, 2, 3, 4] : WEBSITE_ORDER;
@@ -488,6 +490,7 @@ function route({ initial = false } = {}) {
   else if (screen === "find") renderFind(opts);
   else if (screen === "rating") renderRating(opts);
   else renderStep(screen, opts);
+  if (welcome) document.querySelector(".rx-screen-head")?.after(welcomeBack());
 }
 
 // ---------------------------------------------------------------- an old website session
@@ -519,10 +522,13 @@ async function load() {
   if (r.data.bought) { location.replace(previewUrl()); return; }
   bank = b;
   state = { profile: r.data.profile || {}, answers: r.data.answers || {}, business: r.data.business ?? null };
+  // back to saved answers: a website session that already existed (200, not 201), holding something, reached from outside
+  const saved = Object.keys(state.profile).length > 0 || Object.keys(state.answers).length > 0 || !!state.business?.country;
+  const welcome = !code && r.status === 200 && saved && arrivedFromOutside();
   if (!evalCond && hasConditions()) {
     try { ({ evalCond } = await import("./rescue-generator.mjs")); } catch { problem(load); return; }
   }
-  route({ initial: true });
+  route({ initial: true, welcome });
 }
 
 addEventListener("hashchange", () => { if (state) route(); });

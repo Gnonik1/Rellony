@@ -114,9 +114,12 @@ function sfbbCard(d) {
         cut: names(report.cut), readOnlySkipped: names(report.readOnlySkipped), wrongType: names(report.wrongType),
         ms: Math.round(performance.now() - t0), filled: report.text + report.check } });
     } catch (e) {
-      out.replaceChildren(h("p", { class: "rx-sfbb__wrong" }, fmt(e?.wrong
-        ? "This isn't the version of the FSA's pack we fill in. Choose the file you saved from the GOV.UK link in step 1. If that is the one you chose, the FSA may have updated its pack — email rescue@rellony.com, and follow your plan meanwhile: it gives the page for every step."
-        : "We couldn't fill in this file on this device. Try again, or try another browser — and if it keeps happening, email rescue@rellony.com.")));
+      // the weekly check found the FSA's pack changed (SFBB Phase 1c, Terms §10): say so, rather than "choose another file"
+      out.replaceChildren(h("p", { class: "rx-sfbb__wrong" }, ...(e?.wrong && d.sfbb.changed
+        ? [fmt("The FSA has changed its "), h("em", {}, "Safer food, better business"), fmt(" pack, and we can't fill in the new version yet. If you've already filled in and saved your pack, it still describes how you work — keep it up to date. If not, you can print the FSA's new blank pack from GOV.UK and follow your plan; the new pack's page numbers may differ from those in your plan. We're updating Rellony as soon as we can. Questions: rescue@rellony.com.")]
+        : [fmt(e?.wrong
+          ? "This isn't the version of the FSA's pack we fill in. Choose the file you saved from the GOV.UK link in step 1. If that is the one you chose, the FSA may have updated its pack — email rescue@rellony.com, and follow your plan meanwhile: it gives the page for every step."
+          : "We couldn't fill in this file on this device. Try again, or try another browser — and if it keeps happening, email rescue@rellony.com.")])));
     }
   });
   return h("section", { class: "panel rx-action rx-olive rx-sfbb", "aria-labelledby": "h-sfbb" },

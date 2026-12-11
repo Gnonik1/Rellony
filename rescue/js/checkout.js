@@ -253,8 +253,9 @@ export function checkout({ code, businessName, price, onPaid }) {
     if (r.status === 200 && r.data?.orderId) return { orderId: r.data.orderId };
     status.dataset.kept = "1";                      // PayPal closes its window with onError: our message stays
     const err = r.data?.error;
-    // bought, no current free check, or a business to settle first: the free check, loaded again, shows what to do
-    if (r.status === 409 && (err === "bought" || err === "no_check" || err === "business")) location.reload();
+    // bought, no current free check, a business to settle first, or checkout closed while the FSA's pack changes (SFBB
+    // Phase 1c): the free check, loaded again, shows what to do
+    if (r.status === 409 && (err === "bought" || err === "no_check" || err === "business" || err === "closed")) location.reload();
     else if (r.status === 409 && err === "terms") say(status, "error", "Our Terms have just been updated — please reload this page and read them again before you pay.");
     else if (r.status === 400 && (err === "email" || err === "business" || err === "vat")) { delete status.dataset.kept; stageOne(true); }
     else if (r.status === 0) say(status, "error", "We couldn't reach our server, so nothing was taken. Check your connection and try again.");
@@ -275,6 +276,8 @@ export function checkout({ code, businessName, price, onPaid }) {
     }
     area.removeAttribute("aria-busy");
     const d = r?.data ?? {};
+    // checkout closed meanwhile (the FSA's pack changed): nothing was taken; the free check, loaded again, says why
+    if (r?.status === 409 && d.error === "closed") { location.reload(); return; }
     if (r?.status === 200 && d.status === "paid" && d.link) {
       orderLink.set(d.link, d.ref);
       onPaid({ ref: d.ref, email: d.email || email });
