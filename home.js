@@ -73,7 +73,9 @@
 
   /* 3. Inside the pack: one part open at a time, the first to start with.
      Each part's h3 holds a real button with aria-expanded and aria-controls;
-     its ::after covers the whole panel, so a tap anywhere on it opens it. */
+     its ::after covers the whole panel, so a tap anywhere on it opens it.
+     is-opening and is-closing mark the parts that just changed, so that
+     home.css fades them in after a click or a key, never on load. */
   var acc = document.querySelector('.h-acc');
   if (acc) {
     var panels = acc.querySelectorAll('.h-acc__panel');
@@ -82,8 +84,13 @@
       if (!btn) return;
       for (var i = 0; i < panels.length; i++) {
         var on = panels[i].contains(btn);
+        var was = panels[i].classList.contains('is-active');
         panels[i].classList.toggle('is-active', on);
         panels[i].querySelector('.h-acc__btn').setAttribute('aria-expanded', on ? 'true' : 'false');
+        if (on !== was) {
+          panels[i].classList.toggle('is-opening', on);
+          panels[i].classList.toggle('is-closing', !on);
+        }
       }
     });
   }

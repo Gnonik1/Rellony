@@ -16,19 +16,27 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/ibm-plex-sans-400-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/archivo-600-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="/rescue/rescue.css">
+<link rel="stylesheet" href="/styles.css?v=72b411c5">
+<link rel="stylesheet" href="/rescue/rescue.css?v=0478c72f">
 </head>
 <body class="rx">
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-head" id="top">
-  <div class="shell site-head__inner">
-    <a class="wordmark" href="/" aria-label="Rellony home">
-      <img class="wm-full" src="/rellony-lockup.svg" alt="Rellony" width="141" height="40">
-      <img class="wm-mark" src="/rellony-mark-gradient.svg" alt="Rellony" width="24" height="34">
-    </a>
+<!-- site-header:start · written by _tools/sync-chrome.mjs from _tools/chrome/header.html: edit there, then run it -->
+<header class="rl-head">
+  <div class="rl-head__inner">
+    <a class="rl-head__logo" href="/" aria-label="Rellony home"><img src="/rellony-lockup.svg" alt="Rellony" width="120" height="34"></a>
+    <div class="rl-head__end">
+      <nav class="rl-nav" aria-label="Main">
+        <a href="/#how">How it works</a>
+        <a href="/#price">Price</a>
+        <a href="/property-check/">Property check</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="rl-start" href="/rescue/start/" data-start="header">Start free</a>
+    </div>
   </div>
 </header>
+<!-- site-header:end -->
 
 <main id="main" class="rx-main" tabindex="-1">
   <div class="shell">
@@ -56,21 +64,23 @@
   </div>
 </main>
 
-<footer class="site-foot">
-  <div class="shell">
-    <p class="rx-foot__s1">Rellony is a self-help service. We don’t visit premises, contact councils or promise ratings&nbsp;— the officer decides. Independent: not part of the FSA or any council.</p>
-    <ul class="foot__links">
-      <li><a href="/rescue/terms/">Terms</a></li>
-      <li><a href="/rescue/refunds/">Refunds</a></li>
-      <li><a href="/privacy/">Privacy</a></li>
-      <li><a href="/legal/">Legal information</a></li>
-      <li><a href="/stop/">Stop letters</a></li>
-    </ul>
-    <div class="foot__note">
-      <p>Rellony is a trading name of Giorgi Nonikashvili, Tbilisi, Georgia&nbsp;· <a href="mailto:rescue@rellony.com">rescue@rellony.com</a></p>
-      <p>The FSA’s <em>Safer food, better business for caterers</em>, used under the Open Government Licence v3.0 (the FSA doesn’t endorse Rellony). Ratings data: Food Standards Agency open data (Open Government Licence).</p>
-    </div>
+<!-- site-footer:start · written by _tools/sync-chrome.mjs from _tools/chrome/footer.html: edit there, then run it -->
+<footer class="rl-foot">
+  <div class="rl-foot__inner">
+    <p class="rl-foot__lead">Rellony is a self-help service. We don’t visit premises, contact councils or promise ratings&nbsp;— the officer decides. Independent: not part of the FSA or any council.</p>
+    <nav class="rl-foot__nav" aria-label="Footer">
+      <a href="/">SFBB pack</a>
+      <a href="/property-check/">Property check</a>
+      <a href="/rescue/terms/">Pack terms</a>
+      <a href="/terms/">Property check terms</a>
+      <a href="/rescue/refunds/">Refunds</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/legal/">Legal information</a>
+      <a href="/stop/">Stop letters</a>
+    </nav>
+    <p class="rl-foot__legal">Rellony is a trading name of Giorgi Nonikashvili, Tbilisi, Georgia&nbsp;· <a href="mailto:support@rellony.com">support@rellony.com</a>. The FSA’s Safer food, better business for caterers is used under the Open Government Licence v3.0; the FSA doesn’t endorse Rellony. Ratings data: Food Standards Agency open data (Open Government Licence).</p>
   </div>
 </footer>
+<!-- site-footer:end -->
 </body>
 </html>

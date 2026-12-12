@@ -168,6 +168,14 @@ html.home {
   text-wrap: balance;
 }
 .h-hero h1 em { font-style: italic; font-weight: 600; }
+/* "better business" stays on one line, so a three-line H1 reads
+   "Safer food, / better business — / without the hours." Under 320px the line
+   would not fit its column, so there it may wrap. */
+@media (min-width: 20rem) { .h-hero h1 .h-nw { white-space: nowrap; } }
+/* Under 360px the 38px H1 does not fit: "better business —" is 298px against
+   a 280px column at 320px. 34px (267px) gives it the same three lines as at
+   390px and on a desktop. */
+@media (max-width: 22.49rem) { .h-hero h1 { font-size: 2.125rem; } }
 .h-hero__rule { display: block; width: 88px; height: 2px; margin: 1.875rem 0 1.75rem; background: var(--rule); }
 .h-hero__sub {
   margin: 0; max-width: 33em;
@@ -394,7 +402,12 @@ html.home {
    time; on a wide screen they sit side by side and the open one takes five
    shares of the width, the closed ones show their name on its side; under
    761px they stack. The button's ::after covers its panel, so the whole
-   panel is the target. */
+   panel is the target.
+   On a wide screen nothing re-flows while a panel grows or shrinks: the
+   open part's text is laid out at its final width from the start (its
+   panel clips it), and after a click or a key (home.js sets is-opening and
+   is-closing; nothing fades on load) the opening text and the closing
+   name fade in once the panels have moved. */
 .h-acc { margin-top: 2.5rem; display: grid; gap: 10px; }
 .h-acc__panel {
   position: relative;
@@ -428,7 +441,19 @@ html.home {
   /* the turn is on the name's own span: a transform on the h3 or the button
      would shrink the button's ::after to the name instead of the panel */
   .js .h-acc__panel:not(.is-active) .h-acc__name { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+  /* the open panel's final content width. Each panel starts from its own
+     padding and border (1.5rem and 1px a side); the room left after those
+     and the five 10px gaps is shared 5 to the open panel, 1 to each of the
+     other five. Without container units this is dropped and the text wraps
+     as the panel grows, as before. */
+  .js .h-acc { container-type: inline-size; }
+  .js .h-acc__panel.is-active .h-acc__text { flex: none; width: min(30em, calc((100cqw - 5 * 10px - 6 * (3rem + 2px)) / 2)); }
 }
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .js .h-acc__panel.is-opening .h-acc__text,
+  .js .h-acc__panel.is-closing .h-acc__name { animation: h-acc-in 0.25s ease 0.3s both; }
+}
+@keyframes h-acc-in { from { opacity: 0; } to { opacity: 1; } }
 /* the ring goes round the whole panel, the button's real size */
 @supports selector(:has(a)) {
   .home .h-acc__btn:focus-visible { outline: none; }
@@ -462,6 +487,24 @@ html.home {
 .h-price--rl .h-price__what { margin-bottom: 1.375rem; }
 .h-price--rl .h-btn { min-height: 3rem; padding: 0 1.375rem; font: 600 0.9375rem/1 var(--display); box-shadow: none; }
 .h-price__note { margin: 1.5rem 0 0; font-size: 0.9375rem; line-height: 1.6; color: var(--paper-soft); }
+/* Phones: the same three, in the same order, in less height. The two
+   comparisons are slim rows (the label left, the price right, the line
+   underneath); the Rellony card keeps its large price and Start free.
+   Above 37.5rem nothing here applies. */
+@media (max-width: 37.49rem) {
+  #price { padding-block: 3rem; }
+  .h-prices { margin-top: 1.75rem; gap: 12px; }
+  .h-price:not(.h-price--rl) {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline; column-gap: 1rem;
+    padding: 1.25rem;
+  }
+  .h-price:not(.h-price--rl) h3 { font-size: 1rem; color: var(--paper-ink); }
+  .h-price:not(.h-price--rl) .h-price__amt { margin: 0; font-size: 1.75rem; }
+  .h-price:not(.h-price--rl) .h-price__what { grid-column: 1 / -1; margin-top: 0.375rem; font-size: 0.9375rem; line-height: 1.55; }
+  .h-price--rl { padding: 1.5rem; }
+  .h-price__note { margin-top: 1.25rem; }
+}
 
 /* 7. Property check ------------------------------------------------------- */
 .h-prop {

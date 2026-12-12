@@ -49,10 +49,19 @@ body.rx {
    and where a page changes height above the reader ("Show fewer") the page
    keeps its own anchor (preview.js) — one rule for every browser. */
 html:has(body.rx) { background: var(--vellum); scroll-padding-bottom: 6rem; overflow-anchor: none; }
+/* A short page (/legal/, a funnel step) ends above the bottom of the window: the
+   footer reaches it. <html> keeps the page colour, which is what shows when the
+   page is pulled past its top or bottom; an olive layer fills the box of <html>,
+   which is at least the window high, and the body paints the page over all of it
+   but the strip under the footer. Nothing in the body moves. */
+@media screen {
+  html:has(body.rx) { min-height: 100%; background-image: linear-gradient(var(--base), var(--base)); background-repeat: no-repeat; }
+}
 
 .rx :focus-visible { outline-color: var(--paper-ink); }
 .rx .rx-olive :focus-visible,
-.rx .site-foot :focus-visible { outline-color: var(--bone); }
+.rx .site-foot :focus-visible,
+.rx .rl-foot :focus-visible { outline-color: var(--bone); }
 .rx main:focus { outline: none; }
 
 /* --- the bar: lockup, a divider, "Rescue" --------------------------------------- */
@@ -775,7 +784,7 @@ html:has(body.rx) { background: var(--vellum); scroll-padding-bottom: 6rem; over
 .rx-review__plan ul { margin: 0.25rem 0 0; padding-left: 1rem; color: var(--paper-soft); }
 
 @media print {
-  .rx .site-head, .rx .site-foot, .rx-sfbb, .rx-plan-pdf, .rx-sticky, .rx-toast { display: none !important; }
+  .rx .site-head, .rx .site-foot, .rx .rl-head, .rx .rl-foot, .rx-sfbb, .rx-plan-pdf, .rx-sticky, .rx-toast { display: none !important; }
   .rx-card, .rx .panel { box-shadow: none; }
 }
 

@@ -52,11 +52,11 @@ export function toast(text) {
 //             visit; never if `main` is on screen at load (the personal page)
 //   { hide }  shown from the start, hidden while any of `hide` is on screen (the free check: the
 //             price panel)
-// Both: hidden while the footer is on screen. CSS keeps it off at 64rem and wider.
+// Both: hidden while the footer is on screen (the site footer, .rl-foot, since Phase 2a.1). CSS keeps it off at 64rem and wider.
 // It is checked on scroll, on resize, and whenever the page changes height without a scroll
 // ("Show fewer", an opened question): a shorter page can bring the footer up under a still finger.
 export function stickyBar(bar, { main, hide = [] }) {
-  const foot = document.querySelector(".site-foot");
+  const foot = document.querySelector(".rl-foot, .site-foot");
   const visible = (el, inset = 0) => {
     const r = el.getBoundingClientRect();
     return r.bottom > 0 && r.top < innerHeight - inset;
