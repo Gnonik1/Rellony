@@ -7,8 +7,10 @@
   <link rel="canonical"> on each page. www and http both redirect to this form,
   so listing anything else here would put a redirect in front of every crawl.
 
-  The home page is the only one worth ranking. /about/ and /sample-report/ are
-  listed above the legal pages because they are the two the ads test sends
+  The home page and /property-check/ are the two worth ranking: the home for
+  the Safer food, better business pack, /property-check/ for property due
+  diligence (it was the home page until Phase 2a, December 2026). /about/ and
+  /sample-report/ are listed above the legal pages because they are the two the ads test sends
   people to and the two a search result could usefully land on; the legal pages
   are here so they are discoverable and indexed, not because they compete for
   traffic.
@@ -29,9 +31,16 @@
 
   <url>
     <loc>https://rellony.com/</loc>
-    <lastmod>2026-10-05</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+  </url>
+
+  <url>
+    <loc>https://rellony.com/property-check/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
   </url>
 
   <url>
@@ -43,21 +52,21 @@
 
   <url>
     <loc>https://rellony.com/about/</loc>
-    <lastmod>2026-10-01</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
 
   <url>
     <loc>https://rellony.com/privacy/</loc>
-    <lastmod>2026-10-16</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
 
   <url>
     <loc>https://rellony.com/terms/</loc>
-    <lastmod>2026-10-05</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>

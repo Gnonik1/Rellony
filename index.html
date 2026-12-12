@@ -1,90 +1,58 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en-GB" class="home">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
-<title>Rellony — Hospitality Property Due Diligence</title>
-<!-- Keep this under ~155 characters or Google truncates it mid-sentence.
-     It has to carry "hospitality property due diligence" and "England" for
-     search intent, so trim the record list before either of those. -->
-<meta name="description" content="Hospitality property due diligence in England: planning, food hygiene, licensing and insolvency records checked against the agent’s listing. £49–£99.">
+<title>Safer food, better business pack, filled in for your kitchen · Rellony</title>
+<!-- Keep this under ~155 characters or Google truncates it mid-sentence. -->
+<meta name="description" content="The FSA’s Safer food, better business pack, filled in for your kitchen from short questions on your phone. Free check first, £74 if you go ahead.">
 <meta name="robots" content="index, follow">
-
 <!-- DOMAIN: rellony.com, live over HTTPS. Every absolute URL on this page
      uses it — canonical, og:url, og:image, twitter:image, and the JSON-LD
      @ids further down. Search this file for rellony.com to find them all. -->
 <link rel="canonical" href="https://rellony.com/">
-
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-
 <!-- Open Graph / social. og:image MUST be absolute — scrapers ignore
-     relative paths. DOMAIN: switches with the real domain (see above). -->
+     relative paths. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rellony">
 <meta property="og:locale" content="en_GB">
-<meta property="og:title" content="Can I open my business here?">
-<meta property="og:description" content="Check a hospitality property against planning, hygiene, licensing and insolvency records — before you sign.">
+<meta property="og:title" content="Your Safer food, better business pack — filled in for your kitchen">
+<meta property="og:description" content="Answer short questions on your phone. We fill in the boxes of the FSA’s own pack for you to check and sign — and give you a plan for anything that isn’t in place yet.">
 <meta property="og:url" content="https://rellony.com/">
 <meta property="og:image" content="https://rellony.com/og-image.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Rellony — property due diligence for hospitality sites in England">
+<meta property="og:image:alt" content="Rellony logo with the line “Know before you commit.”">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Can I open my business here?">
-<meta name="twitter:description" content="Check a hospitality property against planning, hygiene, licensing and insolvency records — before you sign.">
+<meta name="twitter:title" content="Your Safer food, better business pack — filled in for your kitchen">
+<meta name="twitter:description" content="Answer short questions on your phone. We fill in the boxes of the FSA’s own pack for you to check and sign — and give you a plan for anything that isn’t in place yet.">
 <meta name="twitter:image" content="https://rellony.com/og-image.png">
-<meta name="twitter:image:alt" content="Rellony — property due diligence for hospitality sites in England">
-
+<meta name="twitter:image:alt" content="Rellony logo with the line “Know before you commit.”">
 <!-- Typefaces are served from /fonts/ (the @font-face rules open styles.css).
-     Preload only the two latin files the first screen renders: the body
-     face (IBM Plex Sans) and the h1 face (Archivo). crossorigin is required
-     even on the same origin, or the browser downloads each file twice. -->
+     Preload only the latin files the first screen renders: the body face
+     (IBM Plex Sans), the H1 face (Archivo) and the H1's italic (Archivo
+     Italic 600). crossorigin is required even on the same origin, or the
+     browser downloads each file twice. home.css holds the fallback faces
+     that keep the text still while these arrive. -->
 <link rel="preload" href="/fonts/ibm-plex-sans-400-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/archivo-600-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css">
+<link rel="preload" href="/fonts/archivo-600-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/home.css">
+<!-- The home page (Phase 2a, December 2026): the Safer food, better business
+     pack first, the property check second. The property check itself, with
+     its form and its record lookups, is /property-check/.
 
-<!-- ==========================================================================
-     SITE CONSTANTS.
-
-       FORMSPREE_ENDPOINT   https://formspree.io/f/xrpbgnna
-                            (appears in the <form action> below AND in the
-                             FORMSPREE_ENDPOINT constant in the script at the
-                             bottom of this file — update both)
-
-       SUPPORT_EMAIL        support@rellony.com
-                            (footer here, plus /privacy/ and /terms/,
-                             the JSON-LD "email" below, and the SUPPORT_EMAIL
-                             constant in the script at the foot of this file)
-                            Live: the domain has a mailbox and routes.
-
-     DOMAIN: rellony.com, live over HTTPS. The absolute URLs above and in the
-     JSON-LD below all point at it, served from the domain root rather than
-     from a /Rellony project path. Search this file for rellony.com to find
-     every one of them.
-
-     COVERAGE: England only. The planning-verification logic is built and
-     tested for England; Scotland, Wales and Northern Ireland have separate
-     planning and licensing frameworks we have no rules for. Do not let any
-     copy on this site imply coverage beyond England — including the SEO
-     title and meta description above.
-
-     This page collects an enquiry and nothing else. There is no database, no
-     API of our own, no payment integration and no availability gate: the two
-     record lookups in the script at the foot of this file are the only
-     network calls it makes besides the form post.
-     ========================================================================== -->
-
-<!-- Structured data. DOMAIN: the @ids and URLs below point at rellony.com
-     (see above), and "email" is the live support address, which now has a
-     mailbox behind it. Deliberately conservative: it states only what is
-     already true on this page and in the Terms — England-only coverage and a
-     £49–£99 one-time price range. No aggregateRating, no review markup, no
-     opening hours, and no claims this service cannot honour. -->
+     Structured data: the Organization only. /property-check/ carries the
+     Service node, whose provider points back here ("@id"
+     https://rellony.com/#organization). Deliberately conservative: it states
+     only what the site already says. No FAQPage, no aggregateRating, no
+     review markup, and no claims either service cannot honour. -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -102,2613 +70,301 @@
         "height": 180
       },
       "image": "https://rellony.com/og-image.png",
-      "description": "Independent due-diligence reports on hospitality property in England, checking planning history, food hygiene, licensing and insolvency records against the claims made by the agent or listing.",
-      "areaServed": {
-        "@type": "AdministrativeArea",
-        "name": "England"
-      }
-    },
-    {
-      "@type": "Service",
-      "@id": "https://rellony.com/#service",
-      "name": "Hospitality property due-diligence report",
-      "serviceType": "Property due diligence",
-      "url": "https://rellony.com/",
-      "description": "A report on a specific hospitality property that sets what official and public records show — planning history, food hygiene inspections, licensing and corporate insolvency — against the claims made in the listing, with each finding marked confirmed, no independent record found, or contradicted.",
-      "provider": { "@id": "https://rellony.com/#organization" },
-      "areaServed": {
-        "@type": "AdministrativeArea",
-        "name": "England"
-      },
-      "audience": {
-        "@type": "BusinessAudience",
-        "name": "Prospective restaurant, cafe, bakery, takeaway and bar operators"
-      },
-      "offers": {
-        "@type": "Offer",
-        "priceCurrency": "GBP",
-        "availability": "https://schema.org/LimitedAvailability",
-        "priceSpecification": {
-          "@type": "PriceSpecification",
-          "priceCurrency": "GBP",
-          "minPrice": 49,
-          "maxPrice": 99,
-          "valueAddedTaxIncluded": false
-        },
-        "description": "Early-access introductory range. One-time charge per report; the exact price is confirmed in writing by email before payment."
-      }
+      "description": "Rellony fills in the FSA’s Safer food, better business pack for food businesses in England and Wales from their answers, with a plan for anything not yet in place, and prepares independent due-diligence reports on hospitality property in England, checking planning, food hygiene, licensing and insolvency records against the listing.",
+      "areaServed": [
+        { "@type": "AdministrativeArea", "name": "England" },
+        { "@type": "AdministrativeArea", "name": "Wales" }
+      ]
     }
   ]
 }
 </script>
-
 <script>
-  /* Set before first paint so the evidence card can start in its pending
-     state without flashing the resolved one. No JS, or reduced motion → the
-     card simply renders fully resolved. */
-  (function () {
-    var d = document.documentElement;
-    d.classList.add('js');
-    try {
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        d.classList.add('motion-ok');
-      }
-    } catch (e) {}
-  })();
+  /* Set before first paint, so the parts home.js moves (the sheets in "What
+     you get", the accordion in "Inside the pack") start in their JS layout
+     with no jump. No JS → both simply show everything. */
+  document.documentElement.classList.add('js');
 </script>
+<script src="/home.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<a class="skip" href="#check">Skip to the property check</a>
-
-<header class="site-head" id="top">
-  <div class="shell site-head__inner">
-    <a class="wordmark" href="/">
-      <img class="wm-full" src="/rellony-lockup.svg" alt="Rellony"
-           width="141" height="40">
-      <img class="wm-mark" src="/rellony-mark-gradient.svg" alt="Rellony"
-           width="24" height="34">
-    </a>
-    <span class="coverage-chip">Currently England only</span>
-    <nav class="site-nav" aria-label="Site">
-      <a href="/sample-report/">Sample report</a>
-      <a href="/about/">About</a>
-    </nav>
+<!-- site-header:start · written by _tools/sync-chrome.mjs from _tools/chrome/header.html: edit there, then run it -->
+<header class="rl-head">
+  <div class="rl-head__inner">
+    <a class="rl-head__logo" href="/" aria-label="Rellony home"><img src="/rellony-lockup.svg" alt="Rellony" width="120" height="34"></a>
+    <div class="rl-head__end">
+      <nav class="rl-nav" aria-label="Main">
+        <a href="/#how">How it works</a>
+        <a href="/#price">Price</a>
+        <a href="/property-check/">Property check</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="rl-start" href="/rescue/start/" data-start="header">Start free</a>
+    </div>
   </div>
 </header>
+<script src="/site.js" defer></script>
+<!-- site-header:end -->
 
 <main id="main">
 
-  <!-- ============================ RELLONY RESCUE ============================ -->
-  <!-- For food businesses: a short way in, so a letter's recipient who types rellony.com finds it too
-       (SFBB Phase 1b: the name, and words for a business never inspected — Giorgi's headline, 10 Dec 2026) -->
-  <aside class="rescue-band" aria-label="Rellony for food businesses">
-    <div class="shell rescue-band__inner">
-      <div>
-        <p class="rescue-band__eyebrow">Rellony for food businesses · England and Wales</p>
-        <p class="rescue-band__h">Your Safer food, better business pack&nbsp;— filled in for your kitchen</p>
-        <p class="rescue-band__sub">We fill in the FSA’s own <em>Safer food, better business</em> pack from your answers and give you a 4‑week plan to fix every gap.</p>
-      </div>
-      <div class="rescue-band__actions">
-        <a class="rescue-band__go" href="/rescue/start/">Check your business free</a>
-        <form class="rescue-band__code" action="/r/" method="get">
-          <label for="rescue-code">Got our letter?<span class="rescue-band__vh"> Enter your code</span></label>
-          <span class="rescue-band__field">
+  <!-- 1. Hero: the SFBB pack. -->
+  <section id="sfbb" class="h-hero h-on-olive" aria-labelledby="sfbb-h">
+    <div class="h-wrap h-hero__grid">
+      <div class="h-hero__text">
+        <p class="h-eyebrow">For cafes, restaurants, takeaways and food vans · England and Wales</p>
+        <h1 id="sfbb-h">Your <em>Safer food, better business</em> pack&nbsp;— filled in for your kitchen</h1>
+        <span class="h-hero__rule" aria-hidden="true"></span>
+        <p class="h-hero__sub">Answer short questions on your phone. We fill in the boxes of the FSA’s own pack for you to check and sign&nbsp;— and give you a plan for anything that isn’t in place yet.</p>
+        <div class="h-hero__actions">
+          <a class="h-btn h-btn--light h-btn--two" href="/rescue/start/" data-start="hero"><span class="h-btn__main">Start free</span><span class="h-btn__sub">About 4 minutes · no payment, no account</span></a>
+          <a class="h-link" href="/rescue/sample.pdf">See a sample plan</a>
+        </div>
+        <p class="h-hero__free">Your free check comes first · £74 if you go ahead</p>
+        <!-- For a business that got our letter: the form from the old SFBB band
+             on this page, unchanged. A plain GET to /r/?c=CODE; /r/ reads it. -->
+        <form class="h-code" action="/r/" method="get">
+          <label for="rescue-code">Got our letter?<span class="vh"> Enter your code</span></label>
+          <span class="h-code__field">
             <input id="rescue-code" name="c" type="text" placeholder="Code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" required>
             <button type="submit">Go</button>
           </span>
         </form>
       </div>
-    </div>
-  </aside>
-  <script>
-    /* SFBB Phase 1b: the campaign tags of the link that brought a visitor here (an advert's utm_source,
-       utm_medium, utm_campaign, and gclid for later) go on in "Check your business free", so the start
-       page can keep them with the visitor's session. In the link only: no cookie, no storage. */
-    (function () {
-      try {
-        var q = new URLSearchParams(location.search), keep = new URLSearchParams();
-        ['utm_source', 'utm_medium', 'utm_campaign', 'gclid'].forEach(function (k) {
-          var v = (q.get(k) || '').trim();
-          if (v) keep.set(k, v.slice(0, k === 'gclid' ? 200 : 100));
-        });
-        var go = document.querySelector('.rescue-band__go');
-        if (go && keep.toString()) go.href = '/rescue/start/?' + keep.toString();
-      } catch (e) {}
-    })();
-  </script>
 
-  <!-- ============================ HERO + FORM ============================ -->
-  <section class="hero">
-    <div class="shell hero__grid">
-
-      <div class="hero__left">
-        <!-- Answers the advert before the headline does: the ad asks "Found a
-             Restaurant to Let?", and this is the first line a visitor from it
-             reads. Sentence case on purpose — see .hero__kicker. -->
-        <p class="eyebrow hero__kicker">Found a restaurant, cafe or takeaway listing?</p>
-        <h1>Can I open my business here?</h1>
-        <span class="h1-rule" aria-hidden="true"></span>
-        <p class="lede hero__lede">
-          Before you sign, we check what the listing claims against planning, licensing,
-          food hygiene and company records.
-        </p>
-
-        <!-- The range stands as it is: never struck through, and never "was" or
-             "normally". There is no sales history behind it, so a comparison
-             price would be one we never charged. -->
-        <div class="price">
-          <p>
-            <span class="price__figure">£49–£99</span>
-            <span class="price__unit">per property · England only</span>
-          </p>
+      <!-- A drawn page, never a copy of the FSA's PDF. The drawing is hidden
+           from screen readers; the range input and the caption carry it. -->
+      <figure class="h-compare">
+        <div class="h-compare__card">
+          <div class="h-page" aria-hidden="true">
+            <div class="h-page__top"><span class="h-page__kind">Safe method · Cleaning</span><span class="h-page__mark">Illustration</span></div>
+            <p class="h-page__title">Cleaning as you go</p>
+            <p class="h-page__label">What you clean, and how</p>
+            <span class="h-page__blank"></span>
+            <span class="h-page__blank"></span>
+            <span class="h-page__blank h-page__end"></span>
+            <p class="h-page__label">How often</p>
+            <span class="h-page__blank h-page__end"></span>
+            <p class="h-page__label">Who checks it</p>
+            <span class="h-page__blank h-page__last"></span>
+            <p class="h-page__tick"><span class="h-page__box"></span>Separate cloths for raw food areas</p>
+            <p class="h-page__tick"><span class="h-page__box"></span>Sanitiser left on for its contact time</p>
+          </div>
+          <div class="h-page h-page--after" aria-hidden="true">
+            <div class="h-page__top"><span class="h-page__kind">Safe method · Cleaning</span><span class="h-page__mark">Illustration</span></div>
+            <p class="h-page__title">Cleaning as you go</p>
+            <p class="h-page__label">What you clean, and how</p>
+            <p class="h-page__fill h-page__fill--lines">Worktops and chopping boards: hot soapy water, then a food-safe sanitiser, left for the contact time on its label.</p>
+            <p class="h-page__label">How often</p>
+            <p class="h-page__fill">After every task, and at closing</p>
+            <p class="h-page__label">Who checks it</p>
+            <p class="h-page__fill h-page__last">The duty manager&nbsp;— signed in the diary</p>
+            <p class="h-page__tick"><span class="h-page__box h-page__box--on"><svg width="12" height="12" viewBox="0 0 12 12" focusable="false"><path d="M2.5 6.2 5 8.6 9.6 3.4" fill="none" stroke="#F4F1E9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Separate cloths for raw food areas</p>
+            <p class="h-page__tick"><span class="h-page__box"></span>Sanitiser left on for its contact time <span class="h-page__plan">→ in your plan</span></p>
+          </div>
+          <span class="h-compare__tag h-compare__tag--before" aria-hidden="true">Before</span>
+          <span class="h-compare__tag h-compare__tag--after" aria-hidden="true">After</span>
+          <span class="h-compare__line" aria-hidden="true"></span>
+          <span class="h-compare__knob" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" focusable="false"><path d="M7.5 5 3 10l4.5 5M12.5 5 17 10l-4.5 5" fill="none" stroke="#F0EFE3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <input type="range" min="0" max="100" value="46" aria-label="Compare the blank page with the filled page">
         </div>
-      </div>
-
-      <div class="panel" id="check">
-
-        <!-- ------------------------------------------------------------------
-             STAGE 1 — the address, and nothing else.
-
-             This is a SEPARATE <form> from the enquiry further down, so each
-             form's live constraint validity describes only its own fields.
-             With both stages inside one form, Stage 1 would sit in a form
-             still holding empty required fields — business type, email,
-             consent — so it could never be valid: the submit check below
-             would refuse every address, and Stage 2's form:valid .btn
-             readiness rule would have nothing true to read. Stage 1's own
-             button no longer takes the readiness rule (styles.css says why),
-             but the separation still does everything else. HTML forbids
-             nesting forms, which gives the same answer from the other
-             direction.
-
-             This form has no action attribute and never posts. The address is
-             resolved against a public postcode API from the browser; nothing
-             reaches Formspree until Stage 2, where the visitor supplies an
-             email themselves and ticks consent next to it.
-             ------------------------------------------------------------------ -->
-        <div class="stage" id="stage-check" hidden>
-
-          <div class="panel__head">
-            <h2>Check a property</h2>
-            <p class="fine">Start with the address or the listing link. Nothing is charged at this step.</p>
-          </div>
-
-          <form id="check-form" novalidate>
-
-            <!-- tabindex="-1" so the script can put focus on the BLOCK rather
-                 than the input when the mode is switched by a finger: on iOS a
-                 programmatic focus of a text input raises the keyboard over the
-                 form. The block is not editable, so focusing it moves a screen
-                 reader onto the new question without opening anything. Never in
-                 the tab order. See setLinkMode. -->
-            <div class="field" id="address-field" tabindex="-1">
-              <label for="address">Property address</label>
-              <span class="hint" id="address-hint">Street, town and postcode — the postcode is required</span>
-              <input type="text" id="address" name="property_address"
-                     autocomplete="street-address"
-                     aria-describedby="address-hint" required>
-
-              <!-- ------------------------------------------------------------
-                   The one place Stage 1 reports a failure.
-
-                   Three of the five check outcomes end here rather than
-                   opening Stage 2: no postcode in the address, a postcode the
-                   record does not hold, and a lookup that never answered. An
-                   address we cannot place must not become an enquiry — it
-                   would put a visitor through the whole questionnaire about a
-                   property nobody can locate, and land us with an enquiry we
-                   cannot research.
-
-                   All three now also offer the listing link, which is the
-                   one way past this block. That is a different route into
-                   Stage 2, not a way around the rule above: the address is
-                   still unplaced and still goes nowhere. See the mode note
-                   below, and MODES in the script.
-
-                   It sits INSIDE the field block, directly under the input,
-                   because that is the field it is about and the field focus
-                   returns to. Under the button — where #form-error sits in
-                   Stage 2 — it would be below the fold and behind the
-                   keyboard on a phone at the moment it appeared.
-
-                   NO role="alert" here, deliberately, and it is the one
-                   difference from #form-error and #notify-error. This message
-                   is announced by being the address field's description while
-                   it is on screen, and focus is moved into that field the
-                   moment it appears. Carrying role="alert" as well would
-                   announce the same sentence twice. The script owns both the
-                   text and the aria-describedby wiring — see showCheckError.
-                   ------------------------------------------------------------ -->
-              <p class="form-error" id="check-error" hidden></p>
-            </div>
-
-            <!-- ------------------------------------------------------------
-                 LINK MODE — the second way to start Stage 1.
-
-                 Stage 1 needs a full postcode, and a business-for-sale
-                 listing often withholds the exact address on purpose. Without
-                 this, an ad visitor who has only the listing page gets as far
-                 as this field and stops: Stage 2 has its own listing-link
-                 field, but it sits behind a postcode they do not have.
-
-                 Two fields, one on screen at a time, and only the one in
-                 play carries `required` — the address check reads this
-                 form's own validity, so a required field left behind a
-                 hidden block would refuse every check with nothing on
-                 screen to explain it. The script owns the swap; see
-                 setLinkMode.
-                 ------------------------------------------------------------ -->
-            <p class="mode-switch" id="to-link-mode">
-              <button type="button" class="linkish" id="to-link-btn">No exact address? Paste the listing link</button>
-            </p>
-
-            <div class="field" id="listing-url-field" tabindex="-1" hidden>
-              <label for="listing-url">Listing link</label>
-              <span class="hint" id="listing-url-hint">Paste the full web address of the listing page.</span>
-              <input type="url" id="listing-url"
-                     inputmode="url" autocomplete="url"
-                     aria-describedby="listing-url-hint">
-
-              <!-- Link mode's own error line, under its own field, for the
-                   same reasons #check-error sits under the address: it is the
-                   field the message is about and the field focus returns to,
-                   and under the button it would be behind the keyboard on a
-                   phone. No role="alert" here either — see showCheckError. -->
-              <p class="form-error" id="listing-error" hidden></p>
-            </div>
-
-            <p class="mode-switch" id="to-address-mode" hidden>
-              <button type="button" class="linkish" id="to-address-btn">Enter an address instead</button>
-            </p>
-
-            <button type="submit" class="btn" id="check-btn">Check this property</button>
-
-            <p class="btn-note">Free, and no email needed for this step.</p>
-
-          </form>
-
-          <!-- A way to keep reading for someone not ready to type an address.
-               Outside the form, so it sits under everything the form says and
-               its 44px band is nowhere near the Check button's. -->
-          <p class="panel__alt">
-            <a class="backlink" href="/sample-report/">Not ready yet? See a full sample report&nbsp;<span aria-hidden="true">→</span></a>
-          </p>
-
-        </div>
-
-        <!-- ------------------------------------------------------------------
-             PRELIMINARY CHECK RESULT — shown only for status "in_coverage".
-
-             Every value below is written with textContent from the object
-             runPreliminaryCheck() returns, never from the API response
-             directly, so these checks can move behind a backend later without
-             this markup changing. The local authority prints exactly as the
-             record returns it — "Westminster", not "City of Westminster".
-
-             Nothing here is worded as a claim about the premises. A postcode
-             identifies an area, and the fine print says so in as many words.
-             ------------------------------------------------------------------ -->
-        <div class="stage" id="stage-result" hidden>
-          <div class="result" id="result-box" tabindex="-1">
-
-            <!-- The address as the visitor typed it, above the findings rather
-                 than below them: they should be able to catch their own typo
-                 before deciding whether to carry on, not after. It survives
-                 into Stage 2 with the confirmed lines, which is why the Stage 2
-                 echo stands down whenever this one is on screen. -->
-            <p class="stage-echo" id="result-echo">
-              <span class="stage-echo__label">Property</span>
-              <span class="stage-echo__value" id="result-address"></span>
-            </p>
-
-            <ul class="result__lines">
-              <li>
-                <span class="result__tick" aria-hidden="true">&#10003;</span>
-                <span>
-                  <strong>Address recognised</strong>
-                  <span class="result__detail" id="result-summary"></span>
-                </span>
-              </li>
-              <li id="result-authority-line">
-                <span class="result__tick" aria-hidden="true">&#10003;</span>
-                <span>
-                  <strong>Local authority</strong>
-                  <span class="result__detail" id="result-authority"></span>
-                </span>
-              </li>
-
-              <!-- Conservation area. Both wordings are about the AREA, never
-                   the premises and never what the visitor may or may not do
-                   there: the lookup asks which polygon contains the postcode
-                   centroid, and that is all it can answer. "None found
-                   covering this address" is deliberately not "this address is
-                   not in a conservation area" — the first is what we looked
-                   up, the second is a conclusion we have not earned.
-                   Hidden entirely when the lookup could not answer. -->
-              <li id="result-conservation-line" hidden>
-                <span class="result__tick" id="result-conservation-mark" aria-hidden="true">&#10003;</span>
-                <span>
-                  <strong>Conservation area</strong>
-                  <span class="result__detail result__detail--prose" id="result-conservation"></span>
-                  <a class="result__source" id="result-conservation-link"
-                     href="#" target="_blank" rel="noopener noreferrer" hidden>The council’s own page for this area<span class="vh"> (opens in a new tab)</span></a>
-                  <span class="result__aside" id="result-conservation-note" hidden>
-                    A conservation area can affect shopfronts, signage and external
-                    alterations — something the full report looks into properly.
-                  </span>
-                </span>
-              </li>
-            </ul>
-
-            <div class="result__note">
-              <p class="eyebrow eyebrow--paper">Preliminary check</p>
-              <p>
-                This address is within Rellony’s current coverage. A full report
-                cross-checks planning history, licensing, food hygiene, company records
-                and the agent’s claims.
-              </p>
-              <p class="fine">
-                A postcode identifies an area, not an individual unit. This confirms the
-                area is one we cover — it says nothing yet about the premises itself.
-              </p>
-            </div>
-
-            <button type="button" class="btn btn--ready" id="continue-btn">Continue to full check</button>
-
-            <p class="result__back">
-              <button type="button" class="linkish" data-restart>Check a different address</button>
-            </p>
-
-          </div>
-        </div>
-
-        <!-- ------------------------------------------------------------------
-             OUTSIDE COVERAGE — status "outside_coverage".
-
-             The country is named as the record returns it rather than softened,
-             and this branch deliberately does not continue to Stage 2: we are
-             not taking an enquiry on a property we cannot research. The only
-             thing offered is a waitlist, posting to Formspree under its own
-             subject line so it never lands in the enquiry pile.
-             ------------------------------------------------------------------ -->
-        <div class="stage" id="stage-outside" hidden>
-          <div class="result result--outside" id="outside-box" tabindex="-1">
-
-            <p class="eyebrow eyebrow--paper">Preliminary check</p>
-            <h2 class="result__head" id="outside-head">This address is outside our coverage</h2>
-
-            <p>
-              Rellony currently covers England only. Planning, licensing and food hygiene
-              records sit under different frameworks elsewhere in the UK, and we are not
-              going to check records we do not hold.
-            </p>
-
-            <form id="notify-form"
-                  action="https://formspree.io/f/xrpbgnna"
-                  method="POST"
-                  novalidate>
-
-              <input type="hidden" name="_subject" id="notify-subject" value="Rellony coverage waitlist">
-              <input type="hidden" name="requested_country" id="notify-country">
-              <input type="hidden" name="property_address" id="notify-address">
-
-              <div class="field">
-                <label for="notify-email" id="notify-label">Notify me when this area is covered</label>
-                <input type="email" id="notify-email" name="email"
-                       autocomplete="email" inputmode="email" required>
-              </div>
-
-              <!-- honeypot — hidden from people, left for bots -->
-              <div class="trap" aria-hidden="true">
-                <label for="notify-trap">Leave this field empty</label>
-                <input type="text" id="notify-trap" name="_gotcha" tabindex="-1" autocomplete="off">
-              </div>
-
-              <button type="submit" class="btn" id="notify-btn">Notify me</button>
-
-              <p class="form-error" id="notify-error" hidden role="alert"></p>
-
-            </form>
-
-            <p class="result__back">
-              <button type="button" class="linkish" data-restart>Check a different address</button>
-            </p>
-
-          </div>
-        </div>
-
-        <!-- ------------------------------------------------------------------
-             STAGE 2 — revealed after the check. This is the form that actually
-             posts, and it is where the consent checkbox lives: next to the
-             email address it consents to, not three fields earlier where
-             nothing personal had been asked for yet. The hidden inputs carry
-             what Stage 1 resolved, so whoever reads the enquiry gets the
-             postcode and local authority the visitor never had to type.
-             ------------------------------------------------------------------ -->
-        <form id="enquiry-form"
-              action="https://formspree.io/f/xrpbgnna"
-              method="POST"
-              novalidate>
-
-          <!-- Two headings, one of which is always hidden. With JS this form
-               is Stage 2 and the address is already known; without JS it is
-               the only form on the page and has to introduce itself. Keeping
-               both in the markup keeps the copy reviewable in the HTML. -->
-          <div class="panel__head">
-            <h2 id="enquiry-head-nojs">Check a property</h2>
-            <!-- tabindex="-1" so the script can put focus here when Stage 2 is
-                 revealed: the heading names the stage a screen reader has just
-                 been moved to, and unlike a form control it opens nothing. It
-                 is never in the tab order. See the focus note in the script. -->
-            <h2 id="enquiry-head-js" tabindex="-1" hidden>What will you run there?</h2>
-            <p class="fine" id="enquiry-sub-nojs">Takes about a minute. Nothing is charged at this stage.</p>
-            <p class="fine" id="enquiry-sub-js" hidden>What you intend to operate decides which records matter.</p>
-          </div>
-
-          <!-- The label is written by the script, because what this echoes
-               depends on which way Stage 1 was answered: a property address,
-               or the listing link. Either way the value is set with
-               textContent and is never an anchor — it is a URL a stranger
-               pasted, and this page does not invite a click on it. -->
-          <p class="stage-echo" id="enquiry-echo" hidden>
-            <span class="stage-echo__label" id="enquiry-echo-label">Property</span>
-            <span class="stage-echo__value" id="enquiry-address"></span>
-          </p>
-
-          <!-- Carried from Stage 1, populated from the normalized check object.
-               The postcode and authority fields are filled only when the lookup
-               actually resolved, so an unconfirmed guess never travels as
-               though it were established fact. -->
-          <input type="hidden" name="preliminary_check" id="hidden-status">
-          <input type="hidden" name="resolved_postcode" id="hidden-postcode">
-          <input type="hidden" name="local_authority" id="hidden-authority">
-          <input type="hidden" name="country" id="hidden-country">
-          <input type="hidden" name="region" id="hidden-region">
-          <input type="hidden" name="coordinates" id="hidden-coords">
-          <input type="hidden" name="conservation_area" id="hidden-conservation">
-          <input type="hidden" name="conservation_area_source" id="hidden-conservation-url">
-
-          <!-- The listing link, when Stage 1 was answered with one instead of
-               an address. Empty on every other route, and cleared on each
-               entry to this form, so a link pasted for one property can never
-               travel with an enquiry about the next. -->
-          <input type="hidden" name="listing_url" id="listing-url-hidden">
-
-          <!-- ----------------------------------------------------------------
-               AD SOURCE — which advert the visitor arrived on.
-
-               Filled on load from the query string and from nothing else. No
-               cookie, no localStorage, no sessionStorage: this page stores
-               nothing on anybody's device, and the cost of that is accepted —
-               a visitor who lands on an advert, leaves, and comes back by
-               typing the address is simply not attributed.
-
-               Empty is the ordinary state. Someone arriving from a search
-               result or a bookmark has none of these and the fields travel
-               empty rather than carrying a guess. See readAdSource in the
-               script at the foot of this file.
-               ---------------------------------------------------------------- -->
-          <input type="hidden" name="utm_source">
-          <input type="hidden" name="utm_medium">
-          <input type="hidden" name="utm_campaign">
-          <input type="hidden" name="utm_term">
-          <input type="hidden" name="utm_content">
-          <input type="hidden" name="gclid">
-          <input type="hidden" name="ad_group">
-          <input type="hidden" name="ad_keyword">
-          <input type="hidden" name="ad_matchtype">
-          <input type="hidden" name="landing_path">
-
-          <input type="hidden" name="_subject" id="hidden-subject" value="Rellony — property check request">
-
-          <!-- The address itself. With JS this is filled from Stage 1 and
-               hidden, because the visitor has already typed it. Without JS it
-               is an ordinary required field and this form posts natively to
-               Formspree with everything in it. -->
-          <div class="field" id="enquiry-address-field">
-            <label for="enquiry-address-input">Property address</label>
-            <span class="hint" id="enquiry-address-hint">Street, town and postcode, as it appears on the listing</span>
-            <input type="text" id="enquiry-address-input" name="property_address"
-                   autocomplete="street-address"
-                   aria-describedby="enquiry-address-hint" required>
-          </div>
-
-          <!-- LINK MODE only. Nothing was placed on that route — no postcode,
-               no authority, no country — so this says so once, above the first
-               question, rather than leaving the visitor to discover it in our
-               reply. The script shows and hides it; see openEnquiry. -->
-          <p class="fine" id="listing-england-note" hidden>
-            We’ll confirm the address — and that it is in England — when we reply.
-          </p>
-
-          <div class="field">
-            <label for="business-type">Business type</label>
-            <select id="business-type" name="business_type" required>
-              <option value="" selected disabled>Select one…</option>
-              <option value="Restaurant">Restaurant</option>
-              <option value="Cafe">Cafe</option>
-              <option value="Bakery">Bakery</option>
-              <option value="Takeaway">Takeaway</option>
-              <option value="Bar / pub">Bar / pub</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-
-          <fieldset class="field-group">
-            <legend>What it needs to do</legend>
-            <span class="hint">
-              The same unit can suit one operation and fail another — tell us what you’ll run
-            </span>
-            <div class="chips">
-              <label class="chip">
-                <input type="checkbox" name="operating_needs" value="Alcohol licence">
-                <span>Alcohol licence</span>
-              </label>
-              <label class="chip">
-                <input type="checkbox" name="operating_needs" value="Late-night food">
-                <span>Late-night food</span>
-              </label>
-              <label class="chip">
-                <input type="checkbox" name="operating_needs" value="Outdoor seating">
-                <span>Outdoor seating</span>
-              </label>
-              <label class="chip">
-                <input type="checkbox" name="operating_needs" value="Commercial extraction">
-                <span>Commercial extraction</span>
-              </label>
-              <label class="chip">
-                <input type="checkbox" name="operating_needs" value="Delivery / takeaway">
-                <span>Delivery / takeaway</span>
-              </label>
-              <label class="chip">
-                <input type="checkbox" name="operating_needs" value="Music or entertainment">
-                <span>Music or entertainment</span>
-              </label>
-            </div>
-          </fieldset>
-
-          <div class="field">
-            <label for="agent-claims"><span id="claims-label">Listing link or agent claims</span> <span class="muted">(optional)</span></label>
-            <span class="hint" id="claims-hint">
-              Paste the link, or the claims you want checked — “A3 use”, “extraction in
-              place”, “late licence”.
-            </span>
-            <textarea id="agent-claims" name="agent_claims"
-                      aria-describedby="claims-hint"
-                      placeholder="https://… or pasted text"></textarea>
-          </div>
-
-          <div class="field">
-            <label for="email">Your email</label>
-            <input type="email" id="email" name="email"
-                   autocomplete="email" inputmode="email" required>
-          </div>
-
-          <!-- honeypot — hidden from people, left for bots -->
-          <div class="trap" aria-hidden="true">
-            <label for="company-website">Leave this field empty</label>
-            <input type="text" id="company-website" name="_gotcha" tabindex="-1" autocomplete="off">
-          </div>
-
-          <p class="pre-submit">
-            We’ll review this and get back to you <strong>within 1 business day</strong>,
-            confirming whether we can prepare the report.
-          </p>
-
-          <!-- ----------------------------------------------------------------
-               The consent sentence is unchanged, word for word. What changed is
-               that it no longer contains the two links.
-
-               They used to sit inside the label, and at 375 and 360 the
-               sentence wraps so that "Privacy Policy" landed on the LAST line.
-               The label carries 13px of padding below its text as its tap
-               target, and a tap in that strip resolved to the link rather than
-               the checkbox once the engine's touch adjustment had had its say —
-               a legal consent that could open a document instead of ticking.
-
-               So the label is now link-free from edge to edge: every pixel of
-               it, padding included, toggles the box and nothing else. The two
-               documents are reachable from their own line below, where they
-               are ordinary links with nothing overlapping them.
-               ---------------------------------------------------------------- -->
-          <div class="consent-check">
-            <input type="checkbox" id="consent" name="consent"
-                   value="Agreed to Terms of Service and Privacy Policy" required>
-            <label for="consent">
-              I agree to the Terms of Service and Privacy Policy
-            </label>
-          </div>
-
-          <!-- The separator is decorative and aria-hidden, so this reads as two
-               links and not as a sentence with a stray character in it. -->
-          <p class="consent-docs">
-            <a href="/terms/">Terms of Service</a><span class="consent-docs__sep" aria-hidden="true">·</span><a href="/privacy/">Privacy Policy</a>
-          </p>
-
-          <button type="submit" class="btn" id="submit-btn">Request a check</button>
-
-          <p class="btn-note">Nothing is charged here.</p>
-
-          <p class="form-error" id="form-error" hidden role="alert"></p>
-
-          <p class="result__back">
-            <button type="button" class="linkish" data-restart>Check a different address</button>
-          </p>
-
-        </form>
-
-      </div>
-
-      <script>
-        /* Runs the moment the panel has been parsed, before anything of it can
-           be painted, so neither state flashes. Everything it does is the
-           difference between "JS is available" and "JS is not":
-
-             JS on  — the panel starts at Stage 1, Stage 2 is put away until
-                      the check has run, and the address field in Stage 2 is
-                      hidden because Stage 1 already asked for it.
-             JS off — Stage 1 never appears (its button could not do anything),
-                      and Stage 2 is simply the form: visible, with its own
-                      address field, posting natively to Formspree the way this
-                      page did before the check existed.
-
-           The result and outside-coverage blocks stay hidden in the markup in
-           both cases; they are renderings of a check that cannot have run. */
-        (function () {
-          var swap = [
-            ['stage-check',           false],
-            ['enquiry-form',          true],
-            ['enquiry-address-field', true],
-            ['enquiry-head-nojs',     true],
-            ['enquiry-sub-nojs',      true],
-            ['enquiry-head-js',       false],
-            ['enquiry-sub-js',        false]
-          ];
-          for (var i = 0; i < swap.length; i++) {
-            var node = document.getElementById(swap[i][0]);
-            if (node) { node.hidden = swap[i][1]; }
-          }
-        })();
-      </script>
-
+        <figcaption>Drag to compare. An illustration: your pack is the FSA’s own, unchanged&nbsp;— we fill in its boxes from your answers, and tick only what you already do.</figcaption>
+      </figure>
     </div>
   </section>
 
-  <!-- ================= THE RECORD — ONE ILLUMINATED ELEMENT ================= -->
-  <section class="record-section" id="finding" aria-labelledby="finding-h">
-    <div class="shell">
+  <!-- 2. Trust strip. -->
+  <section class="h-trust" aria-label="Why people trust it">
+    <ul class="h-wrap h-trust__list">
+      <li><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h7l4 4v14H7z M14 3v4h4 M10 12h5 M10 16h5" fill="none" stroke="#454B37" stroke-width="1.6" stroke-linejoin="round"/></svg>The FSA’s own pack, unchanged</li>
+      <li><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="3" width="12" height="18" rx="2.5" fill="none" stroke="#454B37" stroke-width="1.6"/><path d="M10.5 18h3" stroke="#454B37" stroke-width="1.6" stroke-linecap="round"/></svg>Filled on your device&nbsp;— the file never leaves it</li>
+      <li><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" fill="none" stroke="#454B37" stroke-width="1.6" stroke-linejoin="round"/></svg>Independent&nbsp;— not the FSA or your council</li>
+      <li><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#454B37" stroke-width="1.6"/><path d="M8.5 12.2l2.4 2.4 4.6-5" fill="none" stroke="#454B37" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Free check before you pay</li>
+    </ul>
+  </section>
 
-      <div class="record-section__intro">
-        <p class="eyebrow">Agent vs Evidence</p>
-        <h2 id="finding-h">The listing says it.<br><span class="dim">The record may not.</span></h2>
-        <p>
-          Every finding keeps three things apart: what a record actually says, what that
-          could plausibly mean, and what you should go and ask.
-        </p>
-      </div>
-
-      <!-- This is finding 2 of the fictional sample report, verbatim, so that
-           the card and the "See a full sample report" link below it tell one
-           story rather than two. Everything in it is fictional except the law
-           it cites. -->
-      <p class="demo-label">Example finding — from our fictional sample report</p>
-
-      <article class="finding" data-status="contradicted">
-
-        <div class="finding__claim">
-          <div class="finding__claim-text">
-            <p class="label">Claim from the listing</p>
-            <q>Fully licensed restaurant, alcohol licence in place.</q>
-          </div>
-          <p class="status">
-            <span class="status__dot" aria-hidden="true"></span>
-            <span class="status__label">
-              <span class="status__pending" aria-hidden="true">Checking the record</span>
-              <span class="status__final">Contradicted</span>
-            </span>
-          </p>
-        </div>
-
-        <div class="finding__cols">
-          <div class="ev-col">
-            <h3>Evidence</h3>
-            <p>
-              The council’s licensing register lists premises licence
-              <span class="record">FIC/24/01234/PREM</span>, granted
-              <span class="record">14 Jun 2024</span> to a company. Companies House shows that
-              company was dissolved on <span class="record">26 May 2026</span>. No transfer or
-              interim authority notice appears on the register since.
-            </p>
-          </div>
-          <div class="ev-col">
-            <h3>Interpretation</h3>
-            <p>
-              A company’s premises licence lapses when the company is dissolved, unless within
-              28 days someone applies to transfer it or gives an interim authority notice.
-              None appears on the register, so unless one was made and not yet published,
-              <strong>the licence has lapsed</strong>, even though the register still shows it as current.
-            </p>
-          </div>
-          <div class="ev-col">
-            <h3>Action</h3>
-            <p>
-              Ask the agent for proof of a transfer or interim authority notice
-              <strong>before</strong> you agree the premium. If there is none, plan for a new
-              premises licence before opening with alcohol.
-            </p>
-          </div>
-        </div>
-
-      </article>
-
-      <p class="legend">
-        <span><i class="dot-confirmed"></i> Confirmed by a primary record</span>
-        <span><i class="dot-unverified"></i> No independent record found</span>
-        <span><i class="dot-contradicted"></i> Record contradicts the claim</span>
-      </p>
-
-      <p class="legend-link">
-        <a class="backlink" href="/sample-report/">See a full sample report <span aria-hidden="true">→</span></a>
-      </p>
-
-      <p class="record-section__foot">
-        An agent’s own claim never counts as confirmation of itself. Where we cannot
-        confirm something, we say so plainly rather than filling the gap.
-      </p>
-
+  <!-- 3. How it works. -->
+  <section id="how" class="h-sec" aria-labelledby="how-h">
+    <div class="h-wrap">
+      <p class="h-eyebrow">How it works</p>
+      <h2 class="h-h2" id="how-h">A 100-page pack, done from your phone</h2>
+      <p class="h-intro">The caterers pack has 31 safe methods. Each asks how you do it&nbsp;— your cloths, your fridges, your suppliers. By hand, that takes hours. Here, you answer short questions instead.</p>
+      <ol class="h-steps">
+        <li class="h-card"><span class="h-card__num" aria-hidden="true">01</span><h3>Tell us about your kitchen</h3><p>Where you are, what you cook and how you work. Free, about 4 minutes.</p></li>
+        <li class="h-card"><span class="h-card__num" aria-hidden="true">02</span><h3>See your free check</h3><p>What’s in place and what isn’t, most urgent first. No payment, no account.</p></li>
+        <li class="h-card"><span class="h-card__num" aria-hidden="true">03</span><h3>Finish, and fill in the pack</h3><p>Save the FSA’s pack from GOV.UK and we fill it in on your phone or computer. Your plan comes with it.</p></li>
+      </ol>
     </div>
   </section>
 
-  <!-- ========================== WHAT GETS CHECKED ========================== -->
-  <section class="checked" aria-labelledby="checked-h">
-    <div class="shell">
-
-      <div class="checked__head">
-        <h2 id="checked-h">One address. Multiple evidence trails. One decision.</h2>
-        <p class="lede">
-          We work the same four sources every time, in the same order, whatever the
-          property. That repeatability is the point.
-        </p>
-      </div>
-
-      <div class="checked__grid">
-
-        <article class="trail trail--1">
-          <span class="trail__no">01</span>
-          <h3>Planning history</h3>
-          <p>
-            What was applied for at this address, what was granted, and what was
-            refused.
-          </p>
-        </article>
-
-        <article class="trail trail--2">
-          <span class="trail__no">02</span>
-          <h3>Food hygiene</h3>
-          <p>
-            Inspection history and past ratings from the national food hygiene data.
-          </p>
-        </article>
-
-        <article class="trail trail--3">
-          <span class="trail__no">03</span>
-          <h3>Licensing</h3>
-          <p>
-            What your intended use would need, and what the record shows — including
-            refused hours.
-          </p>
-        </article>
-
-        <article class="trail trail--4">
-          <span class="trail__no">04</span>
-          <h3>Company and insolvency records</h3>
-          <p>
-            Company status, filings and insolvency notices for businesses that have
-            traded here.
-          </p>
-        </article>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- ======================= HOW IT WORKS + LIMITS ======================= -->
-  <section class="twocol" aria-labelledby="how-h">
-    <div class="shell">
-     <div class="twocol__band paper">
-      <div class="twocol__grid">
-
-      <div>
-        <h2 id="how-h">How it works</h2>
-        <ol class="steps">
-          <li>
-            <div>
-              <h3>Check the property</h3>
-              <p>
-                Enter the address and see instantly whether we can assess it.
-              </p>
-            </div>
-          </li>
-          <li>
-            <div>
-              <h3>Tell us what you’ll run</h3>
-              <p>
-                What you intend to operate decides which records matter.
-              </p>
-            </div>
-          </li>
-          <li>
-            <div>
-              <h3>We confirm scope and price</h3>
-              <p>
-                We review the property and come back within 1 business day with what we
-                can cover and what it costs. If you want to go ahead with it, we send a
-                PayPal invoice by email; nothing is charged on this site.
-              </p>
-            </div>
-          </li>
-          <li>
-            <div>
-              <h3>You get the evidence</h3>
-              <p>
-                A sourced report showing what’s confirmed, where no independent record
-                was found, what contradicts the listing, and what to ask before you sign.
-              </p>
-            </div>
-          </li>
-        </ol>
-      </div>
-
-      <div>
-        <h2>What a report is not</h2>
-        <ul class="limits">
-          <li>
-            It is <strong>not legal, planning, licensing or surveying advice</strong>, and
-            it is not a substitute for a solicitor or a professional survey.
-          </li>
-          <li>
-            It <strong>does not guarantee</strong> that a property is suitable, or that
-            permission will be granted for what you intend to do there.
-          </li>
-          <li>
-            It reflects <strong>the public record as it stood</strong> when the report was
-            prepared. Records change, and gaps in them are reported as gaps.
-          </li>
+  <!-- 4. What you get. The five sheets are drawn, and hidden from screen
+       readers: the list says the same in words. -->
+  <section id="sample" class="h-sec h-sec--band" aria-labelledby="sample-h">
+    <div class="h-wrap h-get">
+      <div class="h-get__text">
+        <p class="h-eyebrow">What you get</p>
+        <h2 class="h-h2" id="sample-h">Everything the officer asks to see</h2>
+        <ul class="h-list">
+          <li><span class="h-list__tick" aria-hidden="true">✓</span>The FSA’s pack for caterers, filled in from your answers</li>
+          <li><span class="h-list__tick" aria-hidden="true">✓</span>Your 4-week plan, most urgent first, with ticks</li>
+          <li><span class="h-list__tick" aria-hidden="true">✓</span>Your cleaning schedule</li>
+          <li><span class="h-list__tick" aria-hidden="true">✓</span>An allergen matrix with your dish names&nbsp;— you fill in the allergens</li>
+          <li><span class="h-list__tick" aria-hidden="true">✓</span>An optional fridge and freezer log</li>
+          <li><span class="h-list__tick" aria-hidden="true">✓</span>Email support for 30 days after your pack is released</li>
         </ul>
+        <p class="h-get__more"><a class="h-link" href="/rescue/sample.pdf">See a sample plan (PDF)</a></p>
       </div>
-
+      <div class="h-stack" aria-hidden="true">
+        <div class="h-sheet h-sheet--log"><div class="h-sheet__band"></div><div class="h-sheet__body"><div class="h-sheet__top"><span class="h-sheet__title">Fridge and freezer log</span><span class="h-sheet__tag">Optional</span></div><div class="h-sheet__note">A daily record, if you want one</div><div class="h-sheet__bars"><span></span><span></span><span></span></div></div></div>
+        <div class="h-sheet h-sheet--matrix"><div class="h-sheet__band"></div><div class="h-sheet__body"><div class="h-sheet__top"><span class="h-sheet__title">Allergen matrix</span><span class="h-sheet__tag">Your dishes</span></div><div class="h-sheet__note">Your dish names&nbsp;— you fill in the allergens</div><div class="h-sheet__bars"><span></span><span></span><span></span></div></div></div>
+        <div class="h-sheet h-sheet--clean"><div class="h-sheet__band"></div><div class="h-sheet__body"><div class="h-sheet__top"><span class="h-sheet__title">Cleaning schedule</span><span class="h-sheet__tag">Daily</span></div><div class="h-sheet__note">What, how, with what and how often</div><div class="h-sheet__bars"><span></span><span></span><span></span></div></div></div>
+        <div class="h-sheet h-sheet--plan"><div class="h-sheet__band"></div><div class="h-sheet__body"><div class="h-sheet__top"><span class="h-sheet__title">Your 4-week plan</span><span class="h-sheet__tag">With ticks</span></div><div class="h-sheet__note">Most urgent first&nbsp;— tick as you go</div><div class="h-sheet__bars"><span></span><span></span><span></span></div></div></div>
+        <div class="h-sheet h-sheet--pack"><div class="h-sheet__band"></div><div class="h-sheet__body"><div class="h-sheet__top"><span class="h-sheet__title">Your SFBB pack</span><span class="h-sheet__tag">Filled in</span></div><div class="h-sheet__note">The FSA’s pack for caterers, from your answers</div><div class="h-sheet__bars"><span></span><span></span><span></span></div></div></div>
       </div>
-     </div>
     </div>
   </section>
 
-  <!-- ============================= WHAT YOU GET ============================= -->
-  <section class="deliver" aria-labelledby="deliver-h">
-    <div class="shell">
-     <div class="deliver__band paper">
-
-      <div class="deliver__head">
-        <h2 id="deliver-h">What you get</h2>
-        <p class="lede">
-          Not a summary of the listing. A document you can take into the negotiation and
-          point at.
-        </p>
+  <!-- 5. Inside the pack: one part open at a time (home.js). -->
+  <section id="inside" class="h-sec" aria-labelledby="inside-h">
+    <div class="h-wrap">
+      <p class="h-eyebrow">Inside the pack</p>
+      <h2 class="h-h2" id="inside-h">Six parts, written for how you work</h2>
+      <div class="h-acc">
+        <div class="h-acc__panel is-active">
+          <span class="h-acc__num" aria-hidden="true">01</span>
+          <div class="h-acc__text">
+            <h3 class="h-acc__h"><button class="h-acc__btn" type="button" id="part-1" aria-expanded="true" aria-controls="part-1-text"><span class="h-acc__name">Cross-contamination</span></button></h3>
+            <div class="h-acc__body" id="part-1-text"><p>Separate boards, cloths and storage for raw and ready-to-eat food, and how you handle allergens.</p></div>
+          </div>
+        </div>
+        <div class="h-acc__panel">
+          <span class="h-acc__num" aria-hidden="true">02</span>
+          <div class="h-acc__text">
+            <h3 class="h-acc__h"><button class="h-acc__btn" type="button" id="part-2" aria-expanded="false" aria-controls="part-2-text"><span class="h-acc__name">Cleaning</span></button></h3>
+            <div class="h-acc__body" id="part-2-text"><p>What you clean, how, with what and how often&nbsp;— your cleaning schedule comes from it.</p></div>
+          </div>
+        </div>
+        <div class="h-acc__panel">
+          <span class="h-acc__num" aria-hidden="true">03</span>
+          <div class="h-acc__text">
+            <h3 class="h-acc__h"><button class="h-acc__btn" type="button" id="part-3" aria-expanded="false" aria-controls="part-3-text"><span class="h-acc__name">Chilling</span></button></h3>
+            <div class="h-acc__body" id="part-3-text"><p>Fridge and freezer checks, cooling hot food and defrosting safely.</p></div>
+          </div>
+        </div>
+        <div class="h-acc__panel">
+          <span class="h-acc__num" aria-hidden="true">04</span>
+          <div class="h-acc__text">
+            <h3 class="h-acc__h"><button class="h-acc__btn" type="button" id="part-4" aria-expanded="false" aria-controls="part-4-text"><span class="h-acc__name">Cooking</span></button></h3>
+            <div class="h-acc__body" id="part-4-text"><p>Cooking, reheating and hot holding&nbsp;— and how you check food is cooked through.</p></div>
+          </div>
+        </div>
+        <div class="h-acc__panel">
+          <span class="h-acc__num" aria-hidden="true">05</span>
+          <div class="h-acc__text">
+            <h3 class="h-acc__h"><button class="h-acc__btn" type="button" id="part-5" aria-expanded="false" aria-controls="part-5-text"><span class="h-acc__name">Management</span></button></h3>
+            <div class="h-acc__body" id="part-5-text"><p>Opening and closing checks, suppliers, training and pest control.</p></div>
+          </div>
+        </div>
+        <div class="h-acc__panel">
+          <span class="h-acc__num" aria-hidden="true">06</span>
+          <div class="h-acc__text">
+            <h3 class="h-acc__h"><button class="h-acc__btn" type="button" id="part-6" aria-expanded="false" aria-controls="part-6-text"><span class="h-acc__name">Diary</span></button></h3>
+            <div class="h-acc__body" id="part-6-text"><p>Four weeks of diary pages to sign each day. Print more whenever you need them.</p></div>
+          </div>
+        </div>
       </div>
+    </div>
+  </section>
 
-      <ul class="deliver__list">
-        <li>A source for every finding — the record it came from, not our word for it</li>
-        <li>What is confirmed</li>
-        <li>Where no independent record was found</li>
-        <li>What contradicts the listing</li>
-        <li>The questions to put to the agent or landlord</li>
-        <li>The documents to request</li>
-        <li>A verdict based on the evidence available</li>
+  <!-- 6. The honest price. The GOV.UK link is the pack the fill is built
+       against (SFBB_PACK.page in rescue/js/rescue-sfbb-fill.mjs). -->
+  <section id="price" class="h-sec h-sec--band" aria-labelledby="price-h">
+    <div class="h-wrap">
+      <p class="h-eyebrow">The honest price</p>
+      <h2 class="h-h2" id="price-h">Three ways to get it done</h2>
+      <ul class="h-prices">
+        <li class="h-price"><h3>Do it yourself</h3><p class="h-price__amt">Free</p><p class="h-price__what">Hours of work with a 100-page pack and 31 safe methods.</p></li>
+        <li class="h-price"><h3>Council help</h3><p class="h-price__amt">£290</p><p class="h-price__what">Coventry, for up to 2 hours on site. Prices vary by council (checked December 2026).</p></li>
+        <li class="h-price h-price--rl h-on-olive"><h3>Rellony</h3><p class="h-price__amt">£74</p><p class="h-price__what">Your free check first. Then the pack, filled in on your device, and your plan.</p><a class="h-btn h-btn--light" href="/rescue/start/" data-start="price">Start free</a></li>
       </ul>
+      <p class="h-price__note">The SFBB pack itself is free on <a href="https://www.gov.uk/government/publications/safer-food-better-business-for-caterers">GOV.UK</a>&nbsp;— you pay for having it filled in for your kitchen. No VAT or other charges.</p>
+    </div>
+  </section>
 
-      <p class="deliver__cta">
-        <a class="btn btn--inline" href="#check">Check a property</a>
-      </p>
+  <!-- 7. The property check. The check itself lives on /property-check/.
+       id="check" sits on its own element at the top of the band, so old
+       links to rellony.com/#check land here with no script. Nothing on this
+       page looks it up: the property-check script that does is on
+       /property-check/ only. -->
+  <section id="property" class="h-prop h-on-olive" aria-labelledby="property-h">
+    <span id="check" class="h-anchor"></span>
+    <div class="h-wrap h-prop__grid">
+      <div class="h-prop__text">
+        <p class="h-eyebrow">Rellony property check · England</p>
+        <h2 class="h-h2" id="property-h">Opening somewhere new? Check the premises before you sign</h2>
+        <p class="h-prop__lede">We check the address against official public records&nbsp;— planning history, food hygiene inspections, licensing and insolvency notices&nbsp;— and set them against what the listing claims.</p>
+        <p class="h-prop__price">£49–£99 per property · England only</p>
+        <div class="h-prop__actions">
+          <a class="h-btn h-btn--light" href="/property-check/#check">Check a property</a>
+          <a class="h-link" href="/sample-report/">See a sample report</a>
+        </div>
+      </div>
+      <div class="h-prop__card">
+        <table class="h-prop__table">
+          <thead><tr><th scope="col">The listing says</th><th scope="col">The record shows</th></tr></thead>
+          <tbody>
+            <tr><td>Restaurant use</td><td class="h-st--confirmed">Confirmed</td></tr>
+            <tr><td>Licensed until late</td><td class="h-st--unverified">Not found</td></tr>
+            <tr><td>Extraction approved</td><td class="h-st--contradicted">Contradicted</td></tr>
+            <tr><td>Hygiene history</td><td class="h-st--confirmed">Confirmed</td></tr>
+          </tbody>
+        </table>
+        <p class="h-prop__note">Illustration&nbsp;— each finding in a real report links to its record.</p>
+      </div>
+    </div>
+  </section>
 
-     </div>
+  <!-- 8. Questions. -->
+  <section id="faq" class="h-sec h-sec--short" aria-labelledby="faq-h">
+    <div class="h-faq">
+      <h2 id="faq-h">Questions</h2>
+      <details><summary>Is it the FSA’s real pack?<span class="h-plus" aria-hidden="true"></span></summary><p>Yes. You save the FSA’s Safer food, better business for caterers from GOV.UK, and we fill in its boxes on your device. Nothing else in it changes.</p></details>
+      <details><summary>Do I have to use SFBB?<span class="h-plus" aria-hidden="true"></span></summary><p>You must have a written food safety system. SFBB is the FSA’s way of doing it for small caterers, but you’re not obliged to use it.</p></details>
+      <details><summary>Will the inspector accept it?<span class="h-plus" aria-hidden="true"></span></summary><p>The officer decides. It is the FSA’s own pack; what counts is that it is complete, true for your kitchen and used every day.</p></details>
+      <details><summary>I’m in Scotland or Northern Ireland<span class="h-plus" aria-hidden="true"></span></summary><p>They have their own packs&nbsp;— CookSafe in Scotland and Safe Catering in Northern Ireland. We’ll point you to the right one, at no charge.</p></details>
+      <details><summary>What if it isn’t right for me?<span class="h-plus" aria-hidden="true"></span></summary><p>Your free check comes first, so you see what you’d get before paying. <a href="/rescue/refunds/">Our refund policy</a> sets out what happens if something goes wrong.</p></details>
+    </div>
+  </section>
+
+  <!-- 9. Final card. -->
+  <section class="h-final" aria-labelledby="final-h">
+    <div class="h-wrap h-final__card">
+      <h2 id="final-h">Your pack, filled in tonight</h2>
+      <a class="h-btn h-btn--dark h-btn--two" href="/rescue/start/" data-start="final"><span class="h-btn__main">Start free</span><span class="h-btn__sub">About 4 minutes · no payment, no account</span></a>
     </div>
   </section>
 
 </main>
 
-<footer class="site-foot">
-  <div class="shell">
-
-    <div class="lockup">
-      <!-- width/height carry the aspect ratio, which this SVG does not state
-           in a width or height of its own — only in viewBox="0 0 1070 303".
-           Without them the browser has no ratio to work with until the file
-           arrives, and `height: 1.3em; width: auto` in the stylesheet resolves
-           to a zero-width box until then, so the footer reflows as the logo
-           lands. These are the rendered size at the phone breakpoint, rounded,
-           which is also what the header lockup does; the stylesheet still owns
-           the real size, so nothing here changes what is drawn. -->
-      <a class="lockup__mark" href="#top"><img src="/rellony-lockup-reversed.svg" alt="Rellony"
-           width="184" height="52"></a>
-      <p class="signoff">
-        <span>Rely on the evidence</span>
-        <span>Know before you commit</span>
-      </p>
-    </div>
-
-    <div class="foot__row">
-      <div class="foot__about">
-        <p>Due-diligence reports on hospitality property, prepared before you sign the lease</p>
-        <span class="coverage-chip">Currently England only</span>
-      </div>
-
-      <!-- Pages only, no in-page anchors. "Check a property" and "Sample
-           finding" both used to sit here and both pointed at sections of this
-           same page, which you can reach by scrolling — and the check already
-           has a full-width button immediately above this footer. Everything
-           left in this list is somewhere else. -->
-      <ul class="foot__links">
-        <li><a href="/about/">About</a></li>
-        <li><a href="/sample-report/">Sample report</a></li>
-        <li><a href="/privacy/">Privacy Policy</a></li>
-        <li><a href="/terms/">Terms of Service</a></li>
-      </ul>
-
-      <p class="foot__contact"><a href="mailto:support@rellony.com">support@rellony.com</a></p>
-    </div>
-
-    <p class="fine foot__note">
-      Rellony reports are independent research based on public records. They are not legal,
-      planning, licensing or surveying advice. Always take professional advice before
-      signing a lease.
-    </p>
-
+<!-- site-footer:start · written by _tools/sync-chrome.mjs from _tools/chrome/footer.html: edit there, then run it -->
+<footer class="rl-foot">
+  <div class="rl-foot__inner">
+    <p class="rl-foot__lead">Rellony is a self-help service. We don’t visit premises, contact councils or promise ratings&nbsp;— the officer decides. Independent: not part of the FSA or any council.</p>
+    <nav class="rl-foot__nav" aria-label="Footer">
+      <a href="/">SFBB pack</a>
+      <a href="/property-check/">Property check</a>
+      <a href="/rescue/terms/">Pack terms</a>
+      <a href="/terms/">Property check terms</a>
+      <a href="/rescue/refunds/">Refunds</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/legal/">Legal information</a>
+    </nav>
+    <p class="rl-foot__legal">Rellony is a trading name of Giorgi Nonikashvili, Tbilisi, Georgia&nbsp;· <a href="mailto:support@rellony.com">support@rellony.com</a>. The FSA’s Safer food, better business for caterers is used under the Open Government Licence v3.0; the FSA doesn’t endorse Rellony.</p>
   </div>
 </footer>
-
-<script>
-(function () {
-  'use strict';
-
-  /* Live and tested. Also set on the <form action> attributes above — if this
-     ever changes, all of them have to change together. */
-  var FORMSPREE_ENDPOINT = 'https://formspree.io/f/xrpbgnna';
-  var SUPPORT_EMAIL = 'support@rellony.com';
-
-  /* ---------------------------------------------------------------- */
-  /* The one motion moment: the sample finding resolves its status,    */
-  /* then reveals Evidence → Interpretation → Action in that order,    */
-  /* because that order is the rule the product actually follows.      */
-  /* Runs once. Skipped entirely under prefers-reduced-motion.         */
-  /* ---------------------------------------------------------------- */
-  var finding = document.querySelector('.finding');
-  if (finding) {
-    var resolve = function () { finding.classList.add('is-resolved'); };
-
-    if (!document.documentElement.classList.contains('motion-ok') ||
-        typeof IntersectionObserver === 'undefined') {
-      resolve();
-    } else {
-      var observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            resolve();
-            observer.disconnect();
-          }
-        });
-      }, { threshold: 0.35 });
-      observer.observe(finding);
-    }
-  }
-
-  /* ---------------------------------------------------------------- */
-  /* H1 hairline: drawn once on load, then static. Never loops.        */
-  /* Without motion-ok (reduced motion, or no JS) it is already at     */
-  /* full width and nothing animates.                                  */
-  /* ---------------------------------------------------------------- */
-  var h1Rule = document.querySelector('.h1-rule');
-  if (h1Rule && document.documentElement.classList.contains('motion-ok')) {
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () { h1Rule.classList.add('is-drawn'); });
-    });
-  }
-
-  /* ---------------------------------------------------------------- */
-  /* Chip state fallback for engines without :has()                    */
-  /* ---------------------------------------------------------------- */
-  var supportsHas = false;
-  try { supportsHas = CSS.supports('selector(:has(*))'); } catch (e) {}
-  if (!supportsHas) {
-    Array.prototype.forEach.call(document.querySelectorAll('.chip input'), function (input) {
-      var sync = function () { input.closest('.chip').classList.toggle('is-on', input.checked); };
-      input.addEventListener('change', sync);
-      sync();
-    });
-  }
-
-  /* There was a handler here that stopped clicks on the two consent links
-     from propagating to the label and toggling the checkbox. The links are
-     no longer inside the label — they have their own line below it — so a
-     click on one cannot reach the label at all and there is nothing left to
-     stop. See the consent block in the markup above. */
-
-  /* ---------------------------------------------------------------- */
-  /* Dismissing the keyboard.                                          */
-  /*                                                                   */
-  /* iOS keeps the software keyboard up until something takes focus    */
-  /* away from the field, and tapping ordinary page content does not   */
-  /* do that: a tap on a <p> or a panel background is not a tap on     */
-  /* anything focusable, so the field stays focused and the keyboard   */
-  /* stays over the bottom third of the page. This gives the page the  */
-  /* dismissal the platform does not.                                  */
-  /*                                                                   */
-  /* pointerdown, not click. Safari only synthesises click events for  */
-  /* non-interactive elements when they carry cursor: pointer (or an   */
-  /* onclick attribute), so a click listener here would need that CSS  */
-  /* hack applied across the page to fire at all. pointerdown is       */
-  /* delivered regardless, and it is also the earlier event, so the    */
-  /* keyboard starts closing as the finger lands.                      */
-  /*                                                                   */
-  /* Two conditions, both narrow on purpose:                           */
-  /*                                                                   */
-  /*   - it only ever blurs a field. If the active element is not an   */
-  /*     INPUT, TEXTAREA or SELECT there is no keyboard to put away    */
-  /*     and nothing is touched — a focused button or link keeps its   */
-  /*     focus, which matters for keyboard users, who never generate   */
-  /*     pointer events anyway.                                        */
-  /*                                                                   */
-  /*   - it ignores taps that landed on or inside a form control, a    */
-  /*     label, a button or a link. Those either move focus themselves */
-  /*     or depend on where focus is, and blurring first would fight   */
-  /*     them. The consent block is exactly this case: the sentence is */
-  /*     a label with a 13px padded hit area, and the two document     */
-  /*     links sit on their own line below it. Both are covered by the */
-  /*     label/anchor part of this test, so the taps reach them        */
-  /*     untouched.                                                    */
-  /*                                                                   */
-  /* Bubble phase, so anything that wants to stop this can.            */
-  /* ---------------------------------------------------------------- */
-  var KEEPS_FOCUS = 'input, textarea, select, label, button, a';
-
-  document.addEventListener('pointerdown', function (event) {
-    var active = document.activeElement;
-    if (!active) { return; }
-
-    var tag = active.tagName;
-    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') { return; }
-
-    var target = event.target;
-    /* A pointer event can land on a node with no closest() — a text node
-       in some engines, or the document itself. Nothing focusable is
-       inside those, so they count as outside. */
-    if (target && typeof target.closest === 'function' && target.closest(KEEPS_FOCUS)) {
-      return;
-    }
-
-    active.blur();
-  });
-
-  /* ================================================================== */
-  /* PRELIMINARY CHECK                                                   */
-  /*                                                                     */
-  /* runPreliminaryCheck() is the whole boundary between the UI and the  */
-  /* outside world. It always resolves — never rejects — to one          */
-  /* normalized object:                                                  */
-  /*                                                                     */
-  /*   { status: "in_coverage" | "outside_coverage"                      */
-  /*             | "no_postcode" | "not_found" | "lookup_failed",         */
-  /*     postcode, country, region, localAuthority, lat, lng }           */
-  /*                                                                     */
-  /* The render functions below read only that object and never touch a  */
-  /* response body, so when these checks move behind our own backend the */
-  /* UI does not change: only the body of this one function does.        */
-  /*                                                                     */
-  /* These five are the whole state machine, and exactly one of them is  */
-  /* the answer to any address typed into Stage 1:                       */
-  /*                                                                     */
-  /*   in_coverage      the record places it, and we cover it            */
-  /*   outside_coverage the record places it, and we do not              */
-  /*   no_postcode      nothing postcode-shaped was in the address, so   */
-  /*                    there was nothing to look up                     */
-  /*   not_found        the shape was there and the record ANSWERED that */
-  /*                    it does not hold that postcode — a 404, which is */
-  /*                    a fact about the postcode, usually a typo        */
-  /*   lookup_failed    we never got an answer we can trust — offline,   */
-  /*                    timed out, blocked, 5xx, unparseable body        */
-  /*                                                                     */
-  /* The last three used to be one status, "unresolved", and all three   */
-  /* fell through to Stage 2. They are separated because they are not    */
-  /* the same thing and must not be worded as though they were: two of   */
-  /* them are about the address the visitor typed, and the third is      */
-  /* about us. What they now have in common is only that none of them    */
-  /* opens Stage 2 — an address we cannot place never becomes an         */
-  /* enquiry.                                                            */
-  /*                                                                     */
-  /* Keeping not_found and lookup_failed apart is the reason fetchJSON   */
-  /* below reports WHY it has no body rather than just returning null.   */
-  /*                                                                     */
-  /* "listing_link" is a sixth status and is NOT part of this machine —   */
-  /* it never comes out of this function. It is what Stage 1 records when */
-  /* it was answered with a listing link instead of an address, in which  */
-  /* case there is nothing to place, this function is never called, and   */
-  /* no lookup is made. See MODES further down.                          */
-  /* ================================================================== */
-
-  var POSTCODES_API     = 'https://api.postcodes.io/postcodes/';
-  var LOOKUP_TIMEOUT_MS = 4000;
-  var COVERED_COUNTRY   = 'England';
-
-  /* The conservation-area lookup runs on the coordinates the postcode lookup
-     returns, so the two are sequential and the second one needs a tighter
-     cap than the first — plus an overall budget, so a slow-but-successful
-     first leg cannot push the pair past something a visitor will wait for.
-     `field=` is not a nicety: without it every entity ships its full
-     boundary polygon and a single result runs to tens of kilobytes. Asking
-     only for what is displayed brings a hit down to a few hundred bytes. */
-  var PLANNING_API        = 'https://www.planning.data.gov.uk/entity.json';
-  var PLANNING_FIELDS     = '&field=name&field=reference&field=documentation-url&field=dataset';
-  var CONSERVATION_TIMEOUT_MS = 3000;
-  var TOTAL_BUDGET_MS     = 6500;
-
-  /* Outward code, then inward code, tolerating any or no space between.
-     Matches the LAST occurrence in the string, because an address puts its
-     postcode at the end and a street name can occasionally look like an
-     outward code.
-
-     Returning null is the "no_postcode" state: nothing postcode-shaped was
-     in the address, so no request is made. Something that matches the shape
-     but is not a real postcode does reach the lookup, which 404s it into
-     "not_found". Those two and "lookup_failed" all stop in Stage 1; only
-     "in_coverage" and "outside_coverage" go on. */
-  function extractPostcode(input) {
-    var re = /\b(?:gir\s*0aa|[a-z]{1,2}\d[a-z\d]?\s*\d[a-z]{2})\b/gi;
-    var match, last = null;
-    while ((match = re.exec(input)) !== null) { last = match[0]; }
-    return last ? last.replace(/\s+/g, ' ').trim().toUpperCase() : null;
-  }
-
-  /* "unavailable" is the conservation status for every way of not knowing —
-     lookup failed, timed out, never ran because there were no coordinates,
-     or the address was never resolved in the first place. The UI drops the
-     line entirely on it, which is the same silent-fallback rule the postcode
-     lookup follows: a visitor is not told about a records service they did
-     not ask us to call. */
-  function conservationUnavailable() {
-    return { status: 'unavailable', name: null, reference: null, documentationUrl: null };
-  }
-
-  /* Every outcome that established no coverage facts, carrying the postcode
-     when there was one to carry. The listing-link route uses it too: nothing
-     was looked up there, so there is nothing for it to carry. */
-  function failed(status, postcode) {
-    return {
-      status: status,
-      postcode: postcode || null,
-      country: null,
-      region: null,
-      localAuthority: null,
-      lat: null,
-      lng: null,
-      conservationArea: conservationUnavailable()
-    };
-  }
-
-  /* One timed fetch for both lookups. It never rejects, and it never just
-     says "no body" — it says which KIND of no-body, because the difference
-     decides what the visitor is told:
-
-       { ok: true,  body }        a response we can read
-       { ok: false, reason: 'notfound'    }  the server answered 404
-       { ok: false, reason: 'unavailable' }  we have no trustworthy answer
-
-     'notfound' is ONLY ever a 404 — the server was reached, understood the
-     request, and told us it holds no such record. Everything else is
-     'unavailable': offline, DNS failure, CORS rejection, abort, timeout,
-     5xx, 403, a 200 carrying something that will not parse, or an engine
-     with no fetch at all. A thrown fetch is indistinguishable between a
-     dropped connection and a blocked one, and both belong in the same
-     bucket anyway: we did not get an answer.
-
-     This split exists so that an outage is never reported as a fact about
-     the visitor's postcode. Collapsing it back to a single null would put
-     "we couldn't find that postcode" on screen every time our own network
-     hiccups. */
-  function fetchJSON(url, timeoutMs) {
-    var unavailable = { ok: false, reason: 'unavailable' };
-
-    if (typeof fetch !== 'function' || !(timeoutMs > 0)) {
-      return Promise.resolve(unavailable);
-    }
-
-    var controller = null;
-    try { controller = new AbortController(); } catch (e) {}
-
-    var request = fetch(url, controller ? { signal: controller.signal } : undefined)
-      .then(function (response) {
-        if (response.status === 404) { return { ok: false, reason: 'notfound' }; }
-        if (!response.ok) { return unavailable; }
-        return response.json().then(
-          function (body) { return { ok: true, body: body }; },
-          function () { return unavailable; }
-        );
-      })
-      /* A rejected fetch is a transport failure, never an answer. */
-      .catch(function () { return unavailable; });
-
-    var expiry = new Promise(function (resolve) {
-      setTimeout(function () {
-        if (controller) { try { controller.abort(); } catch (e) {} }
-        resolve(unavailable);
-      }, timeoutMs);
-    });
-
-    return Promise.race([request, expiry]);
-  }
-
-  /* A URL arriving from a third-party record never reaches an href without
-     passing this. Anything that is not plain http(s) — a javascript: URL
-     above all — is dropped and the link simply does not appear. */
-  function safeHttpUrl(value) {
-    if (typeof value !== 'string') { return null; }
-    var trimmed = value.trim();
-    return /^https?:\/\//i.test(trimmed) ? trimmed : null;
-  }
-
-  /* Conservation areas are polygons, and this asks which one contains a
-     point. The point is the postcode centroid, not the premises — which is
-     why every word the UI puts on screen about it is about the area. */
-  function lookupConservationArea(lat, lng, timeoutMs) {
-    if (lat == null || lng == null) { return Promise.resolve(conservationUnavailable()); }
-
-    var url = PLANNING_API + '?dataset=conservation-area' +
-              '&latitude=' + encodeURIComponent(lat) +
-              '&longitude=' + encodeURIComponent(lng) +
-              PLANNING_FIELDS;
-
-    return fetchJSON(url, timeoutMs).then(function (result) {
-      /* This lookup has no use for the reason: a 404 and an outage both
-         mean the same thing on the result panel, which is that the line
-         comes off. Only the postcode lookup tells the two apart. */
-      var body = result && result.ok ? result.body : null;
-      if (!body || !Object.prototype.hasOwnProperty.call(body, 'entities') ||
-          !Array.isArray(body.entities)) {
-        return conservationUnavailable();
-      }
-      /* An empty list is a real answer — the service looked and found no
-         polygon covering this point. That is not the same as "unavailable",
-         and the two are worded differently on screen. */
-      if (!body.entities.length) {
-        return { status: 'none', name: null, reference: null, documentationUrl: null };
-      }
-      var area = body.entities[0];
-      return {
-        status: 'found',
-        /* printed exactly as the record holds it, including its casing —
-           councils publish these inconsistently and correcting them would
-           be inventing a name the record does not use */
-        name: area.name || null,
-        reference: area.reference || null,
-        documentationUrl: safeHttpUrl(area['documentation-url'])
-      };
-    });
-  }
-
-  function runPreliminaryCheck(addressString) {
-    var postcode = extractPostcode(addressString || '');
-
-    /* Nothing postcode-shaped in the address. No request is made: there is
-       nothing to ask about, and the visitor is the only one who can fix it. */
-    if (!postcode) { return Promise.resolve(failed('no_postcode', null)); }
-
-    var deadline = Date.now() + TOTAL_BUDGET_MS;
-
-    return fetchJSON(POSTCODES_API + encodeURIComponent(postcode), LOOKUP_TIMEOUT_MS)
-      .then(function (result) {
-        /* A 404 is the ordinary answer for a terminated, invalid or
-           mistyped postcode. It is the record telling us it holds no such
-           postcode, which is a fact about the address — not about us. */
-        if (!result.ok) {
-          return failed(result.reason === 'notfound' ? 'not_found' : 'lookup_failed',
-                        postcode);
-        }
-
-        /* A 200 whose body is not the shape we expect is not an answer we
-           can stand behind, so it is our problem, not the visitor's. */
-        var r = result.body && result.body.result;
-        if (!r || !r.country) { return failed('lookup_failed', postcode); }
-
-        var check = {
-          status: r.country === COVERED_COUNTRY ? 'in_coverage' : 'outside_coverage',
-          postcode: r.postcode || postcode,
-          country: r.country,
-          /* region is populated for England and null everywhere else in
-             the UK, so it is carried but never relied on for coverage. */
-          region: r.region || null,
-          localAuthority: r.admin_district || null,
-          lat: typeof r.latitude  === 'number' ? r.latitude  : null,
-          lng: typeof r.longitude === 'number' ? r.longitude : null,
-          conservationArea: conservationUnavailable()
-        };
-
-        /* Only an in-coverage address reaches the result panel, so only an
-           in-coverage address is worth a second request. Everything else
-           keeps the "unavailable" conservation shape it was built with. */
-        if (check.status !== 'in_coverage') { return check; }
-
-        var remaining = Math.min(CONSERVATION_TIMEOUT_MS, deadline - Date.now());
-        return lookupConservationArea(check.lat, check.lng, remaining)
-          .then(function (area) {
-            check.conservationArea = area;
-            return check;
-          });
-      });
-  }
-
-  /* ---------------------------------------------------------------- */
-  /* Stages                                                            */
-  /* ---------------------------------------------------------------- */
-
-  var panel        = document.getElementById('check');
-  var checkForm    = document.getElementById('check-form');
-  var enquiryForm  = document.getElementById('enquiry-form');
-  var notifyForm   = document.getElementById('notify-form');
-
-  if (!checkForm || !enquiryForm) { return; }
-
-  var stageCheck   = document.getElementById('stage-check');
-  var stageResult  = document.getElementById('stage-result');
-  var stageOutside = document.getElementById('stage-outside');
-
-  var addressField = document.getElementById('address');
-  var checkBtn     = document.getElementById('check-btn');
-
-  /* Link mode's half of Stage 1 — see MODES below. */
-  var addressBlock  = document.getElementById('address-field');
-  var listingField  = document.getElementById('listing-url');
-  var listingBlock  = document.getElementById('listing-url-field');
-  var listingError  = document.getElementById('listing-error');
-  var toLinkLine    = document.getElementById('to-link-mode');
-  var toAddressLine = document.getElementById('to-address-mode');
-  var toLinkBtn     = document.getElementById('to-link-btn');
-  var toAddressBtn  = document.getElementById('to-address-btn');
-  var continueBtn  = document.getElementById('continue-btn');
-  var submitBtn    = document.getElementById('submit-btn');
-  var notifyBtn    = document.getElementById('notify-btn');
-
-  /* Stage 1's own error line, and the two ids that take turns describing
-     the address field: its hint alone, or its hint plus the message. */
-  var checkError      = document.getElementById('check-error');
-  var ADDRESS_HINT_ID = 'address-hint';
-  var CHECK_ERROR_ID  = 'check-error';
-
-  /* ================================================================== */
-  /* STAGE 1 HAS TWO MODES, and each one owns a field and an error line. */
-  /*                                                                     */
-  /* ADDRESS mode is the original: a full address, resolved against the   */
-  /* postcode record, with the five outcomes described further down.      */
-  /*                                                                     */
-  /* LINK mode takes the listing's own page address instead. It exists    */
-  /* because Stage 1 needs a full postcode and a business-for-sale        */
-  /* listing often withholds the exact address on purpose, so a visitor   */
-  /* arriving from an advert could otherwise reach this field and stop —  */
-  /* Stage 2 has its own listing-link field, but it sits behind a         */
-  /* postcode they do not have.                                          */
-  /*                                                                     */
-  /* LINK mode deliberately relaxes the rule stated throughout this file, */
-  /* that an address we cannot place must not become an enquiry. On this  */
-  /* route nothing is placed at all: no postcode, no authority, no        */
-  /* country, and neither lookup is called. What makes that acceptable    */
-  /* here, and only here, is that the visitor has handed us a page we can */
-  /* read in place of an address, and Stage 2 says in as many words that  */
-  /* the address — and that it is in England — is confirmed when we       */
-  /* reply. An address we TRIED to place and could not still stops in     */
-  /* Stage 1. This is a second way in, not a way around that.            */
-  /*                                                                     */
-  /* Each mode carries its own error element under its own field, because */
-  /* every reason #check-error sits where it does holds for the link      */
-  /* error too: it is the field the message is about and the field focus  */
-  /* returns to, and under the button it would be behind the keyboard on  */
-  /* a phone. Neither carries role="alert", for the same reason           */
-  /* #check-error never did — see showCheckError.                        */
-  /* ================================================================== */
-  var MODES = {
-    address: { input: addressField, error: checkError,
-               hintId: ADDRESS_HINT_ID, errorId: CHECK_ERROR_ID,
-               anchor: addressBlock },
-    link:    { input: listingField, error: listingError,
-               hintId: 'listing-url-hint', errorId: 'listing-error',
-               anchor: listingBlock }
-  };
-  var MODE_NAMES = ['address', 'link'];
-  var mode = 'address';
-
-  function activeMode() { return MODES[mode]; }
-
-  /* Stage 1's button names what it is about to do, and that is not the same
-     thing in the two modes: address mode runs a check and reports one of five
-     outcomes, link mode runs nothing at all and simply opens Stage 2. "Check
-     this property" would be a promise link mode does not keep. The label lives
-     here rather than at each call site so the three routes that change mode —
-     both switch buttons and data-restart — cannot disagree about it. */
-  var CHECK_LABELS = { address: 'Check this property', link: 'Continue' };
-
-  function setCheckLabel() {
-    if (checkBtn) { checkBtn.textContent = CHECK_LABELS[mode]; }
-  }
-
-  /* The three stopping outcomes, worded.
-
-     None of the three names a nationality, deliberately. The postcode
-     FORMAT they are about is UK-wide, and this field accepts a Scottish or
-     Welsh postcode happily: it resolves, and the visitor gets the
-     outside-coverage state, which is a more useful answer than a refusal
-     at the input. Coverage itself is England only, so "UK postcode" would
-     be wrong in the other direction. "A postcode" is true either way, and
-     that is all any of these say.
-
-     MSG_NO_POSTCODE says "a valid postcode" rather than "a postcode"
-     because this one state covers two situations that the code cannot
-     tell apart: an address with no postcode in it at all, and an address
-     carrying an attempt that the pattern does not accept — "SW1A 2A",
-     say. Both reach extractPostcode() and come back null. "We need a
-     postcode" is plainly wrong in the second case, where the visitor is
-     looking at a field that visibly contains one. "A valid postcode" is
-     true in both. Telling them apart would need a fuzzy near-miss
-     heuristic, and a heuristic loose enough to catch "SW1A 2A" is loose
-     enough to call "45A High Street" or "A40" a failed postcode and show
-     the wrong message. Deliberately not attempted.
-
-     It is also one sentence, not two. The hint immediately above the
-     field already says the postcode is required, so a second sentence
-     repeating that only made the block two lines.
-
-     MSG_LOOKUP_FAILED belongs to a state that was never specified — it is
-     the fifth, and it exists because the other four cannot absorb it. It
-     must not say "we couldn't find that postcode", which would blame the
-     visitor for our outage, and it must not open Stage 2, because the
-     address is still unplaced. It now offers a way through rather than
-     only a retry, which is why it is built as nodes: the support address
-     is a real mailto link. See showCheckError for how that reaches a
-     screen reader. */
-  var MSG_NO_POSTCODE = 'We need a valid postcode to check this address.';
-  var MSG_NOT_FOUND   = 'We couldn’t find that postcode. Check it against the listing and try again.';
-
-  /* Link mode's one failure. safeHttpUrl is the gate; this names what the
-     gate wants rather than what it rejected, because "starting with
-     https://" is the part a pasted address is usually missing. */
-  var MSG_BAD_LINK    = 'Please paste the full link to the listing, starting with https://';
-
-  /* Built rather than assigned, because it carries a link and the element's
-     text is otherwise written with textContent. SUPPORT_EMAIL is the single
-     source for the address — see the constant at the top of this script. */
-  function MSG_LOOKUP_FAILED(node) {
-    node.appendChild(document.createTextNode(
-      'We couldn’t run the check just now. Try again in a moment, or email '));
-
-    var mail = document.createElement('a');
-    mail.href = 'mailto:' + SUPPORT_EMAIL;
-    mail.textContent = SUPPORT_EMAIL;
-    node.appendChild(mail);
-
-    node.appendChild(document.createTextNode(
-      ' and we’ll check the address for you.'));
-  }
-
-  var errorEl      = document.getElementById('form-error');
-  var notifyError  = document.getElementById('notify-error');
-  var trap         = document.getElementById('company-website');
-  var notifyTrap   = document.getElementById('notify-trap');
-
-  enquiryForm.setAttribute('action', FORMSPREE_ENDPOINT);
-  if (notifyForm) { notifyForm.setAttribute('action', FORMSPREE_ENDPOINT); }
-
-  /* The submit buttons' muted/ready state is handled entirely in CSS, by
-     `form:valid .btn` — see styles.css. It used to be a class toggled from
-     'input' and 'change' handlers here, which went stale whenever a value
-     arrived without an event (password managers and form-fillers assign
-     .value directly; so does back/forward and session restore), leaving a
-     fully completed form with a dimmed button. Validity is the real state,
-     so the style reads validity directly. Do not reintroduce a JS mirror
-     of it. This is also why the two stages are two sibling forms rather
-     than one: each form's validity then describes exactly the fields its
-     own button is waiting on. The buttons are still never `disabled`, so a
-     click on an incomplete form runs the check below and reports what is
-     missing. Stage 1's button is the one exception to the dimming and is at
-     full strength from the start — the reason is in styles.css. */
-
-  function setText(id, value) {
-    var node = document.getElementById(id);
-    if (node) { node.textContent = value == null ? '' : String(value); }
-  }
-
-  function setValue(id, value) {
-    var node = document.getElementById(id);
-    if (node) { node.value = value == null ? '' : String(value); }
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Case, and only case.                                                */
-  /*                                                                     */
-  /* Records print exactly as they are held — "Westminster", never       */
-  /* "City of Westminster" — because adding words the record does not    */
-  /* contain is inventing a name. Changing letter case invents nothing:  */
-  /* "ENFIELD TOWN" and "Enfield Town" are the same name, and the        */
-  /* shouting is a council's data-entry convention rather than anything  */
-  /* true about the place. Every other line in this panel is sentence    */
-  /* case, so the record is brought to the page's convention and no      */
-  /* further.                                                            */
-  /*                                                                     */
-  /* This runs at the point of display only. The object returned by      */
-  /* runPreliminaryCheck keeps the record's own value, and so do the     */
-  /* hidden fields that carry it to the enquiry — that copy is internal  */
-  /* and is what someone would cross-check against the source.           */
-  /* ------------------------------------------------------------------ */
-
-  /* Lowercased anywhere but the opening word. */
-  var CASE_SMALL_WORDS = {
-    a: 1, an: 1, and: 1, as: 1, at: 1, by: 1, for: 1, from: 1, in: 1,
-    nor: 1, of: 1, on: 1, or: 1, the: 1, to: 1, under: 1, upon: 1, with: 1
-  };
-
-  /* Lowercased only inside a hyphenated compound — Chorlton-cum-Hardy,
-     Weston-super-Mare — never when standing on their own as a word. */
-  var CASE_SMALL_IN_COMPOUND = { cum: 1, de: 1, la: 1, le: 1, super: 1 };
-
-  function capitaliseSegment(segment, isOpeningWord, insideCompound) {
-    var lower = segment.toLowerCase();
-    if (!lower) { return segment; }
-
-    if (!isOpeningWord &&
-        (CASE_SMALL_WORDS[lower] ||
-         (insideCompound && CASE_SMALL_IN_COMPOUND[lower]))) {
-      return lower;
-    }
-
-    /* the first LETTER, not the first character, so "(north)" becomes
-       "(North)" rather than being left alone */
-    var out = lower.replace(/[a-z]/, function (c) { return c.toUpperCase(); });
-
-    /* An apostrophe normally keeps what follows it lowercase — St Mary's,
-       not St Mary'S. The exception is a one-letter prefix: O'Brien. */
-    if (/^[ODL]'[a-z]/.test(out)) {
-      out = out.slice(0, 2) + out.charAt(2).toUpperCase() + out.slice(3);
-    }
-    return out;
-  }
-
-  function normaliseRecordCase(value) {
-    if (typeof value !== 'string') { return value; }
-    var text = value.trim();
-    if (!text) { return value; }
-
-    /* The condition: only a string with no lowercase letter in it at all.
-       A record that already mixes cases is carrying information we cannot
-       second-guess — "RAF Northolt" must never become "Raf Northolt" — so
-       it is returned exactly as it arrived. */
-    if (text !== text.toUpperCase() || text === text.toLowerCase()) { return value; }
-
-    var isOpeningWord = true;
-    return text.replace(/\S+/g, function (word) {
-      var out = word.split('-').map(function (segment, i) {
-        return capitaliseSegment(segment, isOpeningWord && i === 0, i > 0);
-      }).join('-');
-      /* a leading house number is not the opening word — '12 THE STREET'
-         should still give 'The' its capital */
-      if (/[a-z]/i.test(word)) { isOpeningWord = false; }
-      return out;
-    });
-  }
-
-  function el(tag, className, text) {
-    var node = document.createElement(tag);
-    if (className) { node.className = className; }
-    if (text) { node.textContent = text; }
-    return node;
-  }
-
-  /* ================================================================== */
-  /* AD SOURCE                                                           */
-  /*                                                                     */
-  /* Which advert, campaign and search term a visitor arrived on, carried */
-  /* into the enquiry so the ads test can be read afterwards. Taken from  */
-  /* the query string on load and from nowhere else.                     */
-  /*                                                                     */
-  /* NO cookie, NO localStorage, NO sessionStorage. This page stores      */
-  /* nothing on a visitor's device, and that is not traded away for       */
-  /* attribution: someone who lands on an advert, leaves, and comes back  */
-  /* by typing the address is not attributed, because attributing them    */
-  /* would mean keeping something between visits.                        */
-  /*                                                                     */
-  /* The fields are found by NAME, which is the one place in this script  */
-  /* that departs from setValue(). The name is what Formspree receives    */
-  /* and what the table below maps onto, so giving them ids as well would */
-  /* duplicate all ten for an id and a name to drift apart later.        */
-  /*                                                                     */
-  /* Empty is the ordinary state and is left alone. A visitor from a      */
-  /* search result or a bookmark has none of these.                      */
-  /* ================================================================== */
-
-  /* [ query parameter, form field ] — Google's names on the left, ours on the
-     right. utm_* and gclid match on both sides; adgroup, keyword and
-     matchtype arrive from the campaign's Final URL suffix and are renamed so
-     the enquiry email reads as English. */
-  var AD_SOURCE_FIELDS = [
-    ['utm_source',   'utm_source'],
-    ['utm_medium',   'utm_medium'],
-    ['utm_campaign', 'utm_campaign'],
-    ['utm_term',     'utm_term'],
-    ['utm_content',  'utm_content'],
-    ['gclid',        'gclid'],
-    ['adgroup',      'ad_group'],
-    ['keyword',      'ad_keyword'],
-    ['matchtype',    'ad_matchtype']
-  ];
-
-  /* A cap, because every one of these arrives from a URL anyone can edit and
-     ends up in an email. 200 characters is longer than any real keyword or
-     campaign name and short enough that a padded one cannot bury the rest of
-     the enquiry under it. */
-  var AD_VALUE_MAX = 200;
-
-  (function readAdSource() {
-    /* .value, and nothing else. Nothing in this block writes to storage of
-       any kind — see the note above. */
-    function setField(name, value) {
-      var node = enquiryForm.querySelector('input[name="' + name + '"]');
-      if (node) { node.value = String(value).slice(0, AD_VALUE_MAX); }
-    }
-
-    /* The page landed on. Not a query parameter, so it is set whether or not
-       there are any. */
-    setField('landing_path', location.pathname);
-
-    if (typeof URLSearchParams !== 'function') { return; }
-
-    var params;
-    try { params = new URLSearchParams(location.search); }
-    catch (e) { return; }
-
-    for (var i = 0; i < AD_SOURCE_FIELDS.length; i++) {
-      var value = params.get(AD_SOURCE_FIELDS[i][0]);
-      if (value) { setField(AD_SOURCE_FIELDS[i][1], value); }
-    }
-  })();
-
-  /* ================================================================== */
-  /* FUNNEL COUNTS                                                       */
-  /*                                                                     */
-  /* Three steps of the funnel, counted as page views of three paths     */
-  /* that exist only for that purpose:                                   */
-  /*                                                                     */
-  /*   /go/check-address/  an address check passed the client-side       */
-  /*                       validation, once per attempt, before lookup   */
-  /*   /go/check-link/     a listing link opened Stage 2                 */
-  /*   /go/enquiry-sent/   Formspree confirmed the enquiry               */
-  /*                                                                     */
-  /* The counter is the Cloudflare Web Analytics beacon already on the   */
-  /* page. It counts a same-page change of URL as a page view, so a step */
-  /* is counted by moving the URL to its path for a moment and back.     */
-  /* Nothing new is loaded, no request of our own is made, and nothing   */
-  /* is stored: no cookie, no localStorage, no sessionStorage. The path  */
-  /* is all that goes in the URL — never the address, the link or the    */
-  /* email — and the beacon drops the query string and the hash anyway.  */
-  /*                                                                     */
-  /* HOW, AND WHY NOT pushState. A pushState adds a history entry, so    */
-  /* Back would step through the virtual one before leaving the site,    */
-  /* and pushState followed by replaceState('/') still leaves that extra */
-  /* entry behind. So this never adds an entry at all: it uses           */
-  /* replaceState twice, out to the path and straight back to the exact  */
-  /* URL the visitor was on, query string included, in the same task.    */
-  /* No frame is ever painted on the path, and the address bar shows it  */
-  /* for an instant at most; the page does not reload or scroll; form    */
-  /* state and focus are untouched; and Back does exactly what it did    */
-  /* before, because the history list is the same list.                  */
-  /*                                                                     */
-  /* The beacon watches the URL in one of two ways, and each needs one   */
-  /* thing from us. Both are decided by the same test the beacon uses —  */
-  /* whether window.navigation exists. Checked against beacon.min.js     */
-  /* 2026.9.1; if Cloudflare changes how it watches, the worst case is a */
-  /* step going uncounted or an extra view of /, never a broken page.    */
-  /*                                                                     */
-  /*   NAVIGATION API (Chrome and Edge, and recent Safari and Firefox).  */
-  /*   The beacon listens for `navigate`, which fires synchronously      */
-  /*   inside every replaceState, so the trip out is counted on its own. */
-  /*   The trip back would be counted too, as one more view of the home  */
-  /*   page that never happened. The listener below hides that one event */
-  /*   from it. It is a capture listener, so it runs before the beacon's */
-  /*   at the same target whatever order the two were added in, and it   */
-  /*   only acts while the flag is up, which is only inside the return   */
-  /*   call.                                                             */
-  /*                                                                     */
-  /*   HISTORY API ONLY (older Safari and Firefox). The beacon wraps     */
-  /*   pushState and listens for popstate, and does not see replaceState */
-  /*   at all. So while the URL is on the path, a popstate is dispatched */
-  /*   for it to read; the trip back is invisible to it already. In this */
-  /*   mode the beacon ignores a change to the URL it last counted, so   */
-  /*   two address checks in a row on one page load count as one.        */
-  /*                                                                     */
-  /* The beacon sends its page view synchronously, inside the handler,   */
-  /* before control returns here, so the URL can go straight back. If    */
-  /* the beacon is blocked or not yet loaded, the round trip is still    */
-  /* harmless and simply goes uncounted. Nobody is ever on one of the    */
-  /* paths long enough to reload or copy it, but anyone who does open    */
-  /* one gets a tiny page that sends them on to / — see /go/.            */
-  /* ================================================================== */
-  var FUNNEL_CHECK_ADDRESS = '/go/check-address/';
-  var FUNNEL_CHECK_LINK    = '/go/check-link/';
-  var FUNNEL_ENQUIRY_SENT  = '/go/enquiry-sent/';
-
-  var hasNavigationApi = !!(window.navigation &&
-    typeof window.navigation.addEventListener === 'function');
-  var returningFromStep = false;
-
-  if (hasNavigationApi) {
-    window.navigation.addEventListener('navigate', function (event) {
-      if (returningFromStep) { event.stopImmediatePropagation(); }
-    }, true);
-  }
-
-  function countStep(path) {
-    if (!window.history || typeof history.replaceState !== 'function') { return; }
-
-    var here  = location.pathname + location.search + location.hash;
-    var state = history.state;
-
-    try {
-      history.replaceState(state, '', path);
-      if (!hasNavigationApi && typeof PopStateEvent === 'function') {
-        window.dispatchEvent(new PopStateEvent('popstate', { state: state }));
-      }
-    } catch (e) {
-      /* Nothing to undo beyond the URL, which the finally block puts back. */
-    } finally {
-      returningFromStep = true;
-      try { history.replaceState(state, '', here); } catch (e) {}
-      returningFromStep = false;
-    }
-  }
-
-  var lastCheck = null;
-
-  /* ---- Stage 2 ---------------------------------------------------- */
-
-  function openEnquiry(check, address, listingUrl) {
-    /* The listing-link route. Nothing was placed on it, so every field that
-       would carry a resolved fact is left empty and the link stands in for
-       the address throughout this form. */
-    var isLink = check.status === 'listing_link';
-
-    setValue('enquiry-address-input', isLink ? '' : address);
-    setValue('hidden-status', check.status);
-    setValue('listing-url-hidden', isLink ? listingUrl : '');
-
-    /* With JS this field is hidden and filled from Stage 1, so `required` is
-       what makes sure it was. On the listing-link route there is no address
-       to fill it with — the link is what identifies the property — and a
-       hidden required field left empty would hold this form invalid for
-       good: the button dimmed, submit blocked, and nothing on screen to
-       explain either. The no-JS path never reaches link mode, so the
-       attribute in the markup is left as it is for that case. */
-    var addressInput = document.getElementById('enquiry-address-input');
-    if (addressInput) {
-      if (isLink) { addressInput.removeAttribute('required'); }
-      else        { addressInput.setAttribute('required', ''); }
-    }
-
-    /* in_coverage and listing_link are the only two statuses that reach this
-       function — the other four stop in Stage 1 and never open this form.
-       The else branch carries listing_link and stands as the defensive floor
-       besides: an enquiry must not carry a postcode or an authority we never
-       confirmed, because in the email they would read as established fact. */
-    if (check.status === 'in_coverage') {
-      setValue('hidden-postcode',  check.postcode);
-      setValue('hidden-authority', check.localAuthority);
-      setValue('hidden-country',   check.country);
-      setValue('hidden-region',    check.region);
-      setValue('hidden-coords',
-        check.lat != null && check.lng != null ? check.lat + ', ' + check.lng : '');
-
-      /* Written for the person who reads the enquiry, so it says which of the
-         three things happened rather than leaving an empty field to guess at.
-         The name goes across exactly as the record holds it, uncorrected for
-         case — this copy is what someone would cross-check against the source,
-         so it has to match the source character for character. */
-      var area = check.conservationArea || conservationUnavailable();
-      if (area.status === 'found') {
-        setValue('hidden-conservation',
-          area.name + (area.reference ? ' (' + area.reference + ')' : ''));
-        setValue('hidden-conservation-url', area.documentationUrl);
-      } else if (area.status === 'none') {
-        setValue('hidden-conservation', 'None found covering this postcode');
-        setValue('hidden-conservation-url', '');
-      } else {
-        setValue('hidden-conservation', 'Lookup unavailable');
-        setValue('hidden-conservation-url', '');
-      }
-
-      setValue('hidden-subject',
-        'Rellony — property check: ' +
-        (check.localAuthority ? check.localAuthority + ' ' : '') + check.postcode);
-    } else {
-      /* Cleared rather than left alone, and ALL of them, not just the two
-         below: a visitor can resolve one address, go back, and arrive here a
-         second time by the listing-link route, where nothing is looked up
-         and nothing would otherwise overwrite what the first address left.
-         A postcode or an authority from a different property reads as
-         established fact in the enquiry email. */
-      setValue('hidden-postcode', '');
-      setValue('hidden-authority', '');
-      setValue('hidden-country', '');
-      setValue('hidden-region', '');
-      setValue('hidden-coords', '');
-      setValue('hidden-conservation', '');
-      setValue('hidden-conservation-url', '');
-      setValue('hidden-subject', isLink
-        ? 'Rellony — property check: listing link'
-        : 'Rellony — property check: address not confirmed');
-    }
-
-    /* Only one echo on screen at a time. After an in-coverage check the
-       result block is carrying the address, so this one stays down. On the
-       listing-link route there is no result block, and the link is the only
-       thing identifying the property, so it is always shown — as text, via
-       setText, never as an anchor. */
-    var echo = document.getElementById('enquiry-echo');
-    if (echo) {
-      setText('enquiry-echo-label', isLink ? 'Listing link' : 'Property');
-      setText('enquiry-address', isLink ? listingUrl : address);
-      echo.hidden = isLink ? !listingUrl : (!address || !stageResult.hidden);
-    }
-
-    /* The one thing Stage 1 did not establish on this route, said once and
-       above the first question. */
-    var englandNote = document.getElementById('listing-england-note');
-    if (englandNote) { englandNote.hidden = !isLink; }
-
-    /* The claims field asks for the link as well, and on the listing-link
-       route the visitor has just given it. All three are written on both
-       routes, never on one: restart() lets a visitor go back and come through
-       the other route, and the first pass's copy would otherwise still be
-       standing. The address-mode copy is the markup's, word for word, so the
-       no-JS form reads the same. */
-    setText('claims-label', isLink ? 'Agent claims' : 'Listing link or agent claims');
-    setText('claims-hint', isLink
-      ? 'Paste any claims from the listing you want checked — “A3\u00a0use”, ' +
-        '“extraction in place”, “late licence”.'
-      : 'Paste the link, or the claims you want checked — “A3 use”, ' +
-        '“extraction in place”, “late licence”.');
-    var claims = document.getElementById('agent-claims');
-    if (claims) { claims.placeholder = isLink ? 'Pasted text' : 'https://… or pasted text'; }
-
-    stageCheck.hidden = true;
-    clearCheckError();
-    enquiryForm.hidden = false;
-
-    revealStage2();
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Putting the visitor on the newly revealed stage.                    */
-  /*                                                                     */
-  /* This used to be one line at the end of the Continue handler:        */
-  /*                                                                     */
-  /*     document.getElementById('business-type').focus();               */
-  /*                                                                     */
-  /* which is the right intention and the wrong element. Focusing a      */
-  /* <select> on iOS does not merely mark it — it opens the native       */
-  /* picker wheel. So arriving at Stage 2 on a phone meant a full-height */
-  /* business-type wheel appearing over the form, unasked, before the    */
-  /* visitor had seen the stage they were now on.                        */
-  /*                                                                     */
-  /* The fix is not to drop focus management, which screen readers need  */
-  /* when the page changes under them, but to move it to something that  */
-  /* opens nothing: the stage's own heading, carrying tabindex="-1".     */
-  /* The rule for anything that replaces this: never focus a <select>,   */
-  /* and never focus any control that opens a picker or raises a         */
-  /* keyboard on focus. A heading or a container is always the answer.   */
-  /*                                                                     */
-  /* The scroll takes the whole panel rather than the form, because on   */
-  /* the in-coverage route the confirmed lines are still above the form  */
-  /* and they are the context the visitor just agreed to carry forward.  */
-  /* No `behavior` is passed: omitting it defers to the stylesheet's own  */
-  /* scroll-behavior, which is smooth by default and switched to auto    */
-  /* under prefers-reduced-motion. Passing one here would override that  */
-  /* and animate a scroll for someone who asked us not to. The 5rem of   */
-  /* scroll-padding-top in the stylesheet keeps the panel off the top    */
-  /* edge on arrival.                                                    */
-  /*                                                                     */
-  /* Focus is then taken with preventScroll, so the engine's own jump to */
-  /* the focused heading does not fight the scroll above.                */
-  /* ------------------------------------------------------------------ */
-  function revealStage2() {
-    var heading = document.getElementById('enquiry-head-js');
-    var target  = heading && !heading.hidden ? heading : enquiryForm;
-
-    if (panel && typeof panel.scrollIntoView === 'function') {
-      try { panel.scrollIntoView({ block: 'start' }); }
-      catch (e) { panel.scrollIntoView(); }
-    }
-
-    if (target && typeof target.focus === 'function') {
-      try { target.focus({ preventScroll: true }); }
-      catch (e) { target.focus(); }
-    }
-  }
-
-  /* ---- Stage 1 outcomes ------------------------------------------- */
-
-  function showResult(check, address) {
-    setText('result-address', address);
-
-    var parts = [];
-    if (check.postcode)       { parts.push(check.postcode); }
-    if (check.localAuthority) { parts.push(normaliseRecordCase(check.localAuthority)); }
-    parts.push(check.country);
-    parts.push('within coverage');
-
-    setText('result-summary', '— ' + parts.join(' · '));
-
-    var authorityLine = document.getElementById('result-authority-line');
-    if (check.localAuthority) {
-      setText('result-authority', '— ' + normaliseRecordCase(check.localAuthority));
-      if (authorityLine) { authorityLine.hidden = false; }
-    } else if (authorityLine) {
-      authorityLine.hidden = true;
-    }
-
-    renderConservation(check.conservationArea || conservationUnavailable());
-
-    stageCheck.hidden = true;
-    stageResult.hidden = false;
-
-    var box = document.getElementById('result-box');
-    if (box) { box.focus(); }
-  }
-
-  /* Renders from the normalized object and nothing else. "unavailable" takes
-     the whole line off the panel rather than reporting a failure: the rest of
-     the check still stands on its own. */
-  function renderConservation(area) {
-    var line = document.getElementById('result-conservation-line');
-    var mark = document.getElementById('result-conservation-mark');
-    var link = document.getElementById('result-conservation-link');
-    var note = document.getElementById('result-conservation-note');
-    if (!line) { return; }
-
-    if (area.status === 'unavailable') {
-      line.hidden = true;
-      if (link) { link.hidden = true; }
-      if (note) { note.hidden = true; }
-      return;
-    }
-
-    var found = area.status === 'found' && area.name;
-
-    setText('result-conservation', found
-      ? '— this address falls within ' + normaliseRecordCase(area.name)
-      : '— none found covering this address');
-
-    /* A tick is the panel's mark for "we found a record". Nothing was found
-       in the other case, so it takes a neutral dash instead — not an amber
-       warning, because an absence here is not a problem, just an absence. */
-    if (mark) {
-      mark.textContent = found ? '\u2713' : '\u2013';
-      mark.className = found ? 'result__tick' : 'result__tick result__tick--none';
-    }
-
-    if (link) {
-      if (found && area.documentationUrl) {
-        link.href = area.documentationUrl;
-        link.hidden = false;
-      } else {
-        link.removeAttribute('href');
-        link.hidden = true;
-      }
-    }
-
-    if (note) { note.hidden = false; }
-    line.hidden = false;
-  }
-
-  function showOutside(check, address) {
-    var country = check.country || 'that area';
-
-    setText('outside-head', 'We don’t cover ' + country + ' yet');
-    setText('notify-label', 'Notify me when ' + country + ' is covered');
-    setValue('notify-country', country);
-    setValue('notify-address', address);
-    setValue('notify-subject', 'Rellony coverage waitlist — ' + country);
-
-    stageCheck.hidden = true;
-    stageOutside.hidden = false;
-
-    var box = document.getElementById('outside-box');
-    if (box) { box.focus(); }
-  }
-
-  function restart() {
-    lastCheck = null;
-
-    stageResult.hidden = true;
-    stageOutside.hidden = true;
-    enquiryForm.hidden = true;
-    stageCheck.hidden = false;
-    clearCheckError();
-
-    var box = document.getElementById('result-box');
-    if (box) { box.classList.remove('is-compact'); }
-
-    /* Back to the address whichever mode Stage 1 was left in — this button
-       says "Check a different address", and that is what it now offers.
-       setLinkMode moves the focus, so only the selection is left to do: the
-       whole address is going, which is why this selects where
-       showCheckError puts the caret at the end instead. */
-    setLinkMode(false);
-
-    if (addressField) { addressField.select(); }
-  }
-
-  Array.prototype.forEach.call(document.querySelectorAll('[data-restart]'), function (button) {
-    button.addEventListener('click', restart);
-  });
-
-  /* ------------------------------------------------------------------ */
-  /* The three Stage 1 outcomes that stop.                               */
-  /*                                                                     */
-  /* no_postcode, not_found and lookup_failed all end here. None of them */
-  /* carries the typed address into Stage 2: an address we cannot place  */
-  /* must not become an enquiry, because the visitor would be answering  */
-  /* a questionnaire about a property nobody can locate and we would be  */
-  /* reading an enquiry we cannot research.                              */
-  /*                                                                     */
-  /* What all three now offer is the listing link, as a button appended  */
-  /* to the message. It switches Stage 1 to link mode and leaves the     */
-  /* unplaced address behind rather than carrying it forward, so the     */
-  /* rule above still holds. See MODES.                                  */
-  /*                                                                     */
-  /* The wording differs per outcome and is chosen by the caller. Two of */
-  /* the three are about the address and ask the visitor to fix it; the  */
-  /* third is about us and must never be worded as though the postcode   */
-  /* were at fault.                                                      */
-  /*                                                                     */
-  /* ANNOUNCEMENT: one mechanism, aria-describedby. The message becomes  */
-  /* part of the address field's description and focus is moved into     */
-  /* that field, so a screen reader reads the field, its hint and the    */
-  /* message together on arrival. #check-error deliberately carries no   */
-  /* role="alert" — with focus landing on the described field in the     */
-  /* same turn, an alert would announce the same sentence a second time. */
-  /*                                                                     */
-  /* The lookup-failed message carries a mailto link, and an accessible  */
-  /* description is flattened to text: the link is READ OUT but cannot   */
-  /* be followed from inside the announcement. That is not a dead end.   */
-  /* #check-error sits between the address field and the Check button in */
-  /* source order, and nothing here is aria-hidden, so the link is the   */
-  /* very next thing a Tab reaches from the field the visitor was just   */
-  /* put into, and it appears in a screen reader's links list like any   */
-  /* other. Keep that order if this block ever moves.                    */
-  /*                                                                     */
-  /* The listing-link button is the same case, and it is appended LAST — */
-  /* after the mailto link in the lookup-failed message — so the order a */
-  /* screen reader reads the description matches the order Tab visits    */
-  /* the two controls inside it.                                         */
-  /*                                                                     */
-  /* The caret goes to the END of what was typed, never select-all: the  */
-  /* address is nearly right and is being corrected, not replaced.       */
-  /* restart() selects instead, because there the whole address is       */
-  /* going.                                                              */
-  /* ------------------------------------------------------------------ */
-  /* The way through, appended to all three address-mode messages. A control
-     rather than a sentence, so it is built as a node. Its own announcement
-     behaviour is covered in the block above, and it is wired through
-     wireModeSwitch like the other two switches so a finger does not raise the
-     keyboard on it either. */
-  function appendLinkOffer(node) {
-    var button = el('button', 'linkish', 'Paste the listing link instead');
-    button.type = 'button';
-    wireModeSwitch(button, true);
-    node.appendChild(button);
-  }
-
-  /* `message` is a sentence, or — where it carries a link — a function that
-     writes the nodes into the emptied element. `offerLink` appends the
-     listing-link button after it. Both land in whichever mode's error
-     element is currently in play, and focus follows to that mode's field. */
-  function showCheckError(message, offerLink) {
-    var current = activeMode();
-    var node    = current.error;
-    var field   = current.input;
-    if (!node) { return; }
-
-    node.textContent = '';
-    if (typeof message === 'function') { message(node); }
-    else { node.appendChild(document.createTextNode(message)); }
-    if (offerLink) { appendLinkOffer(node); }
-    node.hidden = false;
-
-    if (field) {
-      field.setAttribute('aria-describedby',
-        current.hintId + ' ' + current.errorId);
-      field.setAttribute('aria-invalid', 'true');
-
-      try { field.focus({ preventScroll: true }); }
-      catch (e) { field.focus(); }
-
-      try {
-        var end = field.value.length;
-        field.setSelectionRange(end, end);
-      } catch (e) {}
-
-      /* preventScroll above, then the smallest scroll that brings the
-         message into view: focusing the field alone can leave the message
-         below the fold on a short screen. `nearest` leaves the view alone
-         when field and message are already on screen together. */
-      if (typeof node.scrollIntoView === 'function') {
-        try { node.scrollIntoView({ block: 'nearest' }); }
-        catch (e) {}
-      }
-    }
-  }
-
-  /* Takes the message off screen and puts each field's description back to
-     its own hint. Both modes, not just the active one: a message is cleared
-     when Stage 1 starts again and when it changes mode, and in the second
-     case the stale one belongs to the field that just went away. */
-  function clearCheckError() {
-    for (var i = 0; i < MODE_NAMES.length; i++) {
-      var m = MODES[MODE_NAMES[i]];
-      if (m.error) {
-        m.error.hidden = true;
-        m.error.textContent = '';
-      }
-      if (m.input) {
-        m.input.setAttribute('aria-describedby', m.hintId);
-        m.input.removeAttribute('aria-invalid');
-      }
-    }
-  }
-
-  /* focus(), with the engine's own scroll suppressed. The pattern appeared
-     several times before this one; callers that want a scroll ask for it. */
-  function focusQuietly(node) {
-    if (!node || typeof node.focus !== 'function') { return; }
-    try { node.focus({ preventScroll: true }); }
-    catch (e) { node.focus(); }
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* HOW WAS THAT BUTTON ACTIVATED?                                      */
-  /*                                                                     */
-  /* A finger and a Tab-then-Enter want opposite things from a mode       */
-  /* switch, and the click event alone does not say which happened. So a  */
-  /* pointerdown on the switch records its pointerType, and the click     */
-  /* that follows reads it back.                                          */
-  /*                                                                     */
-  /* A click with no pointerdown before it did not come from a pointer at */
-  /* all: that is Enter or Space on the focused button, where             */
-  /* event.detail is 0 — which is also the fallback for an engine that    */
-  /* has no pointer events to record in the first place.                  */
-  /*                                                                     */
-  /* The reading is time-boxed because a pointerdown that never becomes a */
-  /* click — a finger that slid off the button — would otherwise leave a  */
-  /* stale "touch" behind for the next keyboard activation to read. The   */
-  /* click handler also clears it as soon as it has read it.              */
-  /* ------------------------------------------------------------------ */
-  var POINTER_MEMORY_MS = 700;
-  var lastPointer = { type: null, at: 0 };
-
-  function rememberPointer(event) {
-    lastPointer = { type: event.pointerType || 'mouse', at: Date.now() };
-  }
-
-  function forgetPointer() {
-    lastPointer = { type: null, at: 0 };
-  }
-
-  function activationKind(event) {
-    var fresh = lastPointer.type &&
-                (Date.now() - lastPointer.at) < POINTER_MEMORY_MS;
-
-    if (fresh) {
-      return (lastPointer.type === 'touch' || lastPointer.type === 'pen')
-        ? 'touch' : 'mouse';
-    }
-    /* No pointerdown reached us. detail === 0 is an activation the engine did
-       not generate from a pointer, so it is the keyboard; anything else here
-       is an engine without pointer events at all, where a mouse is the safe
-       guess because it is the one that keeps the older behaviour. */
-    return (event && event.detail === 0) ? 'keyboard' : 'mouse';
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* The smallest scroll that puts the whole of Stage 1's question on     */
-  /* screen: the label, the field, and the button that acts on it.        */
-  /*                                                                     */
-  /* scrollIntoView on any one of the three can leave the other two off   */
-  /* screen — `nearest` on the field alone leaves the button under the    */
-  /* fold on a short viewport, which is the state this exists to avoid.   */
-  /* So the three are measured as one block, and the page moves by the    */
-  /* least that fits it, or aligns to its top where the block is taller   */
-  /* than the viewport.                                                   */
-  /*                                                                     */
-  /* No `behavior` is passed, deliberately: that defers to the            */
-  /* stylesheet's own scroll-behavior, which is smooth by default and     */
-  /* auto under prefers-reduced-motion. Passing one here would animate a  */
-  /* scroll for someone who asked us not to.                              */
-  /* ------------------------------------------------------------------ */
-  function revealStage1Question() {
-    var block = activeMode().anchor;
-    if (!block || typeof block.getBoundingClientRect !== 'function') { return; }
-    if (typeof window.scrollBy !== 'function') { return; }
-
-    var view = window.innerHeight || document.documentElement.clientHeight || 0;
-    if (!view) { return; }
-
-    var top    = block.getBoundingClientRect().top;
-    var bottom = checkBtn
-      ? checkBtn.getBoundingClientRect().bottom
-      : block.getBoundingClientRect().bottom;
-
-    var margin = 12;
-    var delta  = 0;
-
-    if (bottom - top > view - margin * 2) { delta = top - margin; }
-    else if (bottom > view - margin)      { delta = bottom - (view - margin); }
-    else if (top < margin)                { delta = top - margin; }
-
-    if (!delta) { return; }
-
-    try { window.scrollBy({ top: delta, left: 0 }); }
-    catch (e) { window.scrollBy(0, delta); }
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Switching Stage 1 between its two modes.                            */
-  /*                                                                     */
-  /* One field on screen at a time, and only that field carries           */
-  /* `required`. That is not tidiness: the address check reads this       */
-  /* form's live validity before it runs, so a required field left behind */
-  /* a hidden block would hold the form invalid for good — every check    */
-  /* refused, and nothing on screen to explain what it is waiting for.    */
-  /* reportValidity cannot help, being unable to point at a control that  */
-  /* is not rendered.                                                     */
-  /*                                                                     */
-  /* WHERE FOCUS GOES depends on how the switch was activated, because    */
-  /* the two cases want opposite things.                                  */
-  /*                                                                     */
-  /*   A FINGER, or a pen. Focus goes to the new field's BLOCK, which     */
-  /*   carries tabindex="-1" and is not editable, and the page scrolls by */
-  /*   the least that shows the label, the field and the button together. */
-  /*   Focusing the input is what this used to do, and on iOS any         */
-  /*   programmatic focus of a text input inside a tap handler raises the */
-  /*   keyboard — which then covered the label and the button, so the     */
-  /*   visitor could not see the field they had just asked for. This is   */
-  /*   the rule already stated above revealStage2: never focus a control  */
-  /*   that opens a picker or raises a keyboard on focus, a container is  */
-  /*   always the answer. The block still moves a screen reader onto the  */
-  /*   new question, which is what the focus was there for.               */
-  /*                                                                     */
-  /*   A KEY OR A MOUSE. Focus goes to the input, exactly as before.      */
-  /*   There is no keyboard to raise, the visitor is about to type, and a */
-  /*   caret in the field is what they asked for.                         */
-  /*                                                                     */
-  /* The error path is deliberately NOT changed with this. There the      */
-  /* visitor is correcting what they typed, so the keyboard is wanted:    */
-  /* see showCheckError, which still focuses its field on every route.    */
-  /* ------------------------------------------------------------------ */
-  function setLinkMode(on, viaTouch) {
-    mode = on ? 'link' : 'address';
-    clearCheckError();
-
-    if (addressBlock)  { addressBlock.hidden  = on; }
-    if (listingBlock)  { listingBlock.hidden  = !on; }
-    if (toLinkLine)    { toLinkLine.hidden    = on; }
-    if (toAddressLine) { toAddressLine.hidden = !on; }
-
-    if (addressField) {
-      if (on) { addressField.removeAttribute('required'); }
-      else    { addressField.setAttribute('required', ''); }
-    }
-    if (listingField) {
-      if (on) { listingField.setAttribute('required', ''); }
-      else    { listingField.removeAttribute('required'); }
-    }
-
-    setCheckLabel();
-
-    if (viaTouch) {
-      focusQuietly(activeMode().anchor);
-      revealStage1Question();
-      return;
-    }
-
-    var field = activeMode().input;
-    if (field) {
-      focusQuietly(field);
-      if (typeof field.scrollIntoView === 'function') {
-        try { field.scrollIntoView({ block: 'nearest' }); }
-        catch (e) {}
-      }
-    }
-  }
-
-  /* One handler shape for all three switches — the two under the fields and
-     the one appended to an error message. Read how it was activated, forget
-     the pointer so the next activation cannot inherit it, then switch. */
-  function wireModeSwitch(button, toLink) {
-    if (!button) { return; }
-    button.addEventListener('pointerdown', rememberPointer);
-    button.addEventListener('click', function (event) {
-      var touch = activationKind(event) === 'touch';
-      forgetPointer();
-      setLinkMode(toLink, touch);
-    });
-  }
-
-  wireModeSwitch(toLinkBtn, true);
-  wireModeSwitch(toAddressBtn, false);
-
-  /* ---- Stage 1 submit --------------------------------------------- */
-
-  var checking = false;
-
-  checkForm.addEventListener('submit', function (event) {
-    event.preventDefault();
-
-    if (checking) { return; }
-
-    /* ------------------------------------------------------------------
-       LINK MODE. Nothing is looked up: there is no address to place, so
-       neither the postcode nor the conservation lookup is called, and
-       Stage 2 opens directly — the same destination continueBtn reaches,
-       by a different route.
-
-       safeHttpUrl is the gate, the same one a URL arriving from a public
-       record has to pass before it reaches an href. Anything that is not
-       plain http(s) is not a link we will carry into an enquiry, and a
-       javascript: URL above all.
-
-       Our own message rather than reportValidity's: the native bubble for
-       type="url" cannot say which part of what was pasted is missing, and
-       this one does. The attribute is still there, because it is what the
-       readiness rule and the phone keyboard read.
-       ------------------------------------------------------------------ */
-    if (mode === 'link') {
-      clearCheckError();
-
-      var listingUrl = safeHttpUrl(listingField ? listingField.value : null);
-      if (!listingUrl) { showCheckError(MSG_BAD_LINK); return; }
-
-      lastCheck = failed('listing_link', null);
-      openEnquiry(lastCheck, '', listingUrl);
-      countStep(FUNNEL_CHECK_LINK);
-      return;
-    }
-
-    if (!checkForm.checkValidity()) { checkForm.reportValidity(); return; }
-
-    /* A previous answer to a previous address, put away before this one
-       runs — otherwise a second check appears to have been answered
-       before it has finished. */
-    clearCheckError();
-
-    var address = addressField ? addressField.value.trim() : '';
-
-    /* Past validation and past the double-submit guard, and before the
-       lookup: one count per attempt, whatever the lookup then says. */
-    countStep(FUNNEL_CHECK_ADDRESS);
-
-    /* The loading state is a label swap on a button that stays focusable —
-       a `disabled` button drops focus in some engines, which would strand
-       a keyboard user mid-check. A flag guards against a double submit.
-
-       Address mode only. Link mode returned above with no lookup to wait on,
-       so "Checking…" never appears on it. */
-    checking = true;
-    checkBtn.setAttribute('aria-busy', 'true');
-    checkBtn.textContent = 'Checking…';
-
-    runPreliminaryCheck(address).then(function (check) {
-      checking = false;
-      checkBtn.removeAttribute('aria-busy');
-      /* Through setCheckLabel rather than a literal, so the label has one
-         definition and not two. Only address mode gets here, but a second
-         copy of the string is exactly how the two would drift apart. */
-      setCheckLabel();
-
-      lastCheck = check;
-
-      /* The whole of Stage 1, in one place. Every address lands on exactly
-         one of these five, and only the first two go anywhere: Stage 2 is
-         not reachable from the other three by any route. */
-      if (check.status === 'in_coverage') {
-        showResult(check, address);
-      } else if (check.status === 'outside_coverage') {
-        showOutside(check, address);
-      } else if (check.status === 'no_postcode') {
-        showCheckError(MSG_NO_POSTCODE, true);
-      } else if (check.status === 'not_found') {
-        showCheckError(MSG_NOT_FOUND, true);
-      } else {
-        /* lookup_failed — ours, not theirs. See the message constants. */
-        showCheckError(MSG_LOOKUP_FAILED, true);
-      }
-    });
-  });
-
-  if (continueBtn) {
-    continueBtn.addEventListener('click', function () {
-      /* The two confirmed lines stay on screen above the form as context;
-         the explanatory note and this button collapse away. */
-      var box = document.getElementById('result-box');
-      if (box) { box.classList.add('is-compact'); }
-
-      /* openEnquiry handles the scroll and the focus for every route into
-         Stage 2. There is deliberately nothing here that focuses a field:
-         this used to end by focusing #business-type, which on iOS opened
-         the native select wheel over the form the moment the stage
-         appeared. See revealStage2. */
-      /* lastCheck is always in_coverage here — this button only exists on
-         the result panel, and only an in-coverage check renders it. The
-         fallback is belt and braces. */
-      openEnquiry(lastCheck || failed('lookup_failed', null),
-                  addressField ? addressField.value.trim() : '');
-    });
-  }
-
-  /* ---------------------------------------------------------------- */
-  /* Stage 2 submit — the only place personal data leaves the page     */
-  /* ---------------------------------------------------------------- */
-
-  function showError(message) {
-    errorEl.textContent = message;
-    errorEl.hidden = false;
-    submitBtn.disabled = false;
-    submitBtn.textContent = 'Request a check';
-  }
-
-  function showConfirmation(address) {
-    var box = el('div', 'confirm');
-    box.setAttribute('tabindex', '-1');
-    box.setAttribute('role', 'status');
-
-    var mark = el('span', 'confirm__mark', '✓');
-    mark.setAttribute('aria-hidden', 'true');
-    box.appendChild(mark);
-
-    var heading = el('h2');
-    heading.appendChild(document.createTextNode('We’re reviewing '));
-    /* textContent, so a pasted address can never inject markup */
-    heading.appendChild(el('span', 'addr', address || 'your property'));
-    heading.appendChild(document.createTextNode(' now'));
-    box.appendChild(heading);
-
-    box.appendChild(el('p', null,
-      'You’ll hear from us within 1 business day — we’ll confirm whether we ' +
-      'can prepare a report on this property, what it would cover, and what it will cost. ' +
-      'We read every enquiry and reply by email — there is no automatic ' +
-      'confirmation email.'));
-
-    box.appendChild(el('p', null,
-      'In the meantime, here’s what a finding from one of our checks looks like.'));
-
-    var link = document.createElement('a');
-    link.className = 'confirm__link';
-    link.href = '#finding';
-    link.appendChild(document.createTextNode('See a sample finding'));
-    var arrow = el('span', 'arrow', '→');
-    arrow.setAttribute('aria-hidden', 'true');
-    link.appendChild(arrow);
-    box.appendChild(link);
-
-    panel.innerHTML = '';
-    panel.appendChild(box);
-    box.focus();
-  }
-
-  enquiryForm.addEventListener('submit', function (event) {
-    event.preventDefault();
-    errorEl.hidden = true;
-
-    var addressInput = document.getElementById('enquiry-address-input');
-    var address = addressInput ? addressInput.value : '';
-
-    /* Honeypot: a real visitor never sees this field. Fail silently, so a bot
-       gets no signal about why the submission went nowhere. */
-    if (trap && trap.value !== '') {
-      showConfirmation(address);
-      return;
-    }
-
-    /* The required consent checkbox is part of this — an unchecked box fails
-       validity and focuses itself, so submit is genuinely blocked. */
-    if (!enquiryForm.checkValidity()) {
-      enquiryForm.reportValidity();
-      return;
-    }
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Sending…';
-
-    fetch(FORMSPREE_ENDPOINT, {
-      method: 'POST',
-      body: new FormData(enquiryForm),
-      headers: { 'Accept': 'application/json' }
-    })
-      .then(function (response) {
-        if (response.ok) {
-          showConfirmation(address);
-          /* Here and nowhere else: the honeypot path above shows the same
-             confirmation, and a bot is not a step in the funnel. */
-          countStep(FUNNEL_ENQUIRY_SENT);
-        } else {
-          showError('Something went wrong sending that. Please try again, or email us ' +
-                    'directly at ' + SUPPORT_EMAIL + '.');
-        }
-      })
-      .catch(function () {
-        showError('We couldn’t reach the server — check your connection and try ' +
-                  'again, or email us at ' + SUPPORT_EMAIL + '.');
-      });
-  });
-
-  /* ---------------------------------------------------------------- */
-  /* Coverage waitlist — the outside-coverage branch                   */
-  /* ---------------------------------------------------------------- */
-
-  if (notifyForm) {
-    notifyForm.addEventListener('submit', function (event) {
-      event.preventDefault();
-      notifyError.hidden = true;
-
-      var done = function () {
-        var box = el('div', 'notify-done');
-        box.setAttribute('tabindex', '-1');
-        box.setAttribute('role', 'status');
-        box.appendChild(el('p', 'notify-done__mark', '✓'));
-        box.appendChild(el('p', null,
-          'We’ve got your email. You’ll hear from us when coverage reaches ' +
-          (document.getElementById('notify-country').value || 'your area') +
-          ' — and not about anything else.'));
-        notifyForm.parentNode.replaceChild(box, notifyForm);
-        box.focus();
-      };
-
-      if (notifyTrap && notifyTrap.value !== '') { done(); return; }
-
-      if (!notifyForm.checkValidity()) { notifyForm.reportValidity(); return; }
-
-      notifyBtn.disabled = true;
-      notifyBtn.textContent = 'Sending…';
-
-      fetch(FORMSPREE_ENDPOINT, {
-        method: 'POST',
-        body: new FormData(notifyForm),
-        headers: { 'Accept': 'application/json' }
-      })
-        .then(function (response) {
-          if (response.ok) {
-            done();
-          } else {
-            notifyBtn.disabled = false;
-            notifyBtn.textContent = 'Notify me';
-            notifyError.textContent =
-              'Something went wrong sending that. Please try again, or email us at ' +
-              SUPPORT_EMAIL + '.';
-            notifyError.hidden = false;
-          }
-        })
-        .catch(function () {
-          notifyBtn.disabled = false;
-          notifyBtn.textContent = 'Notify me';
-          notifyError.textContent =
-            'We couldn’t reach the server — check your connection and try again, or ' +
-            'email us at ' + SUPPORT_EMAIL + '.';
-          notifyError.hidden = false;
-        });
-    });
-  }
-})();
-</script>
+<!-- site-footer:end -->
 
 <!-- Cookieless page counts from Cloudflare Web Analytics; the snippet below
      comes from Cloudflare → Web Analytics → rellony.com → Manage site.

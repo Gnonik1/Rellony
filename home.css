@@ -1,0 +1,549 @@
+/* ==========================================================================
+   The home page (Phase 2a, December 2026). Loaded by index.html only, after
+   /styles.css, which still brings the fonts, the base rules and the one site
+   header and footer (.rl-head, .rl-foot).
+
+   Built from the approved canvas (design-review/phase-2a/canvas/Main.dc.html):
+   its colours, type sizes and spacing, in rem where they are type or space,
+   so the page follows the reader's own text size. Colours the canvas shares
+   with the rest of the site use the site's tokens (--base is the canvas's
+   olive, --band its deeper olive, --vellum, --paper-ink its ink, --paper-soft
+   its muted text, --bone and --sage its light text); the two it adds are
+   below.
+
+   The page is paper with olive bands, where the rest of the site is olive
+   with paper panels, so the base colours turn round here, on html.home.
+
+   Moving parts (home.js): the before/after slider, the sheets that spread
+   out, the accordion. Without JS they rest in a sensible state, and with
+   reduced motion everything changes at once (the site-wide rule at the end
+   of styles.css, repeated below for the three transitions this file adds).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Fallback faces with the web fonts' metrics. While Archivo and IBM Plex Sans
+   are loading (font-display: swap), the page sets its text in local Arial
+   scaled to the same widths, so nothing moves when the real fonts arrive.
+   size-adjust is the ratio of each web font's width to Arial's over this
+   page's own copy, measured in Edge with the files in /fonts/; the ascent and
+   descent are the web fonts' own (hhea/typo, which agree), divided by it.
+   December 2026. Re-measure if the copy or the font files change.
+   -------------------------------------------------------------------------- */
+@font-face {
+  font-family: "Archivo Fallback";
+  font-style: normal; font-weight: 700;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 97.57%; ascent-override: 90%; descent-override: 21.52%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Archivo Fallback";
+  font-style: normal; font-weight: 600;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 94.74%; ascent-override: 92.68%; descent-override: 22.17%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Archivo Fallback";
+  font-style: italic; font-weight: 600;
+  src: local("Arial Bold Italic"), local("Arial-BoldItalicMT");
+  size-adjust: 95.94%; ascent-override: 91.52%; descent-override: 21.89%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Plex Sans Fallback";
+  font-style: normal; font-weight: 400;
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 100.04%; ascent-override: 102.46%; descent-override: 27.49%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Plex Sans Fallback";
+  font-style: normal; font-weight: 500;
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 100.92%; ascent-override: 101.57%; descent-override: 27.25%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Plex Sans Fallback";
+  font-style: normal; font-weight: 600;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 96.52%; ascent-override: 106.19%; descent-override: 28.49%; line-gap-override: 0%;
+}
+
+html.home {
+  --display: "Archivo", "Archivo Fallback", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --text: "IBM Plex Sans", "Plex Sans Fallback", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  --h-sheet: #FFFCF6;   /* warm sheet: cards and drawn pages */
+  --h-band:  #EFEADF;   /* the light bands: What you get, Price */
+  --h-pad-x: clamp(1.25rem, 4.5vw, 4rem);
+  --h-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --h-card-shadow: 0 1px 2px rgba(28, 26, 21, 0.04), 0 2px 6px rgba(28, 26, 21, 0.035), 0 14px 32px -16px rgba(28, 26, 21, 0.16);
+
+  background: var(--vellum);
+  /* The site header is not sticky, so a jump to a section needs no room above
+     it. And no smooth scroll here: on a page this long it turns an old
+     rellony.com/#check link into a slow slide down from the top. */
+  scroll-padding-top: 0;
+  scroll-behavior: auto;
+}
+.home body {
+  background: var(--vellum);
+  background-image: none;
+  color: var(--paper-ink);
+}
+
+/* Focus: ink on paper, bone on olive. */
+.home :focus-visible { outline: 2px solid var(--paper-ink); outline-offset: 3px; }
+.home .h-on-olive :focus-visible,
+.home .rl-foot :focus-visible { outline-color: var(--bone); }
+
+/* Shared pieces ------------------------------------------------------------ */
+.h-wrap { max-width: 80rem; margin-inline: auto; }
+
+.h-eyebrow {
+  margin: 0 0 0.875rem;
+  font: 600 0.8125rem/1.4 var(--text);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--base);
+}
+.h-on-olive .h-eyebrow { color: var(--sage); }
+
+.h-h2 {
+  margin: 0; max-width: 18em;
+  font: 700 clamp(1.875rem, 3vw, 2.875rem)/1.08 var(--display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.h-link { color: inherit; font-weight: 500; text-underline-offset: 5px; }
+@media (hover: hover) {
+  .h-link:hover { color: var(--base); }
+  .h-on-olive .h-link:hover { color: var(--bone); text-decoration-thickness: 2px; }
+}
+
+/* Pill buttons. --light sits on olive, --dark on paper; --two is the
+   two-level Start free (the label, then what it costs you: nothing). */
+.h-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px; text-decoration: none;
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+  transition: background-color 0.15s ease, transform 0.09s ease;
+}
+.h-btn:active { transform: scale(0.97); }
+.h-btn--light {
+  background: var(--vellum); color: var(--olive-ink);
+  box-shadow: inset 0 -1px 0 rgba(28, 26, 21, 0.06), 0 1px 1px rgba(0, 0, 0, 0.18), 0 12px 26px -12px rgba(0, 0, 0, 0.55);
+}
+@media (hover: hover) { .h-btn--light:hover { background: var(--h-sheet); } }
+.h-btn--light:active { background: #E6E2D6; }
+.h-btn--dark {
+  background: var(--base); color: var(--vellum);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 1px 1px rgba(28, 26, 21, 0.16), 0 10px 22px -10px rgba(46, 51, 38, 0.55);
+}
+@media (hover: hover) { .h-btn--dark:hover { background: var(--btn-hover); } }
+.h-btn--dark:active { background: var(--btn-press); }
+.h-btn--two {
+  flex-direction: column; align-items: flex-start;
+  max-width: 100%; min-height: 4rem;
+  padding: 0.625rem clamp(1.25rem, 5vw, 1.875rem);
+}
+.h-btn__main { font: 600 1.0625rem/1.25 var(--display); }
+.h-btn__sub { font: 500 0.8125rem/1.35 var(--text); opacity: 0.82; }
+
+/* 1. Hero ----------------------------------------------------------------- */
+.h-hero {
+  background: var(--base);
+  background-image: linear-gradient(180deg, rgba(240, 239, 227, 0.06), transparent 55%);
+  color: var(--bone);
+  padding: clamp(3rem, 7vw, 6.5rem) var(--h-pad-x) clamp(3.5rem, 7vw, 7rem);
+}
+.h-hero__grid {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: clamp(2.5rem, 5vw, 5.5rem);
+}
+.h-hero__text { flex: 1 1 27.5rem; min-width: 0; }
+.h-hero .h-eyebrow { margin-bottom: 1.375rem; line-height: 1.5; }
+.h-hero h1 {
+  margin: 0;
+  font: 700 clamp(2.375rem, 4.4vw, 4.125rem)/1.03 var(--display);
+  letter-spacing: -0.025em;
+  color: var(--bone);
+  text-wrap: balance;
+}
+.h-hero h1 em { font-style: italic; font-weight: 600; }
+.h-hero__rule { display: block; width: 88px; height: 2px; margin: 1.875rem 0 1.75rem; background: var(--rule); }
+.h-hero__sub {
+  margin: 0; max-width: 33em;
+  font-size: 1.1875rem; line-height: 1.55;
+  color: var(--sage);
+  text-wrap: pretty;
+}
+.h-hero__actions {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 0.875rem 1.5rem;
+  margin-top: 2.25rem;
+}
+.h-hero__actions .h-link { font-size: 1rem; }
+.h-hero__free { margin: 1.375rem 0 0; font-size: 0.875rem; color: var(--sage); }
+
+/* The letter code: today's form from the old SFBB band, unchanged in how it
+   works (a plain GET to /r/ with c=CODE). Small and quiet, under a hairline,
+   so it never competes with Start free. */
+.h-code {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 0.625rem 0.75rem;
+  margin-top: 1.75rem; padding-top: 1.375rem;
+  border-top: 1px solid var(--line);
+  max-width: 33em;
+}
+.h-code label { font-size: 0.875rem; color: var(--sage); white-space: nowrap; }
+.h-code__field { display: flex; }
+.h-code .h-code__field input[type="text"] {
+  width: 7rem; min-height: 2.75rem; padding: 0 0.9rem;
+  border: 1px solid var(--line-firm); border-right: 0; border-radius: 999px 0 0 999px;
+  background: var(--wash); color: var(--bone);
+  font: 600 1rem/1 var(--record); letter-spacing: 0.12em; text-transform: uppercase;
+}
+.h-code__field button {
+  min-height: 2.75rem; padding: 0 1.15rem;
+  border: 1px solid var(--line-firm); border-radius: 0 999px 999px 0;
+  background: transparent; color: var(--bone);
+  font: 600 0.9375rem/1 var(--text);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+@media (hover: hover) {
+  .h-code__field button:hover { background: var(--wash); }
+  .h-code .h-code__field input[type="text"]:hover { border-color: var(--rule); }
+}
+/* the site's text-box focus (dark border, inner ring) is for white forms, not olive */
+.h-code .h-code__field input[type="text"]:focus { border-color: var(--bone); box-shadow: none; }
+.h-code .h-code__field input::placeholder {
+  color: var(--sage); opacity: 0.7;
+  letter-spacing: 0.04em; text-transform: none;
+  font-family: var(--text); font-weight: 400;
+}
+.h-code .h-code__field input:focus-visible,
+.h-code__field button:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
+
+/* The before/after page. A drawn page, never the FSA's PDF. The range input
+   is the control (keyboard, screen readers); home.js also lets a mouse or a
+   sideways finger drag anywhere on the page, and sets --p (0 to 1) as it
+   moves. The handle is 44px, so its centre runs from 22px to the width less
+   22px: the clip, the line and the handle share that one formula. */
+.h-compare { --p: 0.46; flex: 1 1 26.25rem; min-width: 0; max-width: 33.75rem; margin: 0; }
+.h-compare__card {
+  position: relative;
+  display: grid;
+  border-radius: 14px; overflow: hidden;
+  background: var(--h-sheet); color: var(--paper-ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22), 0 34px 70px -28px rgba(0, 0, 0, 0.6);
+  -webkit-user-select: none; user-select: none;
+  touch-action: pan-y;
+}
+.js .h-compare__card { cursor: ew-resize; }
+/* 48px at the top, not the canvas's 28: the Before and After tags sit in that
+   room instead of over the page's top line. */
+.h-page { grid-area: 1 / 1; padding: 3rem 1.875rem 1.875rem; background: var(--h-sheet); }
+.h-page--after { clip-path: inset(0 0 0 calc(22px + (100% - 44px) * var(--p))); }
+.h-page__top {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  padding-bottom: 14px; border-bottom: 1px solid rgba(74, 62, 38, 0.14);
+}
+.h-page__kind { font: 600 11px/1.3 var(--text); letter-spacing: 0.1em; text-transform: uppercase; color: var(--paper-soft); }
+.h-page__mark { font: 500 11px/1.3 var(--record); color: var(--paper-hint); }
+.h-page__title { margin: 16px 0 18px; font: 700 22px/1.2 var(--display); letter-spacing: -0.01em; }
+.h-page__label { margin: 0 0 8px; font: 600 13px/1.3 var(--text); color: var(--base); }
+.h-page__blank { display: block; height: 26px; border-bottom: 1px dashed rgba(28, 26, 21, 0.22); }
+.h-page__fill {
+  margin: 0 0 18px;
+  font: 500 15px/26px var(--text); color: var(--cell-3);
+  border-bottom: 1px solid rgba(69, 75, 55, 0.18);
+}
+.h-page__fill--lines {
+  min-height: 78px; border-bottom: 0;
+  background-image: linear-gradient(transparent 25px, rgba(69, 75, 55, 0.18) 25px);
+  background-size: 100% 26px;
+}
+.h-page__end { margin-bottom: 18px; }
+.h-page__last { margin-bottom: 20px; }
+.h-page__tick { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.4; }
+.h-page__tick + .h-page__tick { margin-top: 10px; }
+.h-page__box { flex: none; width: 18px; height: 18px; border: 1.5px solid var(--paper-soft); border-radius: 4px; }
+.h-page__box--on { display: grid; place-items: center; border: 0; background: var(--base); }
+.h-page__plan { font-size: 12px; font-weight: 600; color: var(--unverified-paper); }
+
+.h-compare__tag {
+  position: absolute; top: 14px;
+  padding: 5px 10px; border-radius: 999px;
+  font: 600 11px/1 var(--text); letter-spacing: 0.06em; text-transform: uppercase;
+  pointer-events: none;
+}
+.h-compare__tag--before { left: 14px; background: rgba(244, 241, 233, 0.94); color: var(--paper-soft); box-shadow: 0 1px 2px rgba(28, 26, 21, 0.08); }
+.h-compare__tag--after { right: 14px; background: var(--base); color: var(--bone); }
+.h-compare__line,
+.h-compare__knob { position: absolute; left: calc(22px + (100% - 44px) * var(--p)); pointer-events: none; }
+.h-compare__line { top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--base); }
+.h-compare__knob {
+  top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px;
+  display: grid; place-items: center;
+  border-radius: 999px; background: var(--base);
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.5);
+}
+.h-compare input[type="range"] {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; margin: 0;
+  opacity: 0; pointer-events: none;
+}
+.h-compare:has(input:focus-visible) .h-compare__card { outline: 2px solid var(--bone); outline-offset: 3px; }
+.h-compare:has(input:focus-visible) .h-compare__knob { outline: 2px solid var(--paper-ink); outline-offset: 3px; }
+.h-compare figcaption { margin-top: 0.875rem; font-size: 0.8125rem; line-height: 1.5; color: var(--sage); }
+
+/* 2. Trust strip ---------------------------------------------------------- */
+.h-trust { padding: 1.625rem var(--h-pad-x); border-bottom: 1px solid rgba(74, 62, 38, 0.12); }
+.h-trust__list {
+  margin: 0 auto; padding: 0; list-style: none;
+  display: flex; flex-wrap: wrap; justify-content: space-between;
+  gap: 1.125rem 2.5rem;
+}
+.h-trust__list li { display: flex; align-items: center; gap: 0.75rem; font: 500 0.9375rem/1.4 var(--text); }
+.h-trust__list svg { flex: none; }
+
+/* Sections ------------------------------------------------------------------ */
+.h-sec { padding: clamp(4rem, 8vw, 7.5rem) var(--h-pad-x); }
+.h-sec--short { padding-block: clamp(4rem, 8vw, 7rem); }
+.h-sec--band { background: var(--h-band); padding-block: clamp(4rem, 8vw, 7rem); }
+
+/* 3. How it works --------------------------------------------------------- */
+.h-intro { margin: 1.125rem 0 0; max-width: 40em; font-size: 1.125rem; line-height: 1.6; color: var(--paper-soft); }
+.h-steps {
+  margin: 3rem 0 0; padding: 0; list-style: none;
+  display: flex; flex-wrap: wrap; gap: 20px;
+}
+.h-card {
+  flex: 1 1 17.5rem; min-width: 0;
+  background: var(--h-sheet);
+  border: 1px solid rgba(74, 62, 38, 0.10); border-radius: 14px;
+  padding: 1.875rem;
+  box-shadow: var(--h-card-shadow);
+}
+.h-card__num { display: block; font: 500 0.8125rem/1 var(--record); color: var(--base); }
+.h-card h3 { margin: 1.375rem 0 0.625rem; font: 700 1.3125rem/1.25 var(--display); letter-spacing: 0; }
+.h-card p { margin: 0; font-size: 1rem; line-height: 1.6; color: var(--paper-soft); }
+
+/* 4. What you get --------------------------------------------------------- */
+.h-get {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: clamp(2.5rem, 6vw, 6rem);
+}
+.h-get__text { flex: 1 1 23.75rem; min-width: 0; }
+.h-get .h-h2 { max-width: none; }
+.h-list {
+  margin: 1.75rem 0 0; padding: 0; list-style: none;
+  display: flex; flex-direction: column; gap: 0.875rem;
+  font-size: 1.0625rem; line-height: 1.5;
+}
+.h-list li { display: flex; gap: 0.75rem; }
+.h-list__tick { flex: none; color: var(--base); font-weight: 700; }
+.h-get__more { margin: 2rem 0 0; }
+
+/* The five sheets. Spread out is the resting state: no JS, reduced motion,
+   and the end of the opening. With JS and motion allowed they start stacked
+   and spread out once (home.js adds .is-open). Only transform moves, so the
+   opening runs on the compositor. Positions follow the canvas: spread, each
+   sheet 8% further right and 16% further down; stacked, 0.6% and 0.8%. In
+   rem, against a 32.5rem stack and 10.5rem sheets. */
+.h-stack { flex: 1 1 28.75rem; min-width: 0; max-width: 38.75rem; position: relative; height: 32.5rem; }
+.h-sheet {
+  --i: 0;
+  position: absolute; left: 0; top: 0;
+  width: 64%; height: 10.5rem;
+  z-index: calc(var(--i) + 1);
+  transform: translate(calc((2% + var(--i) * 8%) * 100 / 64), calc(0.65rem + var(--i) * 5.2rem)) rotate(calc(-5deg + var(--i) * 2.2deg));
+  transition: transform 0.7s var(--h-ease);
+  background: var(--h-sheet);
+  border: 1px solid rgba(74, 62, 38, 0.12); border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(28, 26, 21, 0.05), 0 18px 36px -18px rgba(28, 26, 21, 0.35);
+  overflow: hidden;
+}
+.h-sheet:nth-child(2) { --i: 1; }
+.h-sheet:nth-child(3) { --i: 2; }
+.h-sheet:nth-child(4) { --i: 3; }
+.h-sheet:nth-child(5) { --i: 4; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .h-stack:not(.is-open) .h-sheet {
+    transform: translate(calc((18% + var(--i) * 0.6%) * 100 / 64), calc(9.75rem + var(--i) * 0.26rem)) rotate(calc((var(--i) - 2) * 0.7deg));
+  }
+}
+.h-sheet__band { height: 6px; background: var(--sheet-band); }
+.h-sheet--log   { --sheet-band: #C5C9B2; }
+.h-sheet--matrix{ --sheet-band: #B9A77E; }
+.h-sheet--clean { --sheet-band: #8E9A79; }
+.h-sheet--plan  { --sheet-band: #6B7558; }
+.h-sheet--pack  { --sheet-band: #454B37; }
+.h-sheet__body { padding: 1rem 1.125rem; }
+.h-sheet__top { display: flex; justify-content: space-between; align-items: baseline; gap: 0.625rem; }
+.h-sheet__title { font: 700 1.0625rem/1.25 var(--display); }
+.h-sheet__tag { font: 500 0.6875rem/1 var(--record); color: var(--paper-hint); white-space: nowrap; }
+.h-sheet__note { margin-top: 0.375rem; font-size: 0.8125rem; line-height: 1.45; color: var(--paper-soft); }
+.h-sheet__bars { margin-top: 0.875rem; display: flex; flex-direction: column; gap: 7px; }
+.h-sheet__bars span { height: 6px; border-radius: 3px; background: #EAE4D5; }
+.h-sheet__bars span:nth-child(1) { width: 88%; }
+.h-sheet__bars span:nth-child(2) { width: 72%; }
+.h-sheet__bars span:nth-child(3) { width: 80%; }
+
+/* 5. Inside the pack: the accordion --------------------------------------
+   Without JS: six plain cards, every part shown. With JS: one part open at a
+   time; on a wide screen they sit side by side and the open one takes five
+   shares of the width, the closed ones show their name on its side; under
+   761px they stack. The button's ::after covers its panel, so the whole
+   panel is the target. */
+.h-acc { margin-top: 2.5rem; display: grid; gap: 10px; }
+.h-acc__panel {
+  position: relative;
+  display: flex; flex-direction: column;
+  min-width: 0; min-height: 4rem;
+  padding: 1.625rem 1.5rem;
+  border: 1px solid rgba(74, 62, 38, 0.14); border-radius: 14px;
+  background: var(--h-sheet); color: var(--paper-ink);
+}
+.h-acc__num { font: 500 0.8125rem/1 var(--record); opacity: 0.8; }
+.h-acc__text { margin-top: auto; padding-top: 1rem; max-width: 30em; }
+.h-acc__h { margin: 0; font: 700 clamp(1.625rem, 2.4vw, 2.25rem)/1.05 var(--display); letter-spacing: -0.02em; }
+.h-acc__btn {
+  -webkit-appearance: none; appearance: none;
+  margin: 0; padding: 0; border: 0; background: none;
+  font: inherit; letter-spacing: inherit; color: inherit; text-align: left;
+  cursor: pointer;
+}
+.h-acc__body p { margin: 0.75rem 0 0; font-size: 1rem; line-height: 1.6; color: var(--paper-soft); }
+
+.js .h-acc__btn::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+.js .h-acc__panel { transition: flex-grow 0.5s var(--h-ease), background-color 0.3s ease; }
+.js .h-acc__panel:not(.is-active) .h-acc__body { display: none; }
+.js .h-acc__panel:not(.is-active) .h-acc__h { font: 600 1.125rem/1.2 var(--display); letter-spacing: -0.01em; }
+.js .h-acc__panel.is-active { background: var(--base); border-color: var(--base); color: var(--bone); }
+.js .h-acc__panel.is-active .h-acc__body p { color: var(--sage); }
+@media (min-width: 761px) {
+  .js .h-acc { display: flex; height: 27.5rem; }
+  .js .h-acc__panel { flex: 1 1 0; overflow: hidden; }
+  .js .h-acc__panel.is-active { flex-grow: 5; }
+  /* the turn is on the name's own span: a transform on the h3 or the button
+     would shrink the button's ::after to the name instead of the panel */
+  .js .h-acc__panel:not(.is-active) .h-acc__name { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+}
+/* the ring goes round the whole panel, the button's real size */
+@supports selector(:has(a)) {
+  .home .h-acc__btn:focus-visible { outline: none; }
+  .h-acc__panel:has(.h-acc__btn:focus-visible) { outline: 2px solid var(--paper-ink); outline-offset: 3px; }
+}
+
+/* 6. Price ---------------------------------------------------------------- */
+.h-prices {
+  margin: 2.75rem 0 0; padding: 0; list-style: none;
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: 20px;
+}
+.h-price {
+  flex: 1 1 16.25rem; min-width: 0;
+  background: var(--h-sheet);
+  border: 1px solid rgba(74, 62, 38, 0.10); border-radius: 14px;
+  padding: 1.875rem;
+  box-shadow: 0 1px 2px rgba(28, 26, 21, 0.04), 0 14px 32px -16px rgba(28, 26, 21, 0.16);
+}
+.h-price h3 { margin: 0; font: 600 0.875rem/1.3 var(--text); letter-spacing: 0; color: var(--paper-soft); }
+.h-price__amt { margin: 0.875rem 0 0.625rem; font: 700 2.75rem/1 var(--display); letter-spacing: -0.02em; }
+.h-price__what { margin: 0; font-size: 1rem; line-height: 1.6; color: var(--paper-soft); }
+.h-price--rl {
+  background: var(--base);
+  background-image: linear-gradient(180deg, rgba(240, 239, 227, 0.06), transparent 55%);
+  border-color: var(--base);
+  color: var(--bone);
+  box-shadow: 0 1px 2px rgba(28, 26, 21, 0.10), 0 22px 44px -20px rgba(46, 51, 38, 0.55);
+}
+.h-price--rl h3,
+.h-price--rl .h-price__what { color: var(--sage); }
+.h-price--rl .h-price__what { margin-bottom: 1.375rem; }
+.h-price--rl .h-btn { min-height: 3rem; padding: 0 1.375rem; font: 600 0.9375rem/1 var(--display); box-shadow: none; }
+.h-price__note { margin: 1.5rem 0 0; font-size: 0.9375rem; line-height: 1.6; color: var(--paper-soft); }
+
+/* 7. Property check ------------------------------------------------------- */
+.h-prop {
+  position: relative;
+  background: var(--band); color: var(--bone);
+  padding: clamp(4rem, 8vw, 7.5rem) var(--h-pad-x);
+}
+/* Old links to rellony.com/#check land here, at the top of the band. */
+.h-anchor { position: absolute; top: 0; left: 0; }
+.h-prop__grid { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(2.5rem, 6vw, 6rem); }
+.h-prop__text { flex: 1 1 26.25rem; min-width: 0; }
+.h-prop .h-h2 { max-width: none; }
+.h-prop__lede { margin: 1.375rem 0 0; max-width: 34em; font-size: 1.125rem; line-height: 1.6; color: var(--sage); }
+.h-prop__price { margin: 1.375rem 0 0; font: 600 0.9375rem/1.4 var(--text); color: var(--bone); }
+.h-prop__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.875rem 1.5rem; margin-top: 1.875rem; }
+.h-prop__actions .h-btn { min-height: 3.25rem; padding: 0 1.625rem; font: 600 1rem/1 var(--display); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.18), 0 10px 22px -10px rgba(0, 0, 0, 0.5); }
+.h-prop__card {
+  flex: 1 1 25rem; min-width: 0; max-width: 35rem;
+  background: var(--cell-2);
+  border: 1px solid var(--line); border-radius: 14px;
+  padding: 1.625rem;
+}
+.h-prop__table { width: 100%; border-collapse: collapse; }
+.h-prop__table th {
+  padding: 0 0 0.875rem;
+  border-bottom: 1px solid var(--line);
+  font: 600 0.75rem/1.3 var(--text); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--sage); text-align: left;
+}
+.h-prop__table th + th,
+.h-prop__table td + td { text-align: right; }
+.h-prop__table td { padding: 1rem 0; border-bottom: 1px solid rgba(240, 239, 227, 0.10); font-size: 0.9375rem; line-height: 1.4; }
+.h-prop__table tr:last-child td { padding-bottom: 0.25rem; border-bottom: 0; }
+.h-prop__table td + td { padding-left: 1rem; font: 500 0.8125rem/1 var(--record); white-space: nowrap; }
+.h-st--confirmed { color: var(--confirmed); }
+.h-st--unverified { color: var(--unverified); }
+.h-st--contradicted { color: var(--contradicted); }
+.h-prop__note { margin: 1rem 0 0; font-size: 0.75rem; color: var(--sage); }
+
+/* 8. FAQ ------------------------------------------------------------------ */
+.h-faq { max-width: 55rem; margin-inline: auto; }
+.h-faq h2 { margin: 0 0 2rem; font: 700 clamp(1.75rem, 2.6vw, 2.5rem)/1.1 var(--display); letter-spacing: -0.02em; }
+.h-faq details { border-top: 1px solid rgba(74, 62, 38, 0.16); }
+.h-faq details:last-of-type { border-bottom: 1px solid rgba(74, 62, 38, 0.16); }
+.h-faq summary {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;
+  padding: 1.375rem 0;
+  font: 600 1.1875rem/1.35 var(--display);
+  cursor: pointer; list-style: none;
+}
+.h-faq summary::-webkit-details-marker { display: none; }
+/* the plus, drawn: two 2px bars, a quarter turn to a cross when open */
+.h-plus { position: relative; flex: none; width: 1.625rem; height: 1.625rem; transition: transform 0.2s ease; }
+.h-plus::before,
+.h-plus::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 14px; height: 2px; margin: -1px 0 0 -7px;
+  border-radius: 1px; background: var(--base);
+}
+.h-plus::after { transform: rotate(90deg); }
+.h-faq details[open] .h-plus { transform: rotate(45deg); }
+.h-faq details p { margin: -0.5rem 0 1.375rem; max-width: 46em; font-size: 1rem; line-height: 1.65; color: var(--paper-soft); }
+
+/* 9. Final card ----------------------------------------------------------- */
+.h-final { padding: 0 var(--h-pad-x) clamp(4rem, 8vw, 7rem); }
+.h-final__card {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 1.5rem 2.5rem;
+  background: var(--h-sheet);
+  border: 1px solid rgba(74, 62, 38, 0.10); border-radius: 14px;
+  padding: clamp(1.25rem, 4vw, 3.5rem);
+  box-shadow: 0 1px 2px rgba(28, 26, 21, 0.04), 0 14px 32px -16px rgba(28, 26, 21, 0.16);
+}
+.h-final h2 { margin: 0; font: 700 clamp(1.75rem, 2.8vw, 2.625rem)/1.1 var(--display); letter-spacing: -0.02em; }
+
+/* Reduced motion: the three transitions added here, at once. (The site-wide
+   rule at the end of styles.css already shortens every transition; this
+   says so where the transitions are.) */
+@media (prefers-reduced-motion: reduce) {
+  .h-sheet,
+  .js .h-acc__panel,
+  .h-plus,
+  .h-btn,
+  .h-code__field button { transition: none; }
+}

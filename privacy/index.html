@@ -48,21 +48,23 @@
 </head>
 <body>
 
-<header class="site-head" id="top">
-  <div class="shell site-head__inner">
-    <a class="wordmark" href="/">
-      <img class="wm-full" src="/rellony-lockup.svg" alt="Rellony"
-           width="141" height="40">
-      <img class="wm-mark" src="/rellony-mark-gradient.svg" alt="Rellony"
-           width="24" height="34">
-    </a>
-    <span class="coverage-chip">Currently England only</span>
-    <nav class="site-nav" aria-label="Site">
-      <a href="/sample-report/">Sample report</a>
-      <a href="/about/">About</a>
-    </nav>
+<!-- site-header:start · written by _tools/sync-chrome.mjs from _tools/chrome/header.html: edit there, then run it -->
+<header class="rl-head">
+  <div class="rl-head__inner">
+    <a class="rl-head__logo" href="/" aria-label="Rellony home"><img src="/rellony-lockup.svg" alt="Rellony" width="120" height="34"></a>
+    <div class="rl-head__end">
+      <nav class="rl-nav" aria-label="Main">
+        <a href="/#how">How it works</a>
+        <a href="/#price">Price</a>
+        <a href="/property-check/">Property check</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="rl-start" href="/rescue/start/" data-start="header">Start free</a>
+    </div>
   </div>
 </header>
+<script src="/site.js" defer></script>
+<!-- site-header:end -->
 
 <main class="doc">
   <div class="shell">
@@ -72,7 +74,7 @@
 
       <div class="doc__band paper">
       <h1>Privacy Policy</h1>
-      <p class="doc__updated">Last updated 10 December 2026</p>
+      <p class="doc__updated">Last updated 12 December 2026</p>
 
 
       <p>
@@ -93,7 +95,7 @@
       </p>
 
       <h2><span class="sec">02</span> What we collect, and why</h2>
-      <p>Most of what we hold is what you type into the check form on our home page:</p>
+      <p>Most of what we hold is what you type into the check form on our property check page:</p>
       <dl>
         <dt>The property address</dt>
         <dd>
@@ -129,7 +131,7 @@
       <dl>
         <dt>What the coverage check works out from your address</dt>
         <dd>
-          Before the rest of the form appears, the home page checks whether the address is
+          Before the rest of the form appears, the property check page checks whether the address is
           somewhere we cover. If what you entered contains a postcode, that postcode is
           looked up against a public postcode database — see section 05 — and the answer
           comes back as the postcode in its standard form, the country, the region, the
@@ -216,7 +218,7 @@
       <p>We keep the number of parties involved as small as we practically can:</p>
       <ul>
         <li>
-          <strong>Postcodes.io</strong> answers the coverage check on our home page. When
+          <strong>Postcodes.io</strong> answers the coverage check on our property check page. When
           you press the button, your browser sends the postcode contained in the address —
           just the postcode, not the rest of what you typed — directly to
           <a href="https://postcodes.io/">api.postcodes.io</a>. That service therefore
@@ -466,42 +468,23 @@
   </div>
 </main>
 
-<footer class="site-foot">
-  <div class="shell">
-    <div class="lockup">
-      <!-- width/height carry the aspect ratio, which this SVG does not state
-           in a width or height of its own — only in viewBox="0 0 1070 303".
-           Without them the browser has no ratio to work with until the file
-           arrives, and `height: 1.3em; width: auto` in the stylesheet resolves
-           to a zero-width box until then, so the footer reflows as the logo
-           lands. These are the rendered size at the phone breakpoint, rounded,
-           which is also what the header lockup does; the stylesheet still owns
-           the real size, so nothing here changes what is drawn. -->
-      <a class="lockup__mark" href="#top"><img src="/rellony-lockup-reversed.svg" alt="Rellony"
-           width="184" height="52"></a>
-      <p class="signoff">
-        <span>Rely on the evidence</span>
-        <span>Know before you commit</span>
-      </p>
-    </div>
-
-    <div class="foot__row">
-      <div class="foot__about">
-        <p>Due-diligence reports on hospitality property, prepared before you sign the lease</p>
-        <span class="coverage-chip">Currently England only</span>
-      </div>
-
-      <ul class="foot__links">
-        <li><a href="/">Home</a></li>
-        <li><a href="/#check">Check a property</a></li>
-        <li><a href="/about/">About</a></li>
-        <li><a href="/sample-report/">Sample report</a></li>
-        <li><a href="/terms/">Terms of Service</a></li>
-        <li><a href="mailto:support@rellony.com">support@rellony.com</a></li>
-      </ul>
-    </div>
+<!-- site-footer:start · written by _tools/sync-chrome.mjs from _tools/chrome/footer.html: edit there, then run it -->
+<footer class="rl-foot">
+  <div class="rl-foot__inner">
+    <p class="rl-foot__lead">Rellony is a self-help service. We don’t visit premises, contact councils or promise ratings&nbsp;— the officer decides. Independent: not part of the FSA or any council.</p>
+    <nav class="rl-foot__nav" aria-label="Footer">
+      <a href="/">SFBB pack</a>
+      <a href="/property-check/">Property check</a>
+      <a href="/rescue/terms/">Pack terms</a>
+      <a href="/terms/">Property check terms</a>
+      <a href="/rescue/refunds/">Refunds</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/legal/">Legal information</a>
+    </nav>
+    <p class="rl-foot__legal">Rellony is a trading name of Giorgi Nonikashvili, Tbilisi, Georgia&nbsp;· <a href="mailto:support@rellony.com">support@rellony.com</a>. The FSA’s Safer food, better business for caterers is used under the Open Government Licence v3.0; the FSA doesn’t endorse Rellony.</p>
   </div>
 </footer>
+<!-- site-footer:end -->
 
 <!-- Cookieless page counts from Cloudflare Web Analytics; the snippet below
      comes from Cloudflare → Web Analytics → rellony.com → Manage site.

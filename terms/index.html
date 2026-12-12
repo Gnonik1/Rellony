@@ -48,21 +48,23 @@
 </head>
 <body>
 
-<header class="site-head" id="top">
-  <div class="shell site-head__inner">
-    <a class="wordmark" href="/">
-      <img class="wm-full" src="/rellony-lockup.svg" alt="Rellony"
-           width="141" height="40">
-      <img class="wm-mark" src="/rellony-mark-gradient.svg" alt="Rellony"
-           width="24" height="34">
-    </a>
-    <span class="coverage-chip">Currently England only</span>
-    <nav class="site-nav" aria-label="Site">
-      <a href="/sample-report/">Sample report</a>
-      <a href="/about/">About</a>
-    </nav>
+<!-- site-header:start · written by _tools/sync-chrome.mjs from _tools/chrome/header.html: edit there, then run it -->
+<header class="rl-head">
+  <div class="rl-head__inner">
+    <a class="rl-head__logo" href="/" aria-label="Rellony home"><img src="/rellony-lockup.svg" alt="Rellony" width="120" height="34"></a>
+    <div class="rl-head__end">
+      <nav class="rl-nav" aria-label="Main">
+        <a href="/#how">How it works</a>
+        <a href="/#price">Price</a>
+        <a href="/property-check/">Property check</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="rl-start" href="/rescue/start/" data-start="header">Start free</a>
+    </div>
   </div>
 </header>
+<script src="/site.js" defer></script>
+<!-- site-header:end -->
 
 <main class="doc">
   <div class="shell">
@@ -72,7 +74,7 @@
 
       <div class="doc__band paper">
       <h1>Terms of Service</h1>
-      <p class="doc__updated">Last updated 12 October 2026</p>
+      <p class="doc__updated">Last updated 12 December 2026</p>
 
 
       <p>
@@ -119,7 +121,7 @@
       <h2><span class="sec">03</span> How ordering works</h2>
       <ul>
         <li>
-          You submit a property check through the form on our home page. Nothing is charged
+          You submit a property check through the form on our property check page. Nothing is charged
           at this stage and submitting it does not commit you to anything.
         </li>
         <li>
@@ -294,42 +296,23 @@
   </div>
 </main>
 
-<footer class="site-foot">
-  <div class="shell">
-    <div class="lockup">
-      <!-- width/height carry the aspect ratio, which this SVG does not state
-           in a width or height of its own — only in viewBox="0 0 1070 303".
-           Without them the browser has no ratio to work with until the file
-           arrives, and `height: 1.3em; width: auto` in the stylesheet resolves
-           to a zero-width box until then, so the footer reflows as the logo
-           lands. These are the rendered size at the phone breakpoint, rounded,
-           which is also what the header lockup does; the stylesheet still owns
-           the real size, so nothing here changes what is drawn. -->
-      <a class="lockup__mark" href="#top"><img src="/rellony-lockup-reversed.svg" alt="Rellony"
-           width="184" height="52"></a>
-      <p class="signoff">
-        <span>Rely on the evidence</span>
-        <span>Know before you commit</span>
-      </p>
-    </div>
-
-    <div class="foot__row">
-      <div class="foot__about">
-        <p>Due-diligence reports on hospitality property, prepared before you sign the lease</p>
-        <span class="coverage-chip">Currently England only</span>
-      </div>
-
-      <ul class="foot__links">
-        <li><a href="/">Home</a></li>
-        <li><a href="/#check">Check a property</a></li>
-        <li><a href="/about/">About</a></li>
-        <li><a href="/sample-report/">Sample report</a></li>
-        <li><a href="/privacy/">Privacy Policy</a></li>
-        <li><a href="mailto:support@rellony.com">support@rellony.com</a></li>
-      </ul>
-    </div>
+<!-- site-footer:start · written by _tools/sync-chrome.mjs from _tools/chrome/footer.html: edit there, then run it -->
+<footer class="rl-foot">
+  <div class="rl-foot__inner">
+    <p class="rl-foot__lead">Rellony is a self-help service. We don’t visit premises, contact councils or promise ratings&nbsp;— the officer decides. Independent: not part of the FSA or any council.</p>
+    <nav class="rl-foot__nav" aria-label="Footer">
+      <a href="/">SFBB pack</a>
+      <a href="/property-check/">Property check</a>
+      <a href="/rescue/terms/">Pack terms</a>
+      <a href="/terms/">Property check terms</a>
+      <a href="/rescue/refunds/">Refunds</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/legal/">Legal information</a>
+    </nav>
+    <p class="rl-foot__legal">Rellony is a trading name of Giorgi Nonikashvili, Tbilisi, Georgia&nbsp;· <a href="mailto:support@rellony.com">support@rellony.com</a>. The FSA’s Safer food, better business for caterers is used under the Open Government Licence v3.0; the FSA doesn’t endorse Rellony.</p>
   </div>
 </footer>
+<!-- site-footer:end -->
 
 <!-- Cookieless page counts from Cloudflare Web Analytics; the snippet below
      comes from Cloudflare → Web Analytics → rellony.com → Manage site.
