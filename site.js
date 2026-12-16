@@ -1,6 +1,8 @@
-/* The one Start free script (Phase 2a, December 2026).
+/* The site's own pages share this one script (Phase 2a, December 2026). It
+   does two things, each on its own, so that if one fails the other still works:
+   Start free's campaign tags, and the header on phones.
 
-   Every Start free link on the site's own pages carries data-start (header,
+   1. Start free. Every Start free link on the site's own pages carries data-start (header,
    hero, price, final) and goes to /rescue/start/. When a visitor arrives from
    a link with campaign tags (an advert's utm_source, utm_medium and
    utm_campaign, and gclid for later), they go on in each of those links, so
@@ -9,6 +11,12 @@
 
    The rules are the ones the home page's SFBB band used until Phase 2a
    (SFBB Phase 1b): each value trimmed, 100 characters at most, gclid 200.
+
+   2. The header. styles.css keeps it on screen. On phones (below 37.5rem, the
+   same line as in the CSS) it hides while the reader scrolls down and comes
+   back as soon as they scroll up. This only switches two classes on it,
+   is-hidden and is-raised (the shadow, whenever the page is not at its top);
+   how they look is in styles.css. Without this file the header just stays.
 
    It loads from the site header block, which _tools/sync-chrome.mjs writes
    into every page that carries the header; defer, so every link is in the
@@ -23,5 +31,72 @@
     if (!keep.toString()) return;
     var links = document.querySelectorAll('a[data-start]');
     for (var i = 0; i < links.length; i++) links[i].href = '/rescue/start/?' + keep.toString();
+  } catch (e) {}
+})();
+
+(function () {
+  try {
+    var head = document.querySelector('.rl-head');
+    if (!head) return;
+    var doc = document.documentElement;
+    var phone = window.matchMedia('(max-width: 37.49rem)');
+    var STEP = 8;      /* px of scrolling one way before the header follows */
+    var HOLD = 600;    /* ms the header stays after a jump or a focus */
+    var hidden = false, mark = 0, holdUntil = 0, holdEnd = 0, queued = false;
+
+    /* Where the page is. iOS scrolls past both ends and bounces back: held
+       to the page's real range, the bounce is no movement at all. */
+    var where = function () {
+      var end = doc.scrollHeight - Math.max(window.innerHeight, doc.clientHeight);
+      return Math.max(0, Math.min(window.pageYOffset, end));
+    };
+
+    /* mark is the highest point reached since the header showed, or the
+       lowest since it hid: STEP away from it, the header changes. */
+    var update = function () {
+      queued = false;
+      var y = where(), now = Date.now();
+      /* a long smooth jump outlasts HOLD: wait while it moves, up to holdEnd */
+      if (now < holdUntil && y !== mark) holdUntil = Math.max(holdUntil, Math.min(now + 150, holdEnd));
+      if (!phone.matches || y <= head.offsetHeight || now < holdUntil) {
+        hidden = false;
+        mark = y;
+      } else if (hidden) {
+        mark = Math.max(mark, y);
+        if (mark - y >= STEP) { hidden = false; mark = y; }
+      } else {
+        mark = Math.min(mark, y);
+        if (y - mark >= STEP) { hidden = true; mark = y; }
+      }
+      head.classList.toggle('is-hidden', hidden);
+      head.classList.toggle('is-raised', y > 0);
+    };
+    var queue = function () {
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(update);
+    };
+
+    /* Show it, and let the scroll that a jump or a focus causes pass. */
+    var hold = function () {
+      holdUntil = Date.now() + HOLD;
+      holdEnd = holdUntil + 1400;
+      update();
+    };
+
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    if (phone.addEventListener) phone.addEventListener('change', update);
+    else phone.addListener(update);
+    head.addEventListener('focusin', hold);
+    window.addEventListener('hashchange', hold);
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (a && a.hash && a.host === location.host && a.pathname === location.pathname) hold();
+    });
+    /* A page opened at a section (Price, from another page) makes its jump
+       while it loads, and browsers may correct it once everything is in. */
+    window.addEventListener('load', function () { if (location.hash) hold(); });
+    hold();
   } catch (e) {}
 })();

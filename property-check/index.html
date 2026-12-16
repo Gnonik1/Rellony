@@ -46,7 +46,7 @@
      even on the same origin, or the browser downloads each file twice. -->
 <link rel="preload" href="/fonts/ibm-plex-sans-400-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/archivo-600-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=72b411c5">
+<link rel="stylesheet" href="/styles.css?v=453129b1">
 
 <!-- ==========================================================================
      SITE CONSTANTS.
@@ -159,7 +159,7 @@
     </div>
   </div>
 </header>
-<script src="/site.js?v=634b4e7e" defer></script>
+<script src="/site.js?v=ad0a84a0" defer></script>
 <!-- site-header:end -->
 
 <main id="main">
@@ -1939,9 +1939,9 @@
   /* No `behavior` is passed: omitting it defers to the stylesheet's own  */
   /* scroll-behavior, which is smooth by default and switched to auto    */
   /* under prefers-reduced-motion. Passing one here would override that  */
-  /* and animate a scroll for someone who asked us not to. The 5rem of   */
-  /* scroll-padding-top in the stylesheet keeps the panel off the top    */
-  /* edge on arrival.                                                    */
+  /* and animate a scroll for someone who asked us not to. The           */
+  /* scroll-padding-top in the stylesheet keeps the panel clear of the   */
+  /* site header, which stays on screen, on arrival.                     */
   /*                                                                     */
   /* Focus is then taken with preventScroll, so the engine's own jump to */
   /* the focused heading does not fight the scroll above.                */
@@ -2254,7 +2254,8 @@
   /* fold on a short viewport, which is the state this exists to avoid.   */
   /* So the three are measured as one block, and the page moves by the    */
   /* least that fits it, or aligns to its top where the block is taller   */
-  /* than the viewport.                                                   */
+  /* than the viewport. The top of the screen is the site header's: it    */
+  /* stays there while the page scrolls, so the block starts below it.    */
   /*                                                                     */
   /* No `behavior` is passed, deliberately: that defers to the            */
   /* stylesheet's own scroll-behavior, which is smooth by default and     */
@@ -2275,11 +2276,13 @@
       : block.getBoundingClientRect().bottom;
 
     var margin = 12;
+    var header = document.querySelector('.rl-head');
+    var first  = margin + (header ? header.offsetHeight : 0);
     var delta  = 0;
 
-    if (bottom - top > view - margin * 2) { delta = top - margin; }
-    else if (bottom > view - margin)      { delta = bottom - (view - margin); }
-    else if (top < margin)                { delta = top - margin; }
+    if (bottom - top > view - margin - first) { delta = top - first; }
+    else if (bottom > view - margin)          { delta = bottom - (view - margin); }
+    else if (top < first)                     { delta = top - first; }
 
     if (!delta) { return; }
 

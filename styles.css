@@ -1999,12 +1999,50 @@ form:valid .btn[aria-busy="true"] { opacity: 0.6; cursor: progress; }
    group. Below 37.5rem it is two rows: the logo with Start free, then the four
    links on one line, spread to the gutters. Every link stays at least 2.75rem
    (44px) tall at every width.
+
+   It stays on screen while the page scrolls. Below 37.5rem, /site.js hides it
+   (.is-hidden) while the reader scrolls down and brings it back as soon as
+   they scroll up; on the pages without that script it simply stays. The
+   script also adds .is-raised, the shadow, whenever the page is not at its
+   top. For the bar to stick for the whole page it must be a direct child of
+   <body>. The skip link (z-index 60) is the one thing above it.
    ========================================================================== */
 
 .rl-head {
+  position: sticky; top: 0; z-index: 50;
   background: var(--vellum);
   color: var(--paper-ink);
   border-bottom: 1px solid rgba(74, 62, 38, 0.12);
+  transition: transform 0.25s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+/* --vellum at 92%, over the same blur as the SFBB pages' phone bar */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .rl-head {
+    background: rgba(244, 241, 233, 0.92);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
+  }
+}
+/* that bar's shadow, turned to fall downwards */
+.rl-head.is-raised { box-shadow: 0 10px 30px -18px rgba(28, 26, 21, 0.35); }
+/* its own height, and 3rem more for the shadow */
+.rl-head.is-hidden { transform: translateY(calc(-100% - 3rem)); }
+
+/* A jump to a section stops below the bar: its height, measured in December
+   2026, and about 1rem. 81px on one row (from 717px); 137px with the links
+   under the logo (600 to 716px); 125px on a phone; 169px under 316px, or with
+   very large text, where the four links take two lines. The pages with the
+   logo-only header keep the 5rem set on html above. */
+html:has(> body > .rl-head) { scroll-padding-top: 8.75rem; }
+@media (max-width: 19.99rem) { html:has(> body > .rl-head) { scroll-padding-top: 11.5rem; } }
+@media (min-width: 37.5rem) { html:has(> body > .rl-head) { scroll-padding-top: 9.5rem; } }
+@media (min-width: 45rem) { html:has(> body > .rl-head) { scroll-padding-top: 6rem; } }
+/* A form field stops lower still, so that the label above it is clear of the
+   bar too (/property-check/). */
+.rl-head ~ main .field :is(input, select, textarea) { scroll-margin-top: 4rem; }
+
+@media (prefers-reduced-motion: reduce) { .rl-head { transition: none; } }
+@media print {
+  .rl-head, .rl-head.is-hidden { position: static; transform: none; box-shadow: none; }
 }
 .rl-head__inner {
   max-width: 90rem;
