@@ -9,7 +9,9 @@
 
   The home page and /property-check/ are the two worth ranking: the home for
   the Safer food, better business pack, /property-check/ for property due
-  diligence (it was the home page until Phase 2a, December 2026). /about/ and
+  diligence (it was the home page until Phase 2a, December 2026). The guides
+  under /safer-food-better-business/ (Phase 2b) are the pages a search about
+  the pack should find: the hub, then one page per article. /about/ and
   /sample-report/ are listed above the legal pages because they are the two the ads test sends
   people to and the two a search result could usefully land on; the legal pages
   are here so they are discoverable and indexed, not because they compete for
@@ -31,7 +33,7 @@
 
   <url>
     <loc>https://rellony.com/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -41,6 +43,48 @@
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+  </url>
+
+  <url>
+    <loc>https://rellony.com/safer-food-better-business/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://rellony.com/safer-food-better-business/how-to-fill-in/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://rellony.com/safer-food-better-business/sfbb-diary/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://rellony.com/safer-food-better-business/opening-and-closing-checks/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://rellony.com/safer-food-better-business/cleaning-schedule/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://rellony.com/safer-food-better-business/food-hygiene-inspection-checklist/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
 
   <url>

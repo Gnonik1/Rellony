@@ -1,0 +1,156 @@
+/* ==========================================================================
+   The guides under /safer-food-better-business/ (Phase 2b, December 2026):
+   the hub and the articles. Loaded after /styles.css and /home.css.
+
+   The pages carry the home page's class on <html>, so home.css gives them the
+   paper ground, the eyebrow, the cards, the tick list, the final card, the
+   buttons, the focus ring and the fallback faces that keep the text still
+   while the fonts load. This file adds only what a page of text needs, in the
+   site's own tokens: no colours of its own.
+   ========================================================================== */
+
+/* Two of home.css's fallback faces (local Arial at the web font's widths),
+   measured again in December 2026 for these pages: its regular face on the
+   articles' text, and a face for the breadcrumb, which is all capitals. The
+   home page's numbers would make some lines here break differently while the web
+   font loads. Re-measure if the copy changes a lot. */
+@font-face {
+  font-family: "Plex Sans Fallback";
+  font-style: normal; font-weight: 400;
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 101%; ascent-override: 101.49%; descent-override: 27.23%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Plex Capitals Fallback";
+  font-style: normal; font-weight: 600;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 94.19%; ascent-override: 108.82%; descent-override: 29.2%; line-gap-override: 0%;
+}
+
+.g-page { padding-block: clamp(1.5rem, 4vw, 3rem) clamp(4rem, 8vw, 7rem); }
+
+/* One column for the whole article. 35.25rem holds about 68 characters of the
+   18px text (measured, not 68ch: a "0" is wider than the average letter). */
+.g-col {
+  max-width: calc(35.25rem + 2 * var(--h-pad-x));
+  margin-inline: auto; padding-inline: var(--h-pad-x);
+}
+
+/* Breadcrumb: the eyebrow's type. The links' padding makes them 44px tall to
+   a finger without pushing the lines apart (inline padding takes no room). */
+.g-crumbs { margin-bottom: 1.5rem; font-family: "IBM Plex Sans", "Plex Capitals Fallback", system-ui, sans-serif; line-height: 1.7; }
+.g-crumbs ol { margin: 0; padding: 0; list-style: none; }
+.g-crumbs li { display: inline; }
+.g-crumbs li:not(:last-child)::after { content: "/"; content: "/" / ""; margin: 0 0.2em 0 0.5em; color: var(--paper-soft); }
+.g-crumbs a { padding-block: 0.875rem; }
+
+.g-h1 {
+  font: 700 clamp(2rem, 4.2vw, 2.875rem)/1.1 var(--display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.g-date { margin-top: 1.125rem; font-size: 0.9375rem; color: var(--paper-soft); }
+
+/* The article's text ------------------------------------------------------ */
+.g-text {
+  margin-top: 3.25rem;
+  font-size: 1.125rem; line-height: 1.65;
+  overflow-wrap: break-word;
+}
+.g-text > * { margin-block: 0; }
+.g-text > * + * { margin-top: 1.25rem; }
+
+.g-text > h2 {
+  margin-top: 3.25rem; padding-top: 2rem;
+  border-top: 1px solid var(--line-paper);
+  font-size: clamp(1.5rem, 2.6vw, 1.875rem); line-height: 1.2; letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.g-text > h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.g-text > h2 + * { margin-top: 1rem; }
+.g-text > h3 { margin-top: 2.5rem; font-size: 1.25rem; line-height: 1.3; }
+.g-text > h2 + h3 { margin-top: 1.5rem; }
+.g-text > h3 + * { margin-top: 0.625rem; }
+
+.g-text > ul,
+.g-text > ol { padding-left: 1.5rem; }
+.g-text li + li { margin-top: 0.625rem; }
+.g-text li::marker { color: var(--base); }
+.g-text ol > li::marker { font-weight: 600; }
+
+/* the first section, the short answer: a panel with the home page's card
+   surface, its text in line with the call-to-action card's */
+.g-short {
+  margin-top: 2rem; padding: clamp(1.5rem, 4vw, 2.25rem);
+  background: var(--h-sheet);
+  border: 1px solid rgba(74, 62, 38, 0.10); border-radius: 14px;
+  box-shadow: var(--h-card-shadow);
+}
+
+.g-text strong { font-weight: 600; }
+/* a line that is all bold names the list under it */
+.g-text > .g-label { margin-top: 1.875rem; }
+.g-text > .g-label + * { margin-top: 0.75rem; }
+
+/* checklists: the home page's tick list, at the article's size */
+.g-text > .h-list { padding-left: 0; gap: 0.75rem; font-size: inherit; line-height: 1.55; }
+.g-text .h-list li + li { margin-top: 0; }
+
+.g-text blockquote {
+  margin-inline: 0; padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 3px solid var(--base);
+}
+
+/* the licence line, where the article has it */
+.g-text .g-ogl { font-size: 0.9375rem; line-height: 1.6; color: var(--paper-soft); }
+
+@media (hover: hover) {
+  .g-crumbs a:hover,
+  .g-text a:hover,
+  .g-sources a:hover,
+  .g-related a:hover { text-decoration-thickness: 2px; }
+}
+
+/* Sources and related articles: two compact lists of 44px rows ------------ */
+.g-sources,
+.g-related { margin-top: 3rem; }
+.g-sources h2,
+.g-related h2 { font-size: 1.25rem; line-height: 1.3; letter-spacing: -0.012em; }
+.g-sources ul,
+.g-related ul { margin: 0.75rem 0 0; padding: 0; list-style: none; }
+.g-sources li + li,
+.g-related li + li { border-top: 1px solid var(--line-paper); }
+.g-sources a,
+.g-related a { display: block; overflow-wrap: anywhere; }
+.g-sources a { padding-block: 0.6875rem; font-size: 0.9375rem; line-height: 1.5; }
+.g-related a { padding-block: 0.8125rem; font: 600 1.0625rem/1.4 var(--display); text-wrap: pretty; }
+
+/* Start free: the home page's final card, with text in it ------------------ */
+.g-start { margin-top: 3rem; padding: clamp(1.5rem, 4vw, 2.25rem); }
+.g-start__text { flex: 1 1 100%; max-width: 40em; }
+.g-start h2 { font: 700 clamp(1.375rem, 2.6vw, 1.75rem)/1.2 var(--display); letter-spacing: -0.015em; text-wrap: balance; }
+.g-start p { margin-top: 0.75rem; font-size: 1.0625rem; line-height: 1.6; color: var(--paper-soft); }
+.g-start .h-btn { min-height: 3.25rem; padding: 0 1.75rem; font: 600 1.0625rem/1 var(--display); }
+
+/* The hub ------------------------------------------------------------------ */
+.g-hub { padding-inline: var(--h-pad-x); }
+.g-hub__intro { max-width: 36.5rem; margin-top: 1.5rem; font-size: 1.125rem; line-height: 1.65; }
+.g-hub__intro p + p { margin-top: 1.125rem; }
+.g-hub__h2 { margin-top: clamp(3rem, 6vw, 4.5rem); font-size: clamp(1.5rem, 2.6vw, 1.875rem); line-height: 1.2; letter-spacing: -0.015em; }
+/* equal columns, so a short last row isn't stretched; min() keeps a card
+   inside a phone narrower than 20rem and its margins */
+.g-cards {
+  margin: 1.5rem 0 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); gap: 20px;
+}
+/* the home page's card; the title's link covers all of it */
+.g-cards .h-card { position: relative; }
+.g-cards .h-card h3 { text-wrap: balance; }
+.g-cards a { text-decoration: none; }
+.g-cards a::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+@media (hover: hover) { .g-cards .h-card:hover a { text-decoration: underline; } }
+/* the ring goes round the whole card, the link's real size */
+@supports selector(:has(a)) {
+  .g-cards a:focus-visible { outline: none; }
+  .g-cards .h-card:has(a:focus-visible) { outline: 2px solid var(--paper-ink); outline-offset: 3px; }
+}

@@ -10,20 +10,39 @@ One footer on every page, and one header on every content page. Their source is 
 `site-header:end`, `site-footer:start` … `site-footer:end`).
 
 - Header and footer: the home page, `/property-check/`, `/about/`, `/sample-report/`, `/terms/`,
-  `/privacy/`, `404.html`, `/rescue/terms/` (with its 1.0 and 1.1 archives), `/rescue/refunds/` and
+  `/privacy/`, `404.html`, the guides (`/safer-food-better-business/` and its articles), `/rescue/terms/` (with its 1.0 and 1.1 archives), `/rescue/refunds/` and
   `/legal/`. The last five allow no scripts in their Content-Security-Policy, so their header comes without
   the `site.js` line.
 - Footer only: the SFBB funnel pages `/rescue/start/`, `/rescue/q/`, `/rescue/preview/`, `/rescue/review/`,
   `/r/`, `/p/` and `/stop/`, which keep their own logo-only header. `rescue/js/dom.js` finds the footer
   (`.rl-foot`) to hide the phone's sticky bar while it is on screen.
 
-Versions: every link to `/styles.css`, `/home.css`, `/rescue/rescue.css`, `/site.js` or `/home.js`, on any
+Versions: every link to `/styles.css`, `/home.css`, `/guides.css`, `/rescue/rescue.css`, `/site.js` or `/home.js`, on any
 page, carries `?v=` and the first 8 hex characters of that file's SHA-256. GitHub Pages lets browsers cache
 files for 10 minutes; this way a page never pairs new HTML with an old stylesheet, and a file that didn't
 change keeps its cache. The funnel's ES modules are not versioned.
 
 - Edit `chrome/header.html` or `chrome/footer.html`, never the copies in the pages.
-- `node _tools/sync-chrome.mjs` writes the copies and the versions. Run it after editing any of the five
+- `node _tools/sync-chrome.mjs` writes the copies and the versions. Run it after editing any of the six
   versioned files too.
 - `node _tools/sync-chrome.mjs --check` writes nothing. It exits 1 if any page differs or a version is out
   of date. Run it before every commit that touches a page, a versioned file or the chrome files.
+
+## build-guides.mjs — the guide articles
+
+Writes the articles under `/safer-food-better-business/` from the Markdown files in `guides/`, all from one
+template in the script. The hub, `/safer-food-better-business/index.html`, is written by hand.
+
+- To change an article, edit its file in `guides/`, never the page. Then run both scripts, in this order:
+  `node _tools/build-guides.mjs`, then `node _tools/sync-chrome.mjs` (which adds the header, the footer and
+  the versions).
+- To add one: its Markdown file in `guides/`, its entry in `GUIDES` at the top of the script (file, slug,
+  publication date, which sections are checklists, which labels are bold), its line in `PAGES` in `sync-chrome.mjs`, its address in
+  `sitemap.xml` and its card, with the next number, on the hub. Then run both scripts.
+- `node _tools/build-guides.mjs --check` writes nothing. It exits 1 if a page differs from its Markdown, if a
+  guide is missing from one of those places, or if a date is still `TODO(Giorgi)`. Run it with the other
+  `--check` before every commit that touches a guide.
+- The script stops, with the file and the line, on any Markdown it doesn't support. The comment at its top
+  lists what it does.
+- The files in `guides/` aren't served at rellony.com, but this repo is public: keep research notes out of
+  them.

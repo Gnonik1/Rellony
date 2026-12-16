@@ -1,5 +1,5 @@
 // The one site header, the one site footer, and the cache versions of the site's own CSS and JS
-// (Phase 2a, December 2026; Phase 2a.1 added the SFBB pages and the versions).
+// (Phase 2a, December 2026; Phase 2a.1 added the SFBB pages and the versions; Phase 2b the guides).
 //
 // Writes _tools/chrome/header.html and _tools/chrome/footer.html into every page listed in PAGES, between
 // marker comments, and puts a version on every link to the site's own stylesheets and scripts. Edit the
@@ -43,6 +43,12 @@ const PAGES = [
   { file: "terms/index.html", path: "/terms/" },
   { file: "privacy/index.html", path: "/privacy/" },
   { file: "404.html", path: null },
+  { file: "safer-food-better-business/index.html", path: "/safer-food-better-business/" },
+  { file: "safer-food-better-business/how-to-fill-in/index.html", path: "/safer-food-better-business/how-to-fill-in/" },
+  { file: "safer-food-better-business/sfbb-diary/index.html", path: "/safer-food-better-business/sfbb-diary/" },
+  { file: "safer-food-better-business/opening-and-closing-checks/index.html", path: "/safer-food-better-business/opening-and-closing-checks/" },
+  { file: "safer-food-better-business/cleaning-schedule/index.html", path: "/safer-food-better-business/cleaning-schedule/" },
+  { file: "safer-food-better-business/food-hygiene-inspection-checklist/index.html", path: "/safer-food-better-business/food-hygiene-inspection-checklist/" },
   { file: "rescue/terms/index.html", path: "/rescue/terms/", script: false },
   { file: "rescue/terms/1.0/index.html", path: "/rescue/terms/1.0/", script: false },
   { file: "rescue/terms/1.1/index.html", path: "/rescue/terms/1.1/", script: false },
@@ -62,7 +68,7 @@ const BLOCKS = [
   { name: "site-footer", source: "chrome/footer.html", current: false },
 ];
 
-const VERSIONED = ["styles.css", "home.css", "rescue/rescue.css", "site.js", "home.js"];
+const VERSIONED = ["styles.css", "home.css", "guides.css", "rescue/rescue.css", "site.js", "home.js"];
 const SITE_JS_LINE = '<script src="/site.js" defer></script>\n';
 
 const lf = (s) => s.replace(/\r\n/g, "\n");
