@@ -20,8 +20,12 @@
    the page is not at its top); how they look is in styles.css.
 
    Its menu (below 52rem) is a <details>, which opens and closes by itself.
-   This adds the rest: Escape closes it and returns to its button, and so does
-   a click outside it, a click on one of its links, or Tab out of the header.
+   This adds the rest: Escape closes it and returns to its button; a click
+   outside it, Tab out of the header, and a click on a link to a section of
+   the same page or into a new tab close it too. A link to another page leaves
+   it open: closed, it would show the page behind it until the next one came.
+   A link to the page itself closes it and goes to the top, without a reload.
+   If Back then brings this page back as it was left, the menu closes at once.
    The page behind is held still in styles.css. Without this file the header
    just stays, and the menu still opens.
 
@@ -117,8 +121,33 @@
         menu.open = false;
         button.focus();
       });
+      var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+      /* Whether a click on this link opens it in this tab. */
+      var plain = function (a, e) {
+        return !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) && !e.defaultPrevented &&
+          (!a.target || a.target === '_self') && !a.hasAttribute('download');
+      };
       document.addEventListener('click', function (e) {
-        if (menu.open && (!menu.contains(e.target) || e.target.closest('a[href]'))) menu.open = false;
+        if (!menu.open) return;
+        var inside = menu.contains(e.target), a = inside && e.target.closest('a[href]');
+        if (inside && !a) return;
+        var here = a && a.origin === location.origin && a.pathname === location.pathname;
+        if (a && !here && plain(a, e)) return;
+        menu.open = false;
+        if (!here || a.hash || !plain(a, e)) return;
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+      });
+      /* the middle button, which opens a link in a new tab */
+      document.addEventListener('auxclick', function (e) {
+        if (menu.open && e.button === 1 && menu.contains(e.target) && e.target.closest('a[href]')) menu.open = false;
+      });
+      /* Back or Forward to this page, kept by the browser with its menu open:
+         closed before it is seen, so without the fade. */
+      window.addEventListener('pageshow', function (e) {
+        if (!e.persisted || !menu.open) return;
+        menu.open = false;
+        if (menu.getAnimations) menu.getAnimations({ subtree: true }).forEach(function (x) { x.finish(); });
       });
       document.addEventListener('focusin', function (e) {
         if (menu.open && !head.contains(e.target)) menu.open = false;
