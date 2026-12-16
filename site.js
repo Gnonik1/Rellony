@@ -121,7 +121,6 @@
         menu.open = false;
         button.focus();
       });
-      var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
       /* Whether a click on this link opens it in this tab. */
       var plain = function (a, e) {
         return !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) && !e.defaultPrevented &&
@@ -136,7 +135,9 @@
         menu.open = false;
         if (!here || a.hash || !plain(a, e)) return;
         e.preventDefault();
-        window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+        /* At once, whatever the stylesheet says: a smooth scroll started as
+           the menu lets go of the page has been seen not to move it at all. */
+        window.scrollTo({ top: 0, behavior: 'instant' });
       });
       /* the middle button, which opens a link in a new tab */
       document.addEventListener('auxclick', function (e) {
