@@ -1986,26 +1986,28 @@ form:valid .btn[aria-busy="true"] { opacity: 0.6; cursor: progress; }
 }
 
 /* ==========================================================================
-   Site header and footer — one of each (Phase 2a, December 2026)
+   Site header and footer — one of each (Phase 2a, December 2026; the menu and
+   the Guides link, Phase 2c)
 
-   _tools/sync-chrome.mjs writes the same header and footer into the home
-   page, /property-check/, /about/, /sample-report/, /terms/, /privacy/ and
-   404.html. The class names are new on purpose: the SFBB pages keep their
-   own header and footer, built on .site-head, .site-foot and .foot__links
-   above, and none of those rules changed.
+   _tools/sync-chrome.mjs writes the same header and footer into every page
+   that carries them. The class names are new on purpose: the SFBB pages keep
+   their own header and footer, built on .site-head, .site-foot and
+   .foot__links above, and none of those rules changed.
 
-   Header: a paper bar. The logo, then the four links and Start free. From
-   37.5rem up, when the links run out of room they wrap under the logo as one
-   group. Below 37.5rem it is two rows: the logo with Start free, then the four
-   links on one line, spread to the gutters. Every link stays at least 2.75rem
-   (44px) tall at every width.
+   Header: a paper bar, always one row. From 52rem up: the logo, the five
+   links and Start free. Below that: the logo, Start free and a round Menu
+   button, a <details>, so it opens without a script too. Its panel fills the
+   screen under the bar. 52rem was measured in December 2026: the five links
+   fit from 805px, and a scrollbar can take 17px of the width. Measure again
+   if a link is added or renamed.
 
    It stays on screen while the page scrolls. Below 37.5rem, /site.js hides it
    (.is-hidden) while the reader scrolls down and brings it back as soon as
-   they scroll up; on the pages without that script it simply stays. The
-   script also adds .is-raised, the shadow, whenever the page is not at its
-   top. For the bar to stick for the whole page it must be a direct child of
-   <body>. The skip link (z-index 60) is the one thing above it.
+   they scroll up, never while the menu is open; on the pages without that
+   script it simply stays. The script also adds .is-raised, the shadow,
+   whenever the page is not at its top. For the bar to stick for the whole
+   page it must be a direct child of <body>. The skip link (z-index 60) is the
+   one thing above it.
    ========================================================================== */
 
 .rl-head {
@@ -2015,59 +2017,52 @@ form:valid .btn[aria-busy="true"] { opacity: 0.6; cursor: progress; }
   border-bottom: 1px solid rgba(74, 62, 38, 0.12);
   transition: transform 0.25s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
-/* --vellum at 92%, over the same blur as the SFBB pages' phone bar */
-@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .rl-head {
-    background: rgba(244, 241, 233, 0.92);
-    -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
-  }
-}
-/* that bar's shadow, turned to fall downwards */
+/* the SFBB pages' phone bar's shadow, turned to fall downwards */
 .rl-head.is-raised { box-shadow: 0 10px 30px -18px rgba(28, 26, 21, 0.35); }
 /* its own height, and 3rem more for the shadow */
 .rl-head.is-hidden { transform: translateY(calc(-100% - 3rem)); }
 
-/* A jump to a section stops below the bar: its height, measured in December
-   2026, and about 1rem. 81px on one row (from 717px); 137px with the links
-   under the logo (600 to 716px); 125px on a phone; 169px under 316px, or with
-   very large text, where the four links take two lines. The pages with the
-   logo-only header keep the 5rem set on html above. */
-html:has(> body > .rl-head) { scroll-padding-top: 8.75rem; }
-@media (max-width: 19.99rem) { html:has(> body > .rl-head) { scroll-padding-top: 11.5rem; } }
-@media (min-width: 37.5rem) { html:has(> body > .rl-head) { scroll-padding-top: 9.5rem; } }
-@media (min-width: 45rem) { html:has(> body > .rl-head) { scroll-padding-top: 6rem; } }
+/* A jump to a section stops below the bar. Its height is one 2.75rem row, its
+   padding and the hairline: 73px, and 81px from 37.5rem. The pages leave about
+   1rem more; the home page and the guides, whose sections bring their own room,
+   exactly the bar. The pages with the logo-only header keep the 5rem set on
+   html above. */
+html:has(> body > .rl-head) { scroll-padding-top: 5.5rem; }
+html.home:has(> body > .rl-head) { scroll-padding-top: calc(4.5rem + 1px); }
+@media (min-width: 37.5rem) {
+  html:has(> body > .rl-head) { scroll-padding-top: 6rem; }
+  html.home:has(> body > .rl-head) { scroll-padding-top: calc(5rem + 1px); }
+}
 /* A form field stops lower still, so that the label above it is clear of the
    bar too (/property-check/). */
 .rl-head ~ main .field :is(input, select, textarea) { scroll-margin-top: 4rem; }
+/* The bar's own links are always on screen, but they lie in that room, so the
+   browser would scroll the page when one takes the focus. This counts each as
+   lying just below it. */
+.rl-head__logo, .rl-nav a, .rl-start, .rl-menu__btn { scroll-margin-block: -6rem 6rem; }
 
-@media (prefers-reduced-motion: reduce) { .rl-head { transition: none; } }
-@media print {
-  .rl-head, .rl-head.is-hidden { position: static; transform: none; box-shadow: none; }
-}
 .rl-head__inner {
   max-width: 90rem;
   margin-inline: auto;
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
-  padding: 1.125rem clamp(1.25rem, 4.5vw, 4rem);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.875rem clamp(1.25rem, 4.5vw, 4rem);
 }
 .rl-head__logo {
+  flex: none;
   display: inline-flex; align-items: center; min-height: 2.75rem;
   line-height: 0; border-radius: 6px;
 }
-.rl-head__logo img { display: block; height: 34px; width: auto; }
-
-/* the links and Start free travel together; Start free sits outside the nav
-   so that on a phone it can share the logo's row */
-.rl-head__end { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
-.rl-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+.rl-head__logo img { display: block; height: 30px; width: auto; }
+.rl-head__end { display: flex; align-items: center; gap: 0.5rem; }
 
 .rl-nav a,
 .rl-start {
   display: inline-flex; align-items: center; min-height: 2.75rem;
-  border-radius: 999px; text-decoration: none;
+  border-radius: 999px; text-decoration: none; white-space: nowrap;
   transition: background-color 0.15s ease, transform 0.09s ease;
 }
+.rl-nav { display: none; align-items: center; gap: 0.25rem; }
 .rl-nav a {
   padding: 0 0.875rem;
   color: var(--paper-ink);
@@ -2078,7 +2073,7 @@ html:has(> body > .rl-head) { scroll-padding-top: 8.75rem; }
 .rl-nav a:active { background: var(--press-paper); transform: scale(0.97); }
 
 .rl-start {
-  margin-left: 0.5rem; padding: 0 1.25rem;
+  padding: 0 1.125rem;
   background: var(--base); color: var(--vellum);
   font: 600 0.9375rem/1 var(--display);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 1px 1px rgba(28, 26, 21, 0.16), 0 8px 18px -10px rgba(46, 51, 38, 0.55);
@@ -2088,26 +2083,101 @@ html:has(> body > .rl-head) { scroll-padding-top: 8.75rem; }
 
 .rl-head :focus-visible { outline: 2px solid var(--paper-ink); outline-offset: 3px; }
 
-/* Phones: row 1 the logo and Start free, row 2 the four links. The links'
-   side padding hangs into the gutter (the negative margin), so the first and
-   last words line up with the logo and Start free. The text steps down from
-   15px to 13px between 390px and 320px so the row still fits at 320px; if a
-   larger text setting makes it too long, it wraps rather than overflowing. */
-@media (max-width: 37.49rem) {
-  .rl-head__inner {
-    display: grid; grid-template-columns: 1fr auto; align-items: center;
-    gap: 0.5rem 1rem; padding-block: 0.875rem;
-  }
-  .rl-head__logo { justify-self: start; }
-  .rl-head__end { display: contents; }
-  .rl-start { grid-row: 1; grid-column: 2; margin-left: 0; }
-  .rl-nav {
-    --rl-nav-pad: clamp(0.4375rem, 2.2vw, 0.625rem);
-    grid-row: 2; grid-column: 1 / -1;
-    justify-content: space-between; gap: 0;
-    margin-inline: calc(-1 * var(--rl-nav-pad));
-  }
-  .rl-nav a { padding: 0 var(--rl-nav-pad); font-size: clamp(0.8125rem, 3.9vw, 0.9375rem); }
+/* The menu button: two lines, then a cross on an olive circle. Each icon
+   carries its own name, so the button is "Menu" or "Close menu" without a
+   script. */
+.rl-menu__btn {
+  display: grid; place-items: center;
+  width: 2.75rem; height: 2.75rem;
+  border: 1px solid var(--line-paper-firm); border-radius: 999px;
+  cursor: pointer; list-style: none;
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+  transition: background-color 0.15s ease, transform 0.09s ease;
+}
+.rl-menu__btn::-webkit-details-marker { display: none; }
+.rl-menu svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rl-menu .rl-menu__close { display: none; }
+.rl-menu[open] .rl-menu__close { display: block; }
+.rl-menu[open] .rl-menu__open { display: none; }
+@media (hover: hover) { .rl-menu__btn:hover { background: var(--paper-wash-firm); } }
+.rl-menu__btn:active { background: var(--press-paper); transform: scale(0.97); }
+.rl-menu[open] .rl-menu__btn { background: var(--base); border-color: var(--base); color: var(--vellum); }
+.rl-menu[open] .rl-menu__btn:active { background: var(--btn-press); }
+
+/* The panel: from under the bar's hairline to the foot of the screen. It is
+   placed against .rl-head, so nothing between the two may be positioned. */
+.rl-menu__panel {
+  position: absolute; left: 0; right: 0; top: calc(100% + 1px);
+  height: calc(100vh - 100% - 1px); height: calc(100dvh - 100% - 1px);
+  display: flex; flex-direction: column;
+  padding: 0.75rem max(1.5rem, 4.5vw) max(2rem, env(safe-area-inset-bottom));
+  background: var(--vellum);
+  overflow-y: auto; overscroll-behavior: contain;
+  opacity: 0; transform: translateY(-12px);
+  transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.rl-menu[open] > .rl-menu__panel { opacity: 1; transform: none; }
+@starting-style { .rl-menu[open] > .rl-menu__panel { opacity: 0; transform: translateY(-12px); } }
+/* keeps the panel drawn while it closes; a browser that doesn't know this
+   closes it at once */
+.rl-menu::details-content { transition: content-visibility 0.18s allow-discrete; }
+
+.rl-menu__nav { flex: 1 0 auto; }
+.rl-menu__nav a {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  min-height: 4.25rem; padding-block: 0.5rem;
+  border-bottom: 1px solid var(--line-paper);
+  color: var(--paper-ink); text-decoration: none;
+  font: 700 1.75rem/1.1 var(--display); letter-spacing: -0.015em;
+}
+.rl-menu__nav a > svg { flex: none; margin-left: auto; color: var(--base); }
+@media (hover: hover) { .rl-menu__nav a:hover { color: var(--base); } }
+.rl-menu__nav a:active { background: var(--paper-wash); }
+.rl-menu__here {
+  padding: 0.3125rem 0.5rem; border-radius: 999px;
+  background: var(--paper-wash-firm); color: var(--base);
+  font: 500 0.6875rem/1.35 var(--record); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+}
+.rl-menu__end { padding-top: 1.5rem; }
+.rl-menu__start {
+  display: flex; align-items: center; justify-content: center; min-height: 3.5rem;
+  border-radius: 999px; background: var(--base); color: var(--vellum); text-decoration: none;
+  font: 600 1.0625rem/1 var(--display);
+  transition: background-color 0.15s ease, transform 0.09s ease;
+}
+@media (hover: hover) { .rl-menu__start:hover { background: var(--btn-hover); } }
+.rl-menu__start:active { background: var(--btn-press); transform: scale(0.97); }
+.rl-menu__end p {
+  margin: 0.875rem 0 0; text-align: center; color: var(--paper-soft);
+  font: 500 0.6875rem/1.35 var(--record); letter-spacing: 0.08em; text-transform: uppercase;
+}
+
+/* While the menu is open the bar is the logo and the cross: the panel has its
+   own Start free. The page behind doesn't scroll, and where a scrollbar takes
+   room its place is kept, so nothing moves sideways. */
+@media (max-width: 51.99rem) {
+  .rl-head__end:has(> .rl-menu[open]) .rl-start { visibility: hidden; }
+  html:has(> body > .rl-head .rl-menu[open]) { scrollbar-gutter: stable; }
+  body:has(> .rl-head .rl-menu[open]) { overflow: hidden; }
+}
+/* Under about 312px, or with very large text, Start free is in the menu only. */
+@media (max-width: 19.49rem) { .rl-start { display: none; } }
+@media (min-width: 37.5rem) {
+  .rl-head__inner { padding-block: 1.125rem; }
+  .rl-head__logo img { height: 34px; }
+  .rl-start { padding-inline: 1.25rem; }
+}
+@media (min-width: 52rem) {
+  .rl-nav { display: flex; }
+  .rl-menu { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rl-head, .rl-menu__panel, .rl-menu::details-content { transition: none; }
+}
+@media print {
+  .rl-head, .rl-head.is-hidden { position: static; transform: none; box-shadow: none; }
+  .rl-menu { display: none; }
 }
 
 /* Footer: olive. The self-help line, the links, then the trading name with

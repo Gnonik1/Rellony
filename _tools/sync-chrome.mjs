@@ -15,8 +15,9 @@
 //
 // Header. The full header goes on the content pages. The SFBB funnel pages (/rescue/start/, /rescue/q/,
 // /rescue/preview/, /rescue/review/, /r/, /p/, /stop/) keep their own logo-only header and take the
-// footer only. The only difference between pages is aria-current="page" on the header link to the page
-// itself, and on pages whose Content-Security-Policy allows no scripts the header comes without its
+// footer only. The only differences between pages: the header's links to the page itself, or to the section
+// it belongs to (the guides), carry aria-current="page", with "You are here" beside the one in the menu; and
+// on pages whose Content-Security-Policy allows no scripts the header comes without its
 // <script src="/site.js"> line (the browser would refuse it).
 //
 // Versions. GitHub Pages lets browsers cache files for 10 minutes, so just after a deploy a browser can
@@ -68,7 +69,11 @@ const BLOCKS = [
   { name: "site-footer", source: "chrome/footer.html", current: false },
 ];
 
-const VERSIONED = ["styles.css", "home.css", "guides.css", "rescue/rescue.css", "site.js", "home.js"];
+// a page under one of these takes the link to it as its own
+const SECTIONS = ["/safer-food-better-business/"];
+const HERE = '<span class="rl-menu__here">You are here</span>';
+
+const VERSIONED = ["styles.css", "home.css", "guides.css", "rescue/rescue.css", "site.js", "home.js", "guides.js"];
 const SITE_JS_LINE = '<script src="/site.js" defer></script>\n';
 
 const lf = (s) => s.replace(/\r\n/g, "\n");
@@ -82,13 +87,18 @@ function endMarker(b) {
   return `<!-- ${b.name}:end -->`;
 }
 
-// The block for one page. aria-current goes on a header link written exactly as <a href="PATH">, so the
-// logo (which has a class before its href) never takes it.
+// The block for one page. aria-current goes on the header's two links written exactly as <a href="PATH">, the
+// one in the bar and the one in the menu, so the logo (which has a class before its href) never takes it. In
+// the menu the name is a <span>, and "You are here" goes after it.
 function blockFor(b, partial, page) {
   let body = partial;
   if (b.current && page.path) {
-    const plain = `<a href="${page.path}">`;
-    if (body.split(plain).length === 2) body = body.replace(plain, () => `<a href="${page.path}" aria-current="page">`);
+    const own = SECTIONS.find((s) => page.path.startsWith(s)) ?? page.path;
+    const plain = `<a href="${own}">`;
+    const links = body.split(plain).length - 1;
+    if (links !== 0 && links !== 2) problems.push(`_tools/${b.source}: expected ${plain} twice, in the bar and in the menu, found ${links}`);
+    body = body.replaceAll(plain, `<a href="${own}" aria-current="page">`)
+      .replace(/(<a href="[^"]*" aria-current="page"><span>[^<]*<\/span>)/, (m) => m + HERE);
   }
   if (b.name === "site-header" && page.script === false) {
     if (body.split(SITE_JS_LINE).length !== 2) problems.push(`_tools/${b.source}: expected one line ${SITE_JS_LINE.trim()}`);

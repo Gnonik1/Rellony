@@ -34,9 +34,10 @@
 <!-- The two latin files the first screen renders: the body face and the headings' face. -->
 <link rel="preload" href="/fonts/ibm-plex-sans-400-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/archivo-600-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=453129b1">
+<link rel="stylesheet" href="/styles.css?v=d9084c19">
 <link rel="stylesheet" href="/home.css?v=1e30ab07">
-<link rel="stylesheet" href="/guides.css?v=493b6279">
+<link rel="stylesheet" href="/guides.css?v=f2c37ccd">
+<script src="/guides.js?v=019b98ce" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -106,43 +107,139 @@
       <nav class="rl-nav" aria-label="Main">
         <a href="/#how">How it works</a>
         <a href="/#price">Price</a>
+        <a href="/safer-food-better-business/" aria-current="page">Guides</a>
         <a href="/property-check/">Property check</a>
         <a href="/about/">About</a>
       </nav>
       <a class="rl-start" href="/rescue/start/" data-start="header">Start free</a>
+      <details class="rl-menu">
+        <summary class="rl-menu__btn">
+          <svg class="rl-menu__open" role="img" aria-label="Menu" width="18" height="18" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg>
+          <svg class="rl-menu__close" role="img" aria-label="Close menu" width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </summary>
+        <div class="rl-menu__panel">
+          <nav class="rl-menu__nav" aria-label="Main">
+            <a href="/#how"><span>How it works</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a href="/#price"><span>Price</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a href="/safer-food-better-business/" aria-current="page"><span>Guides</span><span class="rl-menu__here">You are here</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a href="/property-check/"><span>Property check</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a href="/about/"><span>About</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </nav>
+          <div class="rl-menu__end">
+            <a class="rl-menu__start" href="/rescue/start/" data-start="menu">Start free</a>
+            <p>Free, about 4 minutes</p>
+          </div>
+        </div>
+      </details>
     </div>
   </div>
 </header>
-<script src="/site.js?v=ad0a84a0" defer></script>
+<script src="/site.js?v=31992a65" defer></script>
 <!-- site-header:end -->
 
 <main id="main" class="g-page">
-  <article class="g-col">
-    <nav class="h-eyebrow g-crumbs" aria-label="Breadcrumb">
-      <ol>
-        <li><a href="/">Home</a></li>
-        <li><a href="/safer-food-better-business/">Safer food, better business</a></li>
-      </ol>
-    </nav>
-    <h1 class="g-h1">SFBB cleaning schedule: how to write yours</h1>
-    <p class="g-date">Checked on: <time datetime="2026-12-13">13 December 2026</time></p>
+<article>
+  <header class="g-hero h-on-olive">
+    <div class="g-shell g-grid">
+      <p class="g-mono g-hero__side">Guide 04 of 05</p>
+      <div>
+        <nav class="g-mono g-crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li><a href="/safer-food-better-business/">Safer food, better business</a></li>
+          </ol>
+        </nav>
+        <h1 class="g-h1">SFBB cleaning schedule: how to write yours</h1>
+        <p class="g-mono g-meta"><span>Checked on <time datetime="2026-12-13">13 December 2026</time></span> <span>8 min read</span> <span>7 sources</span></p>
+      </div>
+    </div>
+  </header>
 
-    <div class="g-text g-short">
-      <h2>The short answer</h2>
+  <div class="g-shell g-grid g-main">
+  <aside class="g-aside">
+    <div class="g-aside__in">
+      <nav class="g-toc" aria-labelledby="toc-h">
+        <p class="g-mono" id="toc-h">On this page</p>
+        <ol>
+          <li><a href="#the-short-answer"><span class="g-mono" aria-hidden="true">01</span>The short answer</a></li>
+          <li><a href="#why-it-matters"><span class="g-mono" aria-hidden="true">02</span>Why it matters</a></li>
+          <li><a href="#if-you-already-have-a-schedule"><span class="g-mono" aria-hidden="true">03</span>If you already have a schedule</a></li>
+          <li><a href="#step-1-walk-round-and-list-everything"><span class="g-mono" aria-hidden="true">04</span>Step 1: walk round and list everything</a></li>
+          <li><a href="#step-2-decide-what-also-needs-disinfecting"><span class="g-mono" aria-hidden="true">05</span>Step 2: decide what also needs disinfecting</a></li>
+          <li><a href="#step-3-fill-in-one-row-per-item"><span class="g-mono" aria-hidden="true">06</span>Step 3: fill in one row per item</a></li>
+          <li><a href="#writing-the-method-column-the-terms-the-fsa-uses"><span class="g-mono" aria-hidden="true">07</span>Writing the “Method” column: the terms the FSA uses</a></li>
+          <li><a href="#items-people-often-leave-off"><span class="g-mono" aria-hidden="true">08</span>Items people often leave off</a></li>
+          <li><a href="#keeping-it-working"><span class="g-mono" aria-hidden="true">09</span>Keeping it working</a></li>
+          <li><a href="#who-this-applies-to"><span class="g-mono" aria-hidden="true">10</span>Who this applies to</a></li>
+          <li><a href="#england-and-wales"><span class="g-mono" aria-hidden="true">11</span>England and Wales</a></li>
+          <li><a href="#where-this-sits-in-the-sfbb-pack"><span class="g-mono" aria-hidden="true">12</span>Where this sits in the SFBB pack</a></li>
+          <li><a href="#sources"><span class="g-mono" aria-hidden="true">13</span>Sources</a></li>
+        </ol>
+      </nav>
+      <div class="g-card g-aside__card">
+        <p class="g-mono">Free check first</p>
+        <p>Rellony starts with a free check of your kitchen: it takes about 4 minutes, with no payment.</p>
+        <a class="h-btn h-btn--dark" href="/rescue/start/" data-start="article-aside">Start free</a>
+      </div>
+    </div>
+  </aside>
+
+  <div class="g-body">
+    <section class="g-card g-short" id="the-short-answer">
+    <h2>The short answer</h2>
+    <div class="g-text">
       <p>The cleaning schedule is the page in your Safer food, better business pack where you write down what you clean, how, with what, and how often. The FSA calls it “a useful tool to help you effectively clean regularly in your business.”</p>
       <p>You build it in two steps: walk round the kitchen and list everything that needs cleaning, then fill in one row for each item or group of items. For most items, the schedule page leaves “how often” for you to decide and write down.</p>
       <p>This page is about writing the schedule. For the daily tick that says cleaning was done, see <a href="/safer-food-better-business/sfbb-diary/">our guide to the SFBB diary</a>. For what to do when a cleaning check fails, see <a href="/safer-food-better-business/opening-and-closing-checks/">our guide to the opening and closing checks</a>.</p>
     </div>
+    </section>
 
-    <div class="g-text">
+    <details class="g-fold">
+      <summary>On this page<span class="g-mono">13 sections</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <ol>
+        <li><a href="#the-short-answer"><span class="g-mono" aria-hidden="true">01</span>The short answer</a></li>
+        <li><a href="#why-it-matters"><span class="g-mono" aria-hidden="true">02</span>Why it matters</a></li>
+        <li><a href="#if-you-already-have-a-schedule"><span class="g-mono" aria-hidden="true">03</span>If you already have a schedule</a></li>
+        <li><a href="#step-1-walk-round-and-list-everything"><span class="g-mono" aria-hidden="true">04</span>Step 1: walk round and list everything</a></li>
+        <li><a href="#step-2-decide-what-also-needs-disinfecting"><span class="g-mono" aria-hidden="true">05</span>Step 2: decide what also needs disinfecting</a></li>
+        <li><a href="#step-3-fill-in-one-row-per-item"><span class="g-mono" aria-hidden="true">06</span>Step 3: fill in one row per item</a></li>
+        <li><a href="#writing-the-method-column-the-terms-the-fsa-uses"><span class="g-mono" aria-hidden="true">07</span>Writing the “Method” column: the terms the FSA uses</a></li>
+        <li><a href="#items-people-often-leave-off"><span class="g-mono" aria-hidden="true">08</span>Items people often leave off</a></li>
+        <li><a href="#keeping-it-working"><span class="g-mono" aria-hidden="true">09</span>Keeping it working</a></li>
+        <li><a href="#who-this-applies-to"><span class="g-mono" aria-hidden="true">10</span>Who this applies to</a></li>
+        <li><a href="#england-and-wales"><span class="g-mono" aria-hidden="true">11</span>England and Wales</a></li>
+        <li><a href="#where-this-sits-in-the-sfbb-pack"><span class="g-mono" aria-hidden="true">12</span>Where this sits in the SFBB pack</a></li>
+        <li><a href="#sources"><span class="g-mono" aria-hidden="true">13</span>Sources</a></li>
+      </ol>
+    </details>
+
+    <section class="g-sec" id="why-it-matters">
+    <div class="g-h2">
+      <span class="g-mono" aria-hidden="true">02</span>
       <h2>Why it matters</h2>
+    </div>
+    <div class="g-text">
       <p>The FSA’s reason is simple: “It is important to write down how you do your cleaning, so you can show what you do. It is also useful for staff to be able to check how they should clean things, so you may wish to put your cleaning schedule on the wall.”</p>
       <p>Its Cleaning effectively safe method adds that filling in the schedule is “to make sure that staff know what to clean, when and how.”</p>
+    </div>
+    </section>
 
+    <section class="g-sec" id="if-you-already-have-a-schedule">
+    <div class="g-h2">
+      <span class="g-mono" aria-hidden="true">03</span>
       <h2>If you already have a schedule</h2>
+    </div>
+    <div class="g-text">
       <p>You don’t have to start again. The FSA says: “Alternatively, you may already have a cleaning schedule. If so, you can continue to use it, but it is a good idea to review this safe method and compare with your schedule to make sure that it covers the right things.”</p>
+    </div>
+    </section>
 
+    <section class="g-sec" id="step-1-walk-round-and-list-everything">
+    <div class="g-h2">
+      <span class="g-mono" aria-hidden="true">04</span>
       <h2>Step 1: walk round and list everything</h2>
+    </div>
+    <div class="g-text">
       <p>The FSA’s first step: “Walk through your premises and make a list of everything that needs cleaning. This will depend on what you do in your business.”</p>
       <p>To help, it gives examples in three groups:</p>
       <ul>
@@ -151,12 +248,26 @@
         <li><strong>Other items:</strong> floors, walls, ceilings; storage areas; waste areas and drains; microwaves, ovens, dishwashers, hot-holding and display cabinets; self-service and staff areas.</li>
       </ul>
       <p>These are the FSA’s examples. Your own list depends on your kitchen.</p>
+    </div>
+    </section>
 
+    <section class="g-sec" id="step-2-decide-what-also-needs-disinfecting">
+    <div class="g-h2">
+      <span class="g-mono" aria-hidden="true">05</span>
       <h2>Step 2: decide what also needs disinfecting</h2>
+    </div>
+    <div class="g-text">
       <p>Not everything needs a disinfectant. The FSA says: “You do not need to disinfect everything – concentrate on those items that will come into contact with food and frequently touched items such as door and appliance handles.”</p>
       <p>Anything touched by raw food, or by leaks or spills from it, needs cleaning and then disinfecting. Items that don’t touch food, such as dry storage areas and floors, “are not as high a priority but they should still be cleaned effectively.”</p>
+    </div>
+    </section>
 
+    <section class="g-sec" id="step-3-fill-in-one-row-per-item">
+    <div class="g-h2">
+      <span class="g-mono" aria-hidden="true">06</span>
       <h2>Step 3: fill in one row per item</h2>
+    </div>
+    <div class="g-text">
       <p>The FSA’s schedule has four columns:</p>
       <ul>
         <li><strong>Item:</strong> the item or group of items.</li>
@@ -186,8 +297,15 @@
         <li>Clean the outside and door seals, and disinfect the handles.</li>
       </ol>
       <p>The frequencies in these two rows are the FSA’s examples. For surfaces and equipment used for raw food, though, the Cleaning effectively safe method does set the timing: “It is very important to thoroughly clean and disinfect surfaces and equipment after use for raw food, and before preparing ready-to eat foods.” For fridges, the Cleaning effectively safe method says to clean and disinfect them “regularly at a time when they do not contain much food”, and asks you to write down how often.</p>
+    </div>
+    </section>
 
+    <section class="g-sec" id="writing-the-method-column-the-terms-the-fsa-uses">
+    <div class="g-h2">
+      <span class="g-mono" aria-hidden="true">07</span>
       <h2>Writing the “Method” column: the terms the FSA uses</h2>
+    </div>
+    <div class="g-text">
       <p>The safe method explains five terms. Getting them right is what makes the method column work.</p>
       <ul>
         <li><strong>Detergent:</strong> “A chemical (e.g. washing-up liquid) used to remove grease, dirt and food. Used for general cleaning.”</li>
@@ -197,8 +315,15 @@
         <li><strong>Contact time:</strong> “how long a cleaning chemical needs to be left on the item you are cleaning.”</li>
       </ul>
       <p>The FSA says disinfectants and sanitisers “should meet either BS EN 13697 or BS EN 1276 standards”. The Cleaning effectively safe method asks where you keep the information that confirms yours do, so it helps to note the product name on the schedule.</p>
+    </div>
+    </section>
 
+    <section class="g-sec" id="items-people-often-leave-off">
+    <div class="g-h2">
+      <span class="g-mono" aria-hidden="true">08</span>
       <h2>Items people often leave off</h2>
+    </div>
+    <div class="g-text">
       <p>These come from other safe methods in the pack, and are easy to miss when you list “things”:</p>
       <ul>
         <li><strong>Re-usable cloths.</strong> The Cloths safe method says cloths “can be one of the top causes of cross-contamination in the kitchen”. Re-usable cloths should be “thoroughly washed, disinfected and dried properly between tasks (not just when they look dirty)”. The FSA suggests a washing machine on a very hot cycle: “A suitably high temperature can be obtained using a hot cycle of 90°C.” By hand, wash off food and dirt first, then disinfect with boiling water or a suitable disinfectant; the FSA notes that “bleach is not a suitable disinfectant.” It also suggests disposable cloths wherever possible.</li>
@@ -207,54 +332,91 @@
         <li><strong>Waste areas and drains,</strong> which are on the FSA’s example list. The Clear and clean as you go safe method says the area where food waste is kept “should be cleaned and disinfected regularly.”</li>
         <li><strong>Hard-to-clean equipment or areas.</strong> The FSA says “you may wish to employ a contract cleaner” for these.</li>
       </ul>
+    </div>
+    </section>
 
+    <section class="g-sec" id="keeping-it-working">
+    <div class="g-h2">
+      <span class="g-mono" aria-hidden="true">09</span>
       <h2>Keeping it working</h2>
+    </div>
+    <div class="g-text">
       <p>The safe method ends with two points: “Review your schedule regularly and check that all cleaning is being done properly.” And: “Train staff on the cleaning schedule, so they know what they have to do, and when. Supervise cleaning.”</p>
       <p>The Cleaning effectively safe method also suggests keeping a good supply of cleaning chemicals, materials and equipment, with a reminder in the diary of when to buy more.</p>
+    </div>
+    </section>
 
+    <section class="g-sec" id="who-this-applies-to">
+    <div class="g-h2">
+      <span class="g-mono" aria-hidden="true">10</span>
       <h2>Who this applies to</h2>
+    </div>
+    <div class="g-text">
       <p>GOV.UK describes the caterers pack as a “Food safety management pack for restaurants, cafés, takeaways and other small catering businesses.” SFBB is one way to meet the legal duty: the FSA says food businesses must use HACCP procedures or a HACCP-based food safety management system such as Safer food, better business. You can use another system that meets the same duty. If you are unsure what your business needs, ask the food team at your local council.</p>
+    </div>
+    </section>
 
+    <section class="g-sec" id="england-and-wales">
+    <div class="g-h2">
+      <span class="g-mono" aria-hidden="true">11</span>
       <h2>England and Wales</h2>
+    </div>
+    <div class="g-text">
       <p>The FSA publishes the pack for England, Wales and Northern Ireland, and points businesses in Northern Ireland to its Safe Catering guidance. Rellony works with businesses in England and Wales, and the same caterers pack covers both.</p>
+    </div>
+    </section>
 
+    <section class="g-sec" id="where-this-sits-in-the-sfbb-pack">
+    <div class="g-h2">
+      <span class="g-mono" aria-hidden="true">12</span>
       <h2>Where this sits in the SFBB pack</h2>
+    </div>
+    <div class="g-text">
       <p>The “Your cleaning schedule” safe method is in the Cleaning section, with Handwashing, Cleaning effectively and Clear and clean as you go. The blank cleaning schedule you fill in is one of the diary pages. The Cloths safe method, quoted above, is in the Cross-contamination section.</p>
       <p class="g-ogl">Quotes on this page from the FSA’s Safer food, better business for caterers pack are Crown copyright, used under the Open Government Licence v3.0.</p>
       <p>This page explains the FSA’s guidance. It isn’t legal advice: your local council’s food team can tell you what applies to your business.</p>
     </div>
+    </section>
 
-    <section class="h-final__card g-start" aria-labelledby="start-h">
-      <div class="g-start__text">
+    <section class="g-sources" id="sources">
+      <details>
+        <summary><h2>Sources</h2><span class="g-mono g-chip">7</span><span class="g-more"><span>Show all</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+        <ul>
+          <li><a href="https://assets.publishing.service.gov.uk/media/69c52c48cdfd19de13d0f6de/sfbb-cleaning-04-your-cleaning-schedule-fix_1.pdf">FSA, SFBB for caterers: Your cleaning schedule (PDF)</a></li>
+          <li><a href="https://assets.publishing.service.gov.uk/media/69c53eb123fcbcd838a6f782/fsa-sfbb-cleaning-schedule_0.pdf">FSA, SFBB for caterers: Cleaning schedule, diary page (PDF)</a></li>
+          <li><a href="https://assets.publishing.service.gov.uk/media/69c52c9f93cc6e8b87a6f747/sfbb-chinese-cleaning-02-cleaning-effectively.pdf">FSA, SFBB for caterers: Cleaning effectively (PDF)</a></li>
+          <li><a href="https://assets.publishing.service.gov.uk/media/69c52a03cdfd19de13d0f6dc/sfbb-caterers-cloths_0.pdf">FSA, SFBB for caterers: Cloths (PDF)</a></li>
+          <li><a href="https://assets.publishing.service.gov.uk/media/69c52ce7471d520038d0f6c0/sfbb-indian-cuisines-clean-clear-as-you-go_0.pdf">FSA, SFBB for caterers: Clear and clean as you go (PDF)</a></li>
+          <li><a href="https://www.gov.uk/government/publications/safer-food-better-business-for-caterers">FSA, SFBB for caterers: Documents list and “Applies to” (GOV.UK)</a></li>
+          <li><a href="https://www.gov.uk/guidance/starting-a-food-business">FSA, Starting a food business: Risk assessment (GOV.UK)</a></li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="g-cta h-on-olive" aria-labelledby="start-h">
+      <div class="g-cta__text">
         <h2 id="start-h">If you would rather not start from a blank pack</h2>
         <p>Rellony starts with a free check of your kitchen: it takes about 4 minutes, with no payment. If you then want the FSA’s pack filled in for your business, it is £74 if you go ahead, with no VAT or other charges. The cleaning itself, and keeping the schedule up to date, stay with you.</p>
       </div>
-      <a class="h-btn h-btn--dark" href="/rescue/start/" data-start="article">Start free</a>
+      <div class="g-cta__price">
+        <p class="g-mono">Free check first, then</p>
+        <p class="g-cta__amt">£74</p>
+        <a class="h-btn g-cta__btn" href="/rescue/start/" data-start="article">Start free<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
     </section>
 
-    <section class="g-sources" aria-labelledby="sources-h">
-      <h2 id="sources-h">Sources</h2>
+    <section class="g-related" aria-labelledby="related-h">
+      <h2 id="related-h">Related guides</h2>
       <ul>
-        <li><a href="https://assets.publishing.service.gov.uk/media/69c52c48cdfd19de13d0f6de/sfbb-cleaning-04-your-cleaning-schedule-fix_1.pdf">FSA, SFBB for caterers: Your cleaning schedule (PDF)</a></li>
-        <li><a href="https://assets.publishing.service.gov.uk/media/69c53eb123fcbcd838a6f782/fsa-sfbb-cleaning-schedule_0.pdf">FSA, SFBB for caterers: Cleaning schedule, diary page (PDF)</a></li>
-        <li><a href="https://assets.publishing.service.gov.uk/media/69c52c9f93cc6e8b87a6f747/sfbb-chinese-cleaning-02-cleaning-effectively.pdf">FSA, SFBB for caterers: Cleaning effectively (PDF)</a></li>
-        <li><a href="https://assets.publishing.service.gov.uk/media/69c52a03cdfd19de13d0f6dc/sfbb-caterers-cloths_0.pdf">FSA, SFBB for caterers: Cloths (PDF)</a></li>
-        <li><a href="https://assets.publishing.service.gov.uk/media/69c52ce7471d520038d0f6c0/sfbb-indian-cuisines-clean-clear-as-you-go_0.pdf">FSA, SFBB for caterers: Clear and clean as you go (PDF)</a></li>
-        <li><a href="https://www.gov.uk/government/publications/safer-food-better-business-for-caterers">FSA, SFBB for caterers: Documents list and “Applies to” (GOV.UK)</a></li>
-        <li><a href="https://www.gov.uk/guidance/starting-a-food-business">FSA, Starting a food business: Risk assessment (GOV.UK)</a></li>
+        <li class="g-card g-link"><span class="g-mono">01 · 5 min</span><a href="/safer-food-better-business/how-to-fill-in/">How to fill in Safer food, better business</a><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li>
+        <li class="g-card g-link"><span class="g-mono">02 · 6 min</span><a href="/safer-food-better-business/sfbb-diary/">SFBB diary: what to write every day</a><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li>
+        <li class="g-card g-link"><span class="g-mono">03 · 11 min</span><a href="/safer-food-better-business/opening-and-closing-checks/">SFBB opening and closing checks: what they mean and what to do if one fails</a><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li>
+        <li class="g-card g-link"><span class="g-mono">05 · 9 min</span><a href="/safer-food-better-business/food-hygiene-inspection-checklist/">Food hygiene inspection checklist: what the officer looks at</a><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li>
       </ul>
     </section>
-  </article>
-
-  <section class="g-col g-related" aria-labelledby="related-h">
-    <h2 id="related-h">Related articles</h2>
-    <ul>
-      <li><a href="/safer-food-better-business/how-to-fill-in/">How to fill in Safer food, better business</a></li>
-      <li><a href="/safer-food-better-business/sfbb-diary/">SFBB diary: what to write every day</a></li>
-      <li><a href="/safer-food-better-business/opening-and-closing-checks/">SFBB opening and closing checks: what they mean and what to do if one fails</a></li>
-      <li><a href="/safer-food-better-business/food-hygiene-inspection-checklist/">Food hygiene inspection checklist: what the officer looks at</a></li>
-    </ul>
-  </section>
+  </div>
+  </div>
+</article>
 </main>
 
 <!-- site-footer:start · written by _tools/sync-chrome.mjs from _tools/chrome/footer.html: edit there, then run it -->

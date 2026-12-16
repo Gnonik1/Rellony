@@ -1,11 +1,12 @@
-// The guide articles under /safer-food-better-business/ (Phase 2b, December 2026).
+// The guide articles under /safer-food-better-business/ (Phase 2b, December 2026; their layout, Phase 2c).
 //
 // Reads each Markdown file in _tools/guides/ and writes its page from the one template below.
 //
 //   node _tools/build-guides.mjs           write the pages; reports each as "changed" or "unchanged"
 //   node _tools/build-guides.mjs --check   write nothing; exit 1 if a page differs from what the script would
 //                                          write, if a guide is missing from the sync list, the sitemap or the
-//                                          hub, or if a publication date is still TODO(Giorgi)
+//                                          hub, if the hub's number or reading time for it is out of date, or if
+//                                          a publication date is still TODO(Giorgi)
 //
 // Then run _tools/sync-chrome.mjs, which fills the header and footer and puts ?v= on the stylesheet links.
 // This script leaves those parts alone: it keeps the blocks a page already has, and its --check skips them
@@ -17,11 +18,16 @@
 //
 // The Markdown file. First the title as "# …", then the lines "Suggested title (n characters): …",
 // "Meta description (n characters): …" and "Checked on: 13 December 2026", then the sections. The first
-// section becomes the panel at the top, and the last one before the "---" line the call-to-action card. After
-// "---" comes "## Sources", a plain list of links, which the page shows under the card. Supported: headings 1 to 3, one-line paragraphs, "- " and "1. " lists, **bold**, *italic*,
-// [links](…) and "> " block quotes. Anything else stops the script with the file and the line: it never
+// section becomes the card at the top, and the last one before the "---" line the call-to-action card. After
+// "---" comes "## Sources", a plain list of links, which the page shows above that card. Supported: headings 1
+// to 3, one-line paragraphs, "- " and "1. " lists, **bold**, *italic*, [links](…) and "> " block quotes. Anything else stops the script with the file and the line: it never
 // guesses. Straight quotes and apostrophes become curly in the text, the descriptions and the JSON-LD; the
 // Markdown keeps them straight, and addresses are never touched.
+//
+// The page shows the article's text word for word. What it adds around it: the guide's number, the reading time
+// (the article's words, its headings and the call to action included, at WORDS_A_MINUTE, rounded up), the
+// number of sources, the sections' numbers and the "On this page" lists. What it moves: in a check (see checks
+// below) the opening words "What it means:" and "If it fails:" become the label above the paragraph.
 //
 // Node 18+, no dependencies. This folder starts with an underscore, so GitHub Pages (Jekyll) does not
 // publish it; the repo itself is public.
@@ -37,17 +43,21 @@ const HUB = "/safer-food-better-business/";
 const HUB_NAME = "Safer food, better business";
 const TODO = "TODO(Giorgi)";
 
-// In the hub's order, which is also the order of "Related articles".
+// In the hub's order, which is also the guides' numbers and the order of "Related guides".
 // published: when the page went live, in UTC, as YYYY-MM-DDThh:mm:ss+00:00 (the time of the commit that added
-// it). For the JSON-LD only: the sitemap has its own dates. ticks: the sections whose lists are checklists (the
-// home's ticks).
-// labels: the words set in bold where a paragraph starts with them.
+// it). For the JSON-LD only: the sitemap has its own dates.
+// ticks: the sections whose lists are checklists (the home's ticks).
+// pair: two sections next to each other, each a paragraph and a list, shown as two cards side by side. What
+// follows the second list goes under both.
+// areas: a section where three bold lines each name a list; each becomes a card.
+// checks: the sections where every ### is a check: a card with "What it means:" and "If it fails:" side by
+// side. The script stops if a check lacks either, unless its heading is in plain: then its text is one piece.
 const GUIDES = [
   { file: "2026-12-14-A2-how-to-fill-in-sfbb.md", slug: "how-to-fill-in", published: "2026-12-16T08:09:24+00:00" },
-  { file: "2026-12-14-A1-sfbb-diary.md", slug: "sfbb-diary", published: "2026-12-16T08:09:24+00:00", ticks: ["The opening checks", "The closing checks"] },
-  { file: "2026-12-14-A3-opening-closing-checks.md", slug: "opening-and-closing-checks", published: "2026-12-16T08:09:24+00:00", labels: ["What it means:", "If it fails:"] },
+  { file: "2026-12-14-A1-sfbb-diary.md", slug: "sfbb-diary", published: "2026-12-16T08:09:24+00:00", ticks: ["The opening checks", "The closing checks"], pair: ["The opening checks", "The closing checks"] },
+  { file: "2026-12-14-A3-opening-closing-checks.md", slug: "opening-and-closing-checks", published: "2026-12-16T08:09:24+00:00", checks: ["Opening checks", "Closing checks"], plain: ["Food preparation areas are clean and disinfected; cleaning done according to the schedule"] },
   { file: "2026-12-14-A4-sfbb-cleaning-schedule.md", slug: "cleaning-schedule", published: "2026-12-16T08:09:24+00:00" },
-  { file: "2026-12-14-A5-food-hygiene-inspection-checklist.md", slug: "food-hygiene-inspection-checklist", published: "2026-12-16T08:09:24+00:00", ticks: ["A checklist built from those three areas"] },
+  { file: "2026-12-14-A5-food-hygiene-inspection-checklist.md", slug: "food-hygiene-inspection-checklist", published: "2026-12-16T08:09:24+00:00", ticks: ["A checklist built from those three areas"], areas: "A checklist built from those three areas" },
 ];
 
 // Text in Welsh, word for word as in the articles: it gets lang="cy", so a screen reader reads it as Welsh.
@@ -57,6 +67,12 @@ const WELSH = [
 ];
 
 const OGL = "Open Government Licence v3.0";
+const WORDS_A_MINUTE = 220;
+const MEANS = "What it means:";
+const FAILS = "If it fails:";
+// The first sentence of every call to action, which the card beside the article repeats; and the price in it.
+const FREE_CHECK = "Rellony starts with a free check of your kitchen: it takes about 4 minutes, with no payment.";
+const PRICE = "£74";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 const checking = process.argv.includes("--check");
@@ -66,6 +82,9 @@ const stop = (msg) => { console.error(`STOP  ${msg}`); process.exit(1); };
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const attr = (s) => esc(s).replace(/"/g, "&quot;");
 const addressOf = (g) => `${HUB}${g.slug}/`;
+const two = (n) => String(n).padStart(2, "0");
+const idOf = (heading) => heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const ALL_BOLD = /^<strong>(?:(?!<\/strong>).)*<\/strong>$/;
 const welshUsed = new Set();
 
 // Straight quotes to curly. A mark opens after a space, a bracket, a dash, a slash or another opening mark,
@@ -185,26 +204,86 @@ function parse(g) {
     if (!lists.length) stop(`_tools/guides/${g.file}: the section "${name}" has no list to tick (a checklist in GUIDES)`);
     for (const l of lists) l.ticks = true;
   }
-  for (const name of g.labels ?? []) {
-    const named = blocks.filter((b) => b.type === "p" && b.html.startsWith(`${name} `));
-    if (!named.length) stop(`_tools/guides/${g.file}: no paragraph starts with "${name}" (a label in GUIDES)`);
-    for (const b of named) b.html = `<strong>${name}</strong>${b.html.slice(name.length)}`;
-  }
   const last = blocks.findLastIndex((b) => b.type === "h2");
   const second = blocks.findIndex((b, i) => i > 0 && b.type === "h2");
   const cta = blocks.slice(last);
-  if (second < 0 || second === last) stop(`_tools/guides/${g.file}: expected at least three sections; the first is the panel at the top, the last one the call-to-action card`);
+  if (second < 0 || second === last) stop(`_tools/guides/${g.file}: expected at least three sections; the first is the card at the top, the last one the call-to-action card`);
   for (const b of cta.slice(1)) if (b.type !== "p" || b.ogl) fail(b.line, "the last section is the call-to-action card: plain paragraphs only");
   if (cta.length < 2) fail(cta[0].line, "the call-to-action card has no text");
 
+  const where = `_tools/guides/${g.file}`;
+  if (!cta[1].html.startsWith(`${FREE_CHECK} `)) fail(cta[1].line, `the call to action doesn't start with "${FREE_CHECK}"`);
+  if (!cta.some((b) => b.type === "p" && b.html.includes(PRICE))) fail(cta[0].line, `the call to action doesn't name ${PRICE}, the price the card shows`);
+
+  // the sections between the first and the last, each { title, html, id, blocks, … }
+  const sections = [];
+  for (const b of blocks.slice(0, last)) {
+    if (b.type === "h2") sections.push({ title: b.text, html: b.html, id: idOf(b.text), blocks: [] });
+    else sections.at(-1).blocks.push(b);
+  }
+  const taken = new Set(["main", "sources", "start-h", "related-h", "toc-h"]);
+  for (const x of sections) { if (!x.id || taken.has(x.id)) stop(`${where}: the section "${x.title}" needs an id of its own`); taken.add(x.id); }
+  const section = (name, what) => {
+    const found = sections.filter((x) => x.title === name);
+    if (found.length !== 1) stop(`${where}: expected one section "${name}" (${what} in GUIDES), found ${found.length}`);
+    return found[0];
+  };
+
+  if (g.pair) {
+    const [a, b] = g.pair.map((name) => section(name, "pair"));
+    if (sections.indexOf(b) !== sections.indexOf(a) + 1) stop(`${where}: "${a.title}" and "${b.title}" aren't next to each other (pair in GUIDES)`);
+    for (const x of [a, b]) if (x.blocks[0]?.type !== "p" || x.blocks[1]?.type !== "ul") stop(`${where}: "${x.title}" isn't a paragraph and then a list (pair in GUIDES)`);
+    if (a.blocks.length !== 2) stop(`${where}: "${a.title}" has more than a paragraph and a list (pair in GUIDES)`);
+    a.pairWith = b;
+    b.paired = true;
+  }
+  if (g.areas) {
+    const x = section(g.areas, "areas");
+    const at = x.blocks.map((b, i) => (b.type === "p" && ALL_BOLD.test(b.html) ? i : -1)).filter((i) => i >= 0);
+    if (at.length !== 3 || at.some((i, n) => x.blocks[i + 1]?.type !== "ul" || (n && i !== at[n - 1] + 2))) stop(`${where}: "${x.title}" hasn't three bold lines, each with its list, in a row (areas in GUIDES)`);
+    x.areas = { from: at[0], to: at[2] + 2 };
+  }
+  const plain = new Set(g.plain ?? []);
+  for (const name of g.checks ?? []) {
+    const x = section(name, "checks");
+    x.checks = [];
+    for (const b of x.blocks) {
+      if (b.type === "h3") { x.checks.push({ title: b.text, html: b.html, line: b.line, blocks: [] }); continue; }
+      if (!x.checks.length || b.type !== "p" || b.ogl) fail(b.line, `in "${name}" there are only checks: "### …" and its paragraphs`);
+      x.checks.at(-1).blocks.push(b);
+    }
+    if (!x.checks.length) stop(`${where}: "${name}" has no checks (checks in GUIDES)`);
+    for (const c of x.checks) {
+      if (!c.blocks.length) fail(c.line, "this check has no text");
+      const means = c.blocks.filter((b) => b.html.startsWith(`${MEANS} `)).length, fails = c.blocks.filter((b) => b.html.startsWith(`${FAILS} `)).length;
+      if (plain.delete(c.title)) {
+        if (means || fails) fail(c.line, "this check has a label, so it can't be in plain (GUIDES)");
+        c.plain = true;
+        continue;
+      }
+      if (means !== 1 || !c.blocks[0].html.startsWith(`${MEANS} `)) fail(c.line, `this check needs one paragraph that starts "${MEANS}", and it comes first`);
+      if (fails !== 1) fail(c.line, `this check needs one paragraph that starts "${FAILS}"`);
+      const at = c.blocks.findIndex((b) => b.html.startsWith(`${FAILS} `));
+      const without = (b, label) => ({ ...b, html: b.html.slice(label.length + 1) });
+      c.means = c.blocks.slice(0, at).map((b, i) => (i ? b : without(b, MEANS)));
+      c.fails = c.blocks.slice(at).map((b, i) => (i ? b : without(b, FAILS)));
+    }
+  }
+  if (plain.size) stop(`${where}: no check is called "${[...plain][0]}" (plain in GUIDES)`);
+
+  const words = blocks.flatMap((b) => b.items ?? [b.html]).join(" ").replace(/<[^>]+>/g, "").split(/\s+/).filter(Boolean).length;
   return {
     ...g, h1, h1Plain: curly(h1Text), title: `${curly(suggested)} · Rellony`, description: curly(description), marks,
-    checked: `${on[3]}-${String(month).padStart(2, "0")}-${on[1].padStart(2, "0")}`, checkedText: `${on[1]} ${on[2]} ${on[3]}`,
-    short: blocks.slice(0, second), body: blocks.slice(second, last), cta, sources,
+    checked: `${on[3]}-${two(month)}-${on[1].padStart(2, "0")}`, checkedText: `${on[1]} ${on[2]} ${on[3]}`,
+    number: two(GUIDES.indexOf(g) + 1), minutes: Math.ceil(words / WORDS_A_MINUTE), sections, cta, sources,
   };
 }
 
 // ------------------------------------------------------------------ the parts → the page
+const ARROW = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const CHEVRON = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+const WARNING = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg>';
+
 function block(b) {
   const li = (x) => `        <li>${x}</li>`;
   const tick = (x) => `        <li><span class="h-list__tick" aria-hidden="true">✓</span><span>${x}</span></li>`;
@@ -213,7 +292,7 @@ function block(b) {
   if (b.type === "quote") return `      <blockquote><p>${b.items.join(" ")}</p></blockquote>`;
   if (b.type === "p") {
     // a paragraph that is all bold names the list under it
-    const cls = b.ogl ? ' class="g-ogl"' : /^<strong>(?:(?!<\/strong>).)*<\/strong>$/.test(b.html) ? ' class="g-label"' : "";
+    const cls = b.ogl ? ' class="g-ogl"' : ALL_BOLD.test(b.html) ? ' class="g-label"' : "";
     return `      <p${cls}>${b.html}</p>`;
   }
   return `\n      <${b.type}>${b.html}</${b.type}>`;
@@ -259,7 +338,69 @@ function jsonLd(a) {
   return JSON.stringify(data, null, 2).replace(/</g, "\\u003c");
 }
 
-const text = (blocks) => blocks.map(block).join("\n").replace(/^\n/, "");
+const text = (blocks) => `    <div class="g-text">
+${blocks.map(block).join("\n").replace(/^\n/, "")}
+    </div>`;
+
+// a section's heading: its number in "On this page", and how many checks it holds
+const heading = (x, n) => `    <div class="g-h2">
+      <span class="g-mono" aria-hidden="true">${two(n)}</span>
+      <h2>${x.html}</h2>${x.checks ? `
+      <span class="g-mono g-h2__count">${x.checks.length} checks</span>` : ""}
+    </div>`;
+
+function checkCard(c, n) {
+  const p = (b) => `<p>${b.html}</p>`;
+  const body = c.plain ? `<div class="g-check__one">${c.blocks.map(p).join("")}</div>` : `<div class="g-check__means">
+          <p class="g-mono g-check__label">${MEANS.slice(0, -1)}</p>
+          ${c.means.map(p).join("\n          ")}
+        </div>
+        <div class="g-check__fails">
+          <p class="g-mono g-check__label">${WARNING}${FAILS.slice(0, -1)}</p>
+          ${c.fails.map(p).join("\n          ")}
+        </div>`;
+  return `      <div class="g-card g-check">
+        <div class="g-check__head"><span class="g-mono" aria-hidden="true">${two(n)}</span><h3>${c.html}</h3></div>
+        ${body}
+      </div>`;
+}
+
+const pairCard = (x, n) => `      <section class="g-card g-pair__card" id="${x.id}">
+        <span class="g-mono" aria-hidden="true">${two(n)}</span>
+        <h2>${x.html}</h2>
+    ${text(x.blocks.slice(0, 2)).trim()}
+      </section>`;
+
+// one section, with its number; the second of a pair is written with the first
+function sectionHtml(x, n) {
+  if (x.paired) return "";
+  if (x.pairWith) {
+    const rest = x.pairWith.blocks.slice(2);
+    return `    <div class="g-pair">
+${pairCard(x, n)}
+${pairCard(x.pairWith, n + 1)}
+    </div>${rest.length ? `
+    <div class="g-pair__rest" data-of="${x.pairWith.id}">
+${text(rest)}
+    </div>` : ""}`;
+  }
+  let body;
+  if (x.checks) body = `    <div class="g-checks">\n${x.checks.map((c, i) => checkCard(c, i + 1)).join("\n")}\n    </div>`;
+  else if (x.areas) {
+    const { from, to } = x.areas;
+    const cards = [];
+    for (let i = from; i < to; i += 2) cards.push(`      <div class="g-card g-area">\n    ${text(x.blocks.slice(i, i + 2)).trim()}\n      </div>`);
+    body = [from && text(x.blocks.slice(0, from)), `    <div class="g-areas">\n${cards.join("\n")}\n    </div>`, to < x.blocks.length && text(x.blocks.slice(to))].filter(Boolean).join("\n");
+  } else body = text(x.blocks);
+  return `    <section class="g-sec" id="${x.id}">
+${heading(x, n)}
+${body}
+    </section>`;
+}
+
+// the links of "On this page", beside the article and, on a phone, under the first card
+const contents = (a, pad) => [...a.sections, { id: "sources", html: "Sources" }]
+  .map((x, i) => `${pad}<li><a href="#${x.id}"><span class="g-mono" aria-hidden="true">${two(i + 1)}</span>${x.html}</a></li>`).join("\n");
 
 function page(a, all) {
   const url = SITE + addressOf(a);
@@ -302,6 +443,7 @@ function page(a, all) {
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/home.css">
 <link rel="stylesheet" href="/guides.css">
+<script src="/guides.js" defer></script>
 <script type="application/ld+json">
 ${jsonLd(a)}
 </script>
@@ -313,46 +455,85 @@ ${jsonLd(a)}
 <!-- site-header:end -->
 
 <main id="main" class="g-page">
-  <article class="g-col">
-    <nav class="h-eyebrow g-crumbs" aria-label="Breadcrumb">
+<article>
+  <header class="g-hero h-on-olive">
+    <div class="g-shell g-grid">
+      <p class="g-mono g-hero__side">Guide ${a.number} of ${two(all.length)}</p>
+      <div>
+        <nav class="g-mono g-crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li><a href="${HUB}">${HUB_NAME}</a></li>
+          </ol>
+        </nav>
+        <h1 class="g-h1">${a.h1}</h1>
+        <p class="g-mono g-meta"><span>Checked on <time datetime="${a.checked}">${a.checkedText}</time></span> <span>${a.minutes} min read</span> <span>${a.sources.length} sources</span></p>
+      </div>
+    </div>
+  </header>
+
+  <div class="g-shell g-grid g-main">
+  <aside class="g-aside">
+    <div class="g-aside__in">
+      <nav class="g-toc" aria-labelledby="toc-h">
+        <p class="g-mono" id="toc-h">On this page</p>
+        <ol>
+${contents(a, "          ")}
+        </ol>
+      </nav>
+      <div class="g-card g-aside__card">
+        <p class="g-mono">Free check first</p>
+        <p>${FREE_CHECK}</p>
+        <a class="h-btn h-btn--dark" href="/rescue/start/" data-start="article-aside">Start free</a>
+      </div>
+    </div>
+  </aside>
+
+  <div class="g-body">
+    <section class="g-card g-short" id="${a.sections[0].id}">
+    <h2>${a.sections[0].html}</h2>
+${text(a.sections[0].blocks)}
+    </section>
+
+    <details class="g-fold">
+      <summary>On this page<span class="g-mono">${a.sections.length + 1} sections</span>${CHEVRON}</summary>
       <ol>
-        <li><a href="/">Home</a></li>
-        <li><a href="${HUB}">${HUB_NAME}</a></li>
+${contents(a, "        ")}
       </ol>
-    </nav>
-    <h1 class="g-h1">${a.h1}</h1>
-    <p class="g-date">Checked on: <time datetime="${a.checked}">${a.checkedText}</time></p>
+    </details>
 
-    <div class="g-text g-short">
-${text(a.short)}
-    </div>
+${a.sections.map((x, i) => (i ? sectionHtml(x, i + 1) : "")).filter(Boolean).join("\n\n")}
 
-    <div class="g-text">
-${text(a.body)}
-    </div>
+    <section class="g-sources" id="sources">
+      <details>
+        <summary><h2>Sources</h2><span class="g-mono g-chip">${a.sources.length}</span><span class="g-more"><span>Show all</span>${CHEVRON}</span></summary>
+        <ul>
+${a.sources.map((s) => `          <li>${s}</li>`).join("\n")}
+        </ul>
+      </details>
+    </section>
 
-    <section class="h-final__card g-start" aria-labelledby="start-h">
-      <div class="g-start__text">
+    <section class="g-cta h-on-olive" aria-labelledby="start-h">
+      <div class="g-cta__text">
         <h2 id="start-h">${a.cta[0].html}</h2>
 ${a.cta.slice(1).map((b) => `        <p>${b.html}</p>`).join("\n")}
       </div>
-      <a class="h-btn h-btn--dark" href="/rescue/start/" data-start="article">Start free</a>
+      <div class="g-cta__price">
+        <p class="g-mono">Free check first, then</p>
+        <p class="g-cta__amt">${PRICE}</p>
+        <a class="h-btn g-cta__btn" href="/rescue/start/" data-start="article">Start free${ARROW}</a>
+      </div>
     </section>
 
-    <section class="g-sources" aria-labelledby="sources-h">
-      <h2 id="sources-h">Sources</h2>
+    <section class="g-related" aria-labelledby="related-h">
+      <h2 id="related-h">Related guides</h2>
       <ul>
-${a.sources.map((s) => `        <li>${s}</li>`).join("\n")}
+${all.filter((x) => x !== a).map((x) => `        <li class="g-card g-link"><span class="g-mono">${x.number} · ${x.minutes} min</span><a href="${addressOf(x)}">${x.h1}</a>${ARROW}</li>`).join("\n")}
       </ul>
     </section>
-  </article>
-
-  <section class="g-col g-related" aria-labelledby="related-h">
-    <h2 id="related-h">Related articles</h2>
-    <ul>
-${all.filter((x) => x !== a).map((x) => `      <li><a href="${addressOf(x)}">${x.h1}</a></li>`).join("\n")}
-    </ul>
-  </section>
+  </div>
+  </div>
+</article>
 </main>
 
 <!-- site-footer:start -->
@@ -395,8 +576,11 @@ for (const a of guides) {
   if (!sync.includes(`{ file: "${rel}", path: "${addressOf(a)}" }`)) missing.push(`${rel}: not in PAGES in _tools/sync-chrome.mjs`);
   if (!sitemap.includes(`<loc>${SITE}${addressOf(a)}</loc>`)) missing.push(`${addressOf(a)}: not in sitemap.xml`);
   if (!hub.includes(`<a href="${addressOf(a)}">${a.h1}</a>`)) missing.push(`${addressOf(a)}: no card with its title on the hub`);
+  const card = hub.split("<li ").find((x) => x.includes(`<a href="${addressOf(a)}">`)) ?? "";
+  if (!new RegExp(`>${a.number} · (Start here · )?${a.minutes} min read<`).test(card)) missing.push(`${addressOf(a)}: its card on the hub doesn't say "${a.number} · ${a.minutes} min read"`);
   if (a.published === TODO) missing.push(`${a.slug}: published is still ${TODO}`);
 }
+if (!hub.includes(`>Guides · ${guides.length}<`)) missing.push(`the hub doesn't say "Guides · ${guides.length}"`);
 if (sitemap.includes(TODO)) missing.push(`sitemap.xml: a lastmod is still ${TODO}`);
 if (checking) problems.push(...missing);
 else for (const m of missing) console.log(`still to do  ${m}`);

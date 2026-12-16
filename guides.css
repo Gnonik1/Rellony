@@ -1,156 +1,436 @@
 /* ==========================================================================
-   The guides under /safer-food-better-business/ (Phase 2b, December 2026):
-   the hub and the articles. Loaded after /styles.css and /home.css.
+   The guides under /safer-food-better-business/ (Phase 2b, December 2026;
+   this layout, Phase 2c): the hub and the articles. Loaded after /styles.css
+   and /home.css.
 
-   The pages carry the home page's class on <html>, so home.css gives them the
-   paper ground, the eyebrow, the cards, the tick list, the final card, the
+   Built from the approved canvas "Rellony guides redesign": an olive band with
+   the title, and cards that overlap its foot. The pages carry the home page's
+   class on <html>, so home.css gives them the paper ground, the tick list, the
    buttons, the focus ring and the fallback faces that keep the text still
-   while the fonts load. This file adds only what a page of text needs, in the
-   site's own tokens: no colours of its own.
+   while the fonts load. This file adds the layout, in the site's own tokens:
+   no colours of its own.
+
+   Three lines decide the layout: 37.5rem (a phone below it); 64rem, from
+   where the list "On this page" stands beside the article and a check's two
+   halves stand side by side; and 80rem, from where the short answer has two
+   columns and the hub three. Without /guides.js everything here still works.
    ========================================================================== */
 
-/* Two of home.css's fallback faces (local Arial at the web font's widths),
-   measured again in December 2026 for these pages: its regular face on the
-   articles' text, and a face for the breadcrumb, which is all capitals. The
-   home page's numbers would make some lines here break differently while the web
-   font loads. Re-measure if the copy changes a lot. */
+/* Fallback faces for while the fonts load, as in home.css, measured for these
+   pages (December 2026). The six titles are large, so a title that breaks
+   differently in the fallback would move the whole page: its face has two
+   widths, each the one that keeps the same number of lines at the most screen
+   widths, and on phones the title's size and width are set with that in mind.
+   Measure again if a title changes. Courier New is as wide as IBM Plex Mono,
+   so it needs only that font's ascent and descent. */
+@font-face {
+  font-family: "Guide Title Fallback";
+  font-style: normal; font-weight: 700;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 97.8%; ascent-override: 89.8%; descent-override: 21.5%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Guide Title Fallback Wide";
+  font-style: normal; font-weight: 700;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 98.3%; ascent-override: 89.3%; descent-override: 21.4%; line-gap-override: 0%;
+}
 @font-face {
   font-family: "Plex Sans Fallback";
   font-style: normal; font-weight: 400;
   src: local("Arial"), local("ArialMT");
-  size-adjust: 101%; ascent-override: 101.49%; descent-override: 27.23%; line-gap-override: 0%;
+  size-adjust: 100.6%; ascent-override: 101.89%; descent-override: 27.34%; line-gap-override: 0%;
 }
 @font-face {
-  font-family: "Plex Capitals Fallback";
-  font-style: normal; font-weight: 600;
-  src: local("Arial Bold"), local("Arial-BoldMT");
-  size-adjust: 94.19%; ascent-override: 108.82%; descent-override: 29.2%; line-gap-override: 0%;
+  font-family: "Plex Mono Fallback";
+  font-style: normal; font-weight: 500;
+  src: local("Courier New"), local("CourierNewPSMT");
+  ascent-override: 102.5%; descent-override: 27.5%; line-gap-override: 0%;
 }
 
-.g-page { padding-block: clamp(1.5rem, 4vw, 3rem) clamp(4rem, 8vw, 7rem); }
-
-/* One column for the whole article. 35.25rem holds about 68 characters of the
-   18px text (measured, not 68ch: a "0" is wider than the average letter). */
-.g-col {
-  max-width: calc(35.25rem + 2 * var(--h-pad-x));
-  margin-inline: auto; padding-inline: var(--h-pad-x);
+/* Shared pieces ------------------------------------------------------------ */
+.g-mono {
+  font: 500 0.6875rem/1.35 "IBM Plex Mono", "Plex Mono Fallback", ui-monospace, monospace;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--paper-soft);
 }
+.h-on-olive .g-mono { color: var(--sage); }
 
-/* Breadcrumb: the eyebrow's type. The links' padding makes them 44px tall to
-   a finger without pushing the lines apart (inline padding takes no room). */
-.g-crumbs { margin-bottom: 1.5rem; font-family: "IBM Plex Sans", "Plex Capitals Fallback", system-ui, sans-serif; line-height: 1.7; }
-.g-crumbs ol { margin: 0; padding: 0; list-style: none; }
+/* the home page's card surface */
+.g-card {
+  background: var(--h-sheet);
+  border: 1px solid rgba(74, 62, 38, 0.10); border-radius: 14px;
+  box-shadow: var(--h-card-shadow);
+}
+/* a card that is a link: the title's link covers all of it, the arrow is
+   drawn at its foot */
+.g-link { position: relative; display: flex; flex-direction: column; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.g-link a { color: var(--paper-ink); text-decoration: none; }
+.g-link a::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+.g-link svg { width: 18px; height: 18px; color: var(--base); }
+.g-link > svg { margin: auto 0 0 -3px; }   /* the drawing starts 3px into its box */
+@media (hover: hover) {
+  .g-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 1px 2px rgba(28, 26, 21, 0.05), 0 4px 10px rgba(28, 26, 21, 0.05), 0 20px 40px -16px rgba(28, 26, 21, 0.24);
+  }
+}
+/* the ring goes round the whole card, the link's real size */
+@supports selector(:has(a)) {
+  .g-link a:focus-visible { outline: none; }
+  .g-link:has(a:focus-visible) { outline: 2px solid var(--paper-ink); outline-offset: 3px; }
+}
+.g-page svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the header's own measure, so the page lines up with it */
+.g-shell { max-width: 90rem; margin-inline: auto; padding-inline: var(--h-pad-x); }
+
+/* The olive band ----------------------------------------------------------- */
+.g-hero { background: var(--base); color: var(--bone); padding-block: 2.25rem 5.75rem; }
+.g-hero__side { display: none; }
+.g-crumbs ol { margin: 0; padding: 0; list-style: none; line-height: 1.7; }
 .g-crumbs li { display: inline; }
-.g-crumbs li:not(:last-child)::after { content: "/"; content: "/" / ""; margin: 0 0.2em 0 0.5em; color: var(--paper-soft); }
-.g-crumbs a { padding-block: 0.875rem; }
-
+.g-crumbs li:not(:last-child)::after { content: "/"; content: "/" / ""; margin: 0 0.35em 0 0.75em; }
+/* 44px tall to a finger; inline padding doesn't push the lines apart */
+.g-crumbs a { padding-block: 1rem; color: var(--sage); }
+@media (hover: hover) { .g-crumbs a:hover { color: var(--bone); } }
 .g-h1 {
-  font: 700 clamp(2rem, 4.2vw, 2.875rem)/1.1 var(--display);
-  letter-spacing: -0.02em;
+  margin-top: 1.375rem; max-width: 58.75rem;
+  font: 700 clamp(2.125rem, 4.3vw, 3.875rem)/1.05 "Archivo", "Guide Title Fallback", sans-serif; letter-spacing: -0.022em;
+  color: var(--bone);
   text-wrap: balance;
 }
-.g-date { margin-top: 1.125rem; font-size: 0.9375rem; color: var(--paper-soft); }
-
-/* The article's text ------------------------------------------------------ */
-.g-text {
-  margin-top: 3.25rem;
-  font-size: 1.125rem; line-height: 1.65;
-  overflow-wrap: break-word;
+@media (max-width: 37.49rem) { .g-h1 { max-width: 23.75rem; } }
+@media (max-width: 22.49rem) { .g-h1 { max-width: 18.6rem; font-size: 2rem; } }
+/* the hairline above this row draws itself once, from left to right */
+.g-meta {
+  position: relative;
+  display: flex; flex-wrap: wrap; gap: 0.375rem 1.125rem;
+  margin: 1.75rem 0 0; padding-top: 0.875rem;
 }
+.g-meta::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px;
+  background: var(--line-firm);
+  transform-origin: 0 50%;
+  animation: g-rule 0.6s var(--h-ease) both;
+}
+@keyframes g-rule { from { transform: scaleX(0); } to { transform: none; } }
+
+/* The article under it ----------------------------------------------------- */
+.g-main { margin-top: -3.75rem; padding-bottom: 4rem; }
+.g-aside { display: none; }
+.g-body { min-width: 0; }
+.g-body :is(section, details)[id] { scroll-margin-top: 1.5rem; }
+
+.g-short { padding: 1.625rem 1.375rem 1.75rem; }
+.g-short h2,
+.g-pair__card h2 { font: 700 1.375rem/1.2 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+.g-short .g-text { margin-top: 1rem; }
+
+/* On this page, on a phone and a tablet */
+.g-fold { margin-top: 1rem; border: 1px solid var(--line-paper-firm); border-radius: 14px; }
+.g-fold summary {
+  display: flex; align-items: center; gap: 0.625rem;
+  min-height: 3.5rem; padding: 0 1.25rem;
+  border-radius: 14px; cursor: pointer; list-style: none;
+  font: 600 0.9375rem/1.2 var(--text);
+}
+.g-fold summary .g-mono { margin-left: auto; }
+.g-page summary::-webkit-details-marker { display: none; }
+.g-fold svg,
+.g-more svg { width: 16px; height: 16px; }
+.g-page details[open] > summary svg { transform: rotate(180deg); }
+.g-fold ol { margin: 0; padding: 0 1.25rem 0.75rem; list-style: none; }
+.g-fold li { border-top: 1px solid var(--line-paper); }
+.g-fold li a {
+  display: flex; align-items: baseline; gap: 0.75rem;
+  min-height: 2.75rem; padding-block: 0.6875rem;
+  color: var(--paper-ink); text-decoration: none; font: 500 0.9375rem/1.4 var(--text);
+}
+@media (hover: hover) { .g-fold li a:hover { text-decoration: underline; } }
+
+/* Sections ------------------------------------------------------------------ */
+.g-sec,
+.g-pair { margin-top: 3.5rem; }
+.g-h2 {
+  display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 0.5em;
+  padding-bottom: 0.875rem; border-bottom: 1px solid var(--line-paper);
+}
+.g-h2 h2 {
+  grid-column: 1 / -1; grid-row: 2; margin-top: 0.625rem;
+  font: 700 clamp(1.875rem, 2.92vw, 2.625rem)/1.1 var(--display); letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+/* on a phone the count follows the number: "02 · 10 checks" */
+.g-h2__count { grid-row: 1; grid-column: 2; }
+.g-h2__count::before { content: "· "; content: "· " / ""; }
+
+/* The article's text */
+/* 68 characters of Plex Sans. In rem, not ch: ch changes with the font, and the
+   text would move when Plex replaces its fallback. */
+.g-text { margin-top: 1.5rem; max-width: 43.375rem; font-size: 1.0625rem; line-height: 1.65; overflow-wrap: break-word; }
 .g-text > * { margin-block: 0; }
-.g-text > * + * { margin-top: 1.25rem; }
-
-.g-text > h2 {
-  margin-top: 3.25rem; padding-top: 2rem;
-  border-top: 1px solid var(--line-paper);
-  font-size: clamp(1.5rem, 2.6vw, 1.875rem); line-height: 1.2; letter-spacing: -0.015em;
-  text-wrap: balance;
-}
-.g-text > h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
-.g-text > h2 + * { margin-top: 1rem; }
-.g-text > h3 { margin-top: 2.5rem; font-size: 1.25rem; line-height: 1.3; }
-.g-text > h2 + h3 { margin-top: 1.5rem; }
+.g-text > * + * { margin-top: 1.125rem; }
+.g-text > h3 { margin-top: 2.5rem; font: 700 1.3125rem/1.3 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+.g-text > h3:first-child { margin-top: 0; }
 .g-text > h3 + * { margin-top: 0.625rem; }
-
 .g-text > ul,
 .g-text > ol { padding-left: 1.5rem; }
 .g-text li + li { margin-top: 0.625rem; }
 .g-text li::marker { color: var(--base); }
 .g-text ol > li::marker { font-weight: 600; }
-
-/* the first section, the short answer: a panel with the home page's card
-   surface, its text in line with the call-to-action card's */
-.g-short {
-  margin-top: 2rem; padding: clamp(1.5rem, 4vw, 2.25rem);
-  background: var(--h-sheet);
-  border: 1px solid rgba(74, 62, 38, 0.10); border-radius: 14px;
-  box-shadow: var(--h-card-shadow);
-}
-
 .g-text strong { font-weight: 600; }
 /* a line that is all bold names the list under it */
 .g-text > .g-label { margin-top: 1.875rem; }
 .g-text > .g-label + * { margin-top: 0.75rem; }
-
 /* checklists: the home page's tick list, at the article's size */
 .g-text > .h-list { padding-left: 0; gap: 0.75rem; font-size: inherit; line-height: 1.55; }
 .g-text .h-list li + li { margin-top: 0; }
-
-.g-text blockquote {
-  margin-inline: 0; padding: 0.25rem 0 0.25rem 1.25rem;
-  border-left: 3px solid var(--base);
-}
-
+.g-text blockquote { margin-inline: 0; padding: 0.25rem 0 0.25rem 1.25rem; border-left: 3px solid var(--base); }
 /* the licence line, where the article has it */
 .g-text .g-ogl { font-size: 0.9375rem; line-height: 1.6; color: var(--paper-soft); }
-
 @media (hover: hover) {
-  .g-crumbs a:hover,
   .g-text a:hover,
-  .g-sources a:hover,
-  .g-related a:hover { text-decoration-thickness: 2px; }
+  .g-sources a:hover { text-decoration-thickness: 2px; }
+}
+.g-short .g-text,
+.g-card .g-text { max-width: none; font-size: 1rem; }
+
+/* A check: what it means, and what to do if it fails */
+.g-checks { display: grid; gap: 1.25rem; margin-top: 1.25rem; }
+.g-check { display: grid; overflow: hidden; }
+.g-check__head { padding: 1.375rem 1.25rem 0.25rem; }
+.g-check__head .g-mono { display: block; margin-bottom: 0.5rem; }
+.g-check__head h3 { font: 700 1.25rem/1.28 var(--display); letter-spacing: -0.01em; text-wrap: pretty; }
+.g-check__means { padding: 1.125rem 1.25rem 1.5rem; }
+.g-check__one { padding: 0.625rem 1.25rem 1.5rem; }
+.g-check__fails { padding: 1.25rem 1.25rem 1.625rem; background: var(--h-band); border-top: 1px solid rgba(74, 62, 38, 0.10); }
+.g-check p { margin: 0; font-size: 1rem; line-height: 1.65; overflow-wrap: break-word; }
+.g-check p + p { margin-top: 0.875rem; }
+.g-check .g-check__label { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.625rem; font: 500 0.6875rem/1.35 "IBM Plex Mono", "Plex Mono Fallback", ui-monospace, monospace; color: var(--base); }
+.g-check .g-check__label + p { margin-top: 0; }
+/* the text goes on from its label in lower case, and stays so in the page */
+.g-check__label + p::first-letter { text-transform: uppercase; }
+.g-check__fails .g-check__label { color: var(--unverified-paper); }
+.g-check__label svg { width: 14px; height: 14px; stroke-width: 2.2; }
+
+/* Checklists as cards: two lists side by side, or three areas */
+.g-pair,
+.g-areas { display: grid; gap: 1.25rem; }
+.g-pair__card { padding: 1.5rem 1.25rem 1.75rem; }
+.g-pair__card h2 { margin-top: 0.625rem; }
+.g-pair__card .g-text { margin-top: 0.75rem; }
+.g-areas { margin-top: 1.5rem; }
+.g-area { padding: 1.5rem 1.25rem 1.75rem; }
+.g-area .g-text,
+.g-area .g-text > .g-label { margin-top: 0; }
+.g-area .g-label strong { font: 700 1.25rem/1.28 var(--display); letter-spacing: -0.01em; }
+
+/* Sources: closed until asked for ------------------------------------------ */
+.g-sources { margin-top: 3.5rem; border-block: 1px solid var(--line-paper); }
+.g-sources summary { display: flex; align-items: center; gap: 0.875rem; padding-block: 1.25rem; cursor: pointer; list-style: none; }
+.g-sources h2 { font: 700 1.375rem/1 var(--display); letter-spacing: -0.01em; }
+.g-chip { padding: 0.375rem 0.625rem; border-radius: 999px; background: var(--paper-wash-firm); color: var(--base); }
+.g-more {
+  display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem;
+  margin-left: auto; padding: 0 1rem;
+  border: 1px solid var(--line-paper-firm); border-radius: 999px;
+  font: 500 0.875rem/1 var(--text);
+  transition: background-color 0.15s ease;
+}
+/* open, the words would be wrong: the arrow alone, turned up */
+.g-sources details[open] .g-more { width: 2.75rem; justify-content: center; padding: 0; }
+.g-sources details[open] .g-more span { display: none; }
+@media (hover: hover) { .g-sources summary:hover .g-more { background: var(--paper-wash-firm); } }
+.g-sources ul { margin: 0; padding: 0 0 1.5rem; list-style: none; }
+.g-sources li { break-inside: avoid; border-top: 1px solid var(--line-paper); }
+.g-sources li a { display: block; padding-block: 0.6875rem; font-size: 0.9375rem; line-height: 1.5; overflow-wrap: anywhere; }
+
+/* Start free ---------------------------------------------------------------- */
+.g-cta { margin-top: 2.5rem; padding: 2rem 1.5rem; border-radius: 20px; background: var(--base); color: var(--bone); display: grid; gap: 1.75rem; }
+.g-cta h2 { font: 700 clamp(1.625rem, 2.4vw, 2.125rem)/1.12 var(--display); letter-spacing: -0.015em; text-wrap: balance; }
+.g-cta__text p { margin: 0.875rem 0 0; font-size: 1.0625rem; line-height: 1.65; color: var(--sage); }
+.g-cta__price { padding-top: 1.5rem; border-top: 1px solid var(--line-firm); }
+.g-cta__price p { margin: 0; }
+.g-cta__price .g-cta__amt { margin: 0.375rem 0 1.25rem; font: 700 4rem/1 var(--display); letter-spacing: -0.03em; }
+.g-cta__btn { width: 100%; min-height: 3.25rem; padding: 0 1.375rem; gap: 0.625rem; background: var(--bone); color: var(--paper-ink); font: 600 0.9375rem/1 var(--display); }
+.g-cta__btn svg { width: 16px; height: 16px; }
+@media (hover: hover) { .g-cta__btn:hover { background: var(--h-sheet); } }
+.g-cta__btn:active { background: var(--sage); }
+
+/* Related guides ------------------------------------------------------------ */
+.g-related { margin-top: 3.5rem; }
+.g-related h2 { font: 700 1.5rem/1.2 var(--display); letter-spacing: -0.01em; }
+.g-related ul { display: grid; gap: 1rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
+.g-related .g-link { gap: 0.75rem; padding: 1.375rem; }
+.g-related a { font: 700 1.0625rem/1.3 var(--display); text-wrap: pretty; }
+
+/* The hub ------------------------------------------------------------------- */
+.g-hub .g-hero { padding-block: 2.25rem 6rem; }
+.g-hub .g-hero__side { display: block; margin: 0 0 1.25rem; }
+.g-hub .g-h1 { margin-top: 0; max-width: 56.25rem; font-size: clamp(2.375rem, 5vw, 4.5rem); line-height: 1.02; letter-spacing: -0.025em; }
+.g-intro { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+.g-intro p { margin: 0; font-size: 1.0625rem; line-height: 1.6; }
+.g-intro p + p { padding-left: 1.25rem; border-left: 1px solid var(--line-firm); font-size: 1rem; color: var(--sage); }
+
+.g-cards { display: grid; gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+.g-cards .g-link { padding: 1.75rem; }
+.g-cards h2 { margin-top: 1rem; font: 700 1.375rem/1.2 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+.g-cards p { margin: 0.75rem 0 1.25rem; font-size: 0.9375rem; line-height: 1.55; color: var(--paper-soft); }
+.g-cards .g-first .g-mono { color: var(--base); }
+.g-first h2 { margin-top: 1.375rem; font-size: clamp(1.75rem, 2.78vw, 2.5rem); line-height: 1.06; letter-spacing: -0.02em; }
+.g-first p { max-width: 26.25rem; margin: 1.125rem 0 2rem; font-size: 1.0625rem; line-height: 1.6; }
+.g-go { display: inline-flex; align-items: center; gap: 0.625rem; margin-top: auto; font: 600 0.9375rem/1 var(--display); color: var(--base); }
+.g-hub .g-cta { margin-top: 3.5rem; }
+
+/* Phones: the cards run a little wider than the band's text, and the text of
+   the page lines up with it ------------------------------------------------- */
+@media (max-width: 37.49rem) {
+  .g-main { padding-inline: 1rem; }
+  .g-sec > .g-h2, .g-sec > .g-text, .g-pair__rest > .g-text, .g-sources, .g-related h2 { margin-inline: 0.25rem; }
 }
 
-/* Sources and related articles: two compact lists of 44px rows ------------ */
-.g-sources,
-.g-related { margin-top: 3rem; }
-.g-sources h2,
-.g-related h2 { font-size: 1.25rem; line-height: 1.3; letter-spacing: -0.012em; }
-.g-sources ul,
-.g-related ul { margin: 0.75rem 0 0; padding: 0; list-style: none; }
-.g-sources li + li,
-.g-related li + li { border-top: 1px solid var(--line-paper); }
-.g-sources a,
-.g-related a { display: block; overflow-wrap: anywhere; }
-.g-sources a { padding-block: 0.6875rem; font-size: 0.9375rem; line-height: 1.5; }
-.g-related a { padding-block: 0.8125rem; font: 600 1.0625rem/1.4 var(--display); text-wrap: pretty; }
-
-/* Start free: the home page's final card, with text in it ------------------ */
-.g-start { margin-top: 3rem; padding: clamp(1.5rem, 4vw, 2.25rem); }
-.g-start__text { flex: 1 1 100%; max-width: 40em; }
-.g-start h2 { font: 700 clamp(1.375rem, 2.6vw, 1.75rem)/1.2 var(--display); letter-spacing: -0.015em; text-wrap: balance; }
-.g-start p { margin-top: 0.75rem; font-size: 1.0625rem; line-height: 1.6; color: var(--paper-soft); }
-.g-start .h-btn { min-height: 3.25rem; padding: 0 1.75rem; font: 600 1.0625rem/1 var(--display); }
-
-/* The hub ------------------------------------------------------------------ */
-.g-hub { padding-inline: var(--h-pad-x); }
-.g-hub__intro { max-width: 36.5rem; margin-top: 1.5rem; font-size: 1.125rem; line-height: 1.65; }
-.g-hub__intro p + p { margin-top: 1.125rem; }
-.g-hub__h2 { margin-top: clamp(3rem, 6vw, 4.5rem); font-size: clamp(1.5rem, 2.6vw, 1.875rem); line-height: 1.2; letter-spacing: -0.015em; }
-/* equal columns, so a short last row isn't stretched; min() keeps a card
-   inside a phone narrower than 20rem and its margins */
-.g-cards {
-  margin: 1.5rem 0 0; padding: 0; list-style: none;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); gap: 20px;
+@media (min-width: 37.5rem) {
+  .g-short { padding: 2.25rem; }
+  .g-check__head { padding: 1.75rem 2rem 0.375rem; }
+  .g-check__means, .g-check__one { padding: 1.25rem 2rem 2rem; }
+  .g-check__one { padding-top: 0.75rem; }
+  .g-check__fails { padding: 1.375rem 2rem 2rem; }
+  .g-pair__card, .g-area { padding: 1.75rem 2rem 2rem; }
+  .g-related ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-first { grid-column: 1 / -1; }
+  .g-cta { padding: 2.5rem; }
+  .g-cta__btn { width: auto; min-height: 2.75rem; }
 }
-/* the home page's card; the title's link covers all of it */
-.g-cards .h-card { position: relative; }
-.g-cards .h-card h3 { text-wrap: balance; }
-.g-cards a { text-decoration: none; }
-.g-cards a::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
-@media (hover: hover) { .g-cards .h-card:hover a { text-decoration: underline; } }
-/* the ring goes round the whole card, the link's real size */
-@supports selector(:has(a)) {
-  .g-cards a:focus-visible { outline: none; }
-  .g-cards .h-card:has(a:focus-visible) { outline: 2px solid var(--paper-ink); outline-offset: 3px; }
+@media (min-width: 48rem) {
+  /* padding as in the CTA. At this width, and at 43.375rem from 64rem, all five
+     short answers break their lines in the fallback face where Plex does. */
+  .g-short { padding-inline: 2.5rem; }
+  .g-short .g-text { max-width: 41.75rem; }
+  .g-cta { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2.5rem; align-items: end; }
+  .g-cta__price { padding: 0 0 0 2.5rem; border-top: 0; border-left: 1px solid var(--line-firm); }
+  .g-intro { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+}
+
+/* 1024 to 1151px: the other width of the titles’ fallback face (see the top) */
+@media (min-width: 64rem) and (max-width: 71.99rem) {
+  .g-h1 { font-family: "Archivo", "Guide Title Fallback Wide", sans-serif; }
+}
+
+/* Wide: the list beside the article ----------------------------------------- */
+@media (min-width: 64rem) {
+  .g-mono { font-size: 0.75rem; line-height: 1.3; }
+  .g-check .g-check__label { font-size: 0.75rem; line-height: 1.3; margin-bottom: 0.75rem; }
+  /* 260px and 56px on the canvas, at 1440 */
+  .g-grid { display: grid; grid-template-columns: clamp(13.75rem, 18.06vw, 16.25rem) minmax(0, 1fr); column-gap: clamp(2.5rem, 3.89vw, 3.5rem); }
+  .g-hero { padding-block: 4rem 10.5rem; }
+  .g-hero__side { display: block; margin: 0.375rem 0 0; }
+  .g-h1 { margin-top: 1.625rem; line-height: 1.03; }
+  .g-meta { gap: 0.375rem 1.75rem; margin-top: 2.5rem; padding-top: 1.125rem; }
+
+  .g-main { margin-top: -7rem; padding-bottom: 7.5rem; }
+  .g-body :is(section, details)[id] { scroll-margin-top: 2rem; }
+  .g-fold { display: none; }
+  .g-aside { display: block; padding-top: 8.75rem; }
+  /* the header, and 24px. On a low screen the list scrolls inside, so that the
+     card under it stays on screen. */
+  .g-aside__in { position: sticky; top: calc(6.5rem + 1px); display: flex; flex-direction: column; max-height: calc(100vh - 8rem); }
+  .g-toc { display: flex; flex-direction: column; min-height: 7.5rem; }
+  .g-toc > p { margin: 0 0 0.875rem; }
+  .g-toc ol {
+    position: relative; margin: 0; padding: 0; list-style: none;
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    background: linear-gradient(var(--line-paper), var(--line-paper)) 0 0 / 1px 100% no-repeat local;
+  }
+  /* the mark of the current section: guides.js sets where it is */
+  .g-toc ol::before {
+    content: ""; position: absolute; left: 0; top: 0;
+    width: 2px; height: var(--bar-h, 0); transform: translateY(var(--bar-y, 0));
+    background: var(--base);
+    transition: transform 0.2s var(--h-ease), height 0.2s var(--h-ease);
+  }
+  .g-toc a {
+    display: flex; gap: 0.75rem; padding: 0.5rem 0.25rem 0.5rem 1.125rem;
+    color: var(--paper-soft); text-decoration: none; font: 500 0.875rem/1.35 var(--text);
+  }
+  .g-toc a .g-mono { font-size: 0.6875rem; line-height: 1.7; }
+  .g-toc a[aria-current="true"] { color: var(--paper-ink); font-weight: 600; }
+  .g-toc a[aria-current="true"] .g-mono { color: var(--base); }
+  .g-toc a:focus-visible { outline-offset: -2px; }
+  @media (hover: hover) { .g-toc a:hover { color: var(--paper-ink); } }
+  .g-aside__card { flex: none; margin-top: 2.25rem; padding: 1.375rem; }
+  .g-aside__card .g-mono { margin: 0 0 0.625rem; color: var(--base); }
+  .g-aside__card p + p { margin: 0 0 1.125rem; font-size: 0.875rem; line-height: 1.55; color: var(--paper-soft); }
+  .g-aside__card .h-btn { width: 100%; min-height: 2.75rem; font: 600 0.9375rem/1 var(--display); }
+
+  .g-short { padding: clamp(2.25rem, 3.06vw, 2.75rem) clamp(2.25rem, 3.33vw, 3rem) clamp(2.25rem, 3.2vw, 2.875rem); }
+  .g-short h2 { font-size: 1.625rem; }
+  .g-short .g-text { margin-top: 1.375rem; max-width: 43.375rem; font-size: 1.0625rem; }
+  .g-short .g-text > * + * { margin-top: 0.875rem; }
+
+  .g-sec, .g-pair { margin-top: 6rem; }
+  .g-h2 { grid-template-columns: 1fr auto; padding-bottom: 1.125rem; }
+  .g-h2 h2 { grid-column: 1; margin-top: 0.75rem; }
+  .g-h2__count { grid-row: 2; grid-column: 2; }
+  .g-h2__count::before { content: none; }
+  .g-text { margin-top: 1.75rem; }
+
+  .g-checks { margin-top: 1.75rem; }
+  .g-check { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-check__head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 1.125rem; padding: 1.875rem clamp(1.5rem, 2.5vw, 2.25rem) 0.375rem; }
+  .g-check__head .g-mono { margin: 0; }
+  .g-check__head h3 { font-size: 1.4375rem; line-height: 1.25; }
+  .g-check__means, .g-check__fails { padding: 1.375rem clamp(1.5rem, 2.5vw, 2.25rem) 2.25rem; }
+  .g-check__fails { border-top: 0; border-left: 1px solid rgba(74, 62, 38, 0.10); }
+  .g-check__one { grid-column: 1 / -1; max-width: 40.8125rem; padding: 0.75rem clamp(1.5rem, 2.5vw, 2.25rem) 2.25rem; }
+
+  .g-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-pair__card { padding: clamp(1.5rem, 2.5vw, 2.25rem); }
+  .g-pair__card h2 { font-size: 1.625rem; margin-top: 0.75rem; }
+
+  .g-sources { margin-top: 4.5rem; }
+  .g-sources summary { padding-block: 1.5rem; }
+  .g-sources ul { columns: 2; column-gap: 3rem; }
+  .g-cta { margin-top: 3.5rem; padding: 3.25rem clamp(2.5rem, 3.89vw, 3.5rem); gap: clamp(2.5rem, 3.89vw, 3.5rem); }
+  .g-related { margin-top: 5rem; }
+
+  .g-hub .g-hero { padding-block: 4.5rem 12.25rem; }
+  .g-hub .g-hero__side { margin: 0.625rem 0 0; }
+  .g-hub .g-main { margin-top: -8.25rem; }
+  .g-intro { gap: 3rem; margin-top: 2.125rem; }
+  .g-intro p { font-size: 1.1875rem; }
+  .g-intro p + p { padding-left: 1.75rem; }
+  .g-hub .g-cta { margin-top: 4.5rem; }
+  .g-hub .g-cta h2 { font-size: clamp(2rem, 2.5vw, 2.25rem); }
+}
+/* Columns of text, and three or four cards in a row, only where each is wide
+   enough to read */
+@media (min-width: 80rem) {
+  .g-short .g-text { columns: 2; column-gap: clamp(2.25rem, 3.61vw, 3.25rem); max-width: none; }
+  .g-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+  .g-first { grid-column: auto; grid-row: 1 / 3; }
+  .g-cards .g-first { padding: clamp(1.75rem, 2.78vw, 2.5rem); }
+  .g-areas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g-area { padding: 1.75rem; }
+  .g-related ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .g-related .g-link { min-height: 10.625rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g-meta::before { animation: none; }
+  .g-link, .g-toc ol::before, .g-more { transition: none; }
+  .g-link:hover { transform: none; }
+}
+
+/* On paper: the article alone, its title in ink and its sources open */
+@media print {
+  .g-hero { padding-block: 0 1.5rem; background: none; }
+  .g-hero, .g-h1, .g-hero .g-mono, .g-crumbs a { color: var(--paper-ink); }
+  .g-main { margin-top: 0; }
+  .g-grid { display: block; }
+  .g-aside, .g-fold, .g-more, .g-cta, .g-related { display: none; }
+  .g-card { box-shadow: none; }
+  .g-check { break-inside: avoid; }
+  .g-sources details::details-content { content-visibility: visible; }
 }

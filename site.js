@@ -1,9 +1,9 @@
 /* The site's own pages share this one script (Phase 2a, December 2026). It
    does two things, each on its own, so that if one fails the other still works:
-   Start free's campaign tags, and the header on phones.
+   Start free's campaign tags, and the header.
 
    1. Start free. Every Start free link on the site's own pages carries data-start (header,
-   hero, price, final) and goes to /rescue/start/. When a visitor arrives from
+   menu, hero, price, final, …) and goes to /rescue/start/. When a visitor arrives from
    a link with campaign tags (an advert's utm_source, utm_medium and
    utm_campaign, and gclid for later), they go on in each of those links, so
    the start page can keep them with the visitor's session. In the link only:
@@ -14,9 +14,16 @@
 
    2. The header. styles.css keeps it on screen. On phones (below 37.5rem, the
    same line as in the CSS) it hides while the reader scrolls down and comes
-   back as soon as they scroll up. This only switches two classes on it,
-   is-hidden and is-raised (the shadow, whenever the page is not at its top);
-   how they look is in styles.css. Without this file the header just stays.
+   back as soon as they scroll up. The first Tab brings it back for the rest of
+   the visit to the page, so a keyboard never has to look for it. This only
+   switches two classes on it, is-hidden and is-raised (the shadow, whenever
+   the page is not at its top); how they look is in styles.css.
+
+   Its menu (below 52rem) is a <details>, which opens and closes by itself.
+   This adds the rest: Escape closes it and returns to its button, and so does
+   a click outside it, a click on one of its links, or Tab out of the header.
+   The page behind is held still in styles.css. Without this file the header
+   just stays, and the menu still opens.
 
    It loads from the site header block, which _tools/sync-chrome.mjs writes
    into every page that carries the header; defer, so every link is in the
@@ -42,7 +49,8 @@
     var phone = window.matchMedia('(max-width: 37.49rem)');
     var STEP = 8;      /* px of scrolling one way before the header follows */
     var HOLD = 600;    /* ms the header stays after a jump or a focus */
-    var hidden = false, mark = 0, holdUntil = 0, holdEnd = 0, queued = false;
+    var menu = head.querySelector('.rl-menu');
+    var hidden = false, mark = 0, holdUntil = 0, holdEnd = 0, queued = false, keys = false;
 
     /* Where the page is. iOS scrolls past both ends and bounces back: held
        to the page's real range, the bounce is no movement at all. */
@@ -58,7 +66,7 @@
       var y = where(), now = Date.now();
       /* a long smooth jump outlasts HOLD: wait while it moves, up to holdEnd */
       if (now < holdUntil && y !== mark) holdUntil = Math.max(holdUntil, Math.min(now + 150, holdEnd));
-      if (!phone.matches || y <= head.offsetHeight || now < holdUntil) {
+      if (!phone.matches || keys || (menu && menu.open) || y <= head.offsetHeight || now < holdUntil) {
         hidden = false;
         mark = y;
       } else if (hidden) {
@@ -78,17 +86,46 @@
     };
 
     /* Show it, and let the scroll that a jump or a focus causes pass. */
-    var hold = function () {
+    var wait = function () {
       holdUntil = Date.now() + HOLD;
       holdEnd = holdUntil + 1400;
-      update();
     };
+    var hold = function () { wait(); update(); };
 
     window.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', queue);
     if (phone.addEventListener) phone.addEventListener('change', update);
     else phone.addListener(update);
     head.addEventListener('focusin', hold);
+    /* The first Tab: the header is back, and in its place at once, before the
+       browser moves the focus. If it were still sliding in, the browser would
+       scroll the page to meet it. */
+    document.addEventListener('keydown', function first(e) {
+      if (e.key !== 'Tab') return;
+      document.removeEventListener('keydown', first, true);
+      keys = true;
+      head.style.transition = 'none';
+      update();
+      head.getBoundingClientRect();
+      head.style.transition = '';
+    }, true);
+
+    if (menu) {
+      var button = menu.querySelector('summary');
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || !menu.open) return;
+        menu.open = false;
+        button.focus();
+      });
+      document.addEventListener('click', function (e) {
+        if (menu.open && (!menu.contains(e.target) || e.target.closest('a[href]'))) menu.open = false;
+      });
+      document.addEventListener('focusin', function (e) {
+        if (menu.open && !head.contains(e.target)) menu.open = false;
+      });
+      menu.addEventListener('toggle', hold);
+    }
+
     window.addEventListener('hashchange', hold);
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href]');
@@ -97,6 +134,9 @@
     /* A page opened at a section (Price, from another page) makes its jump
        while it loads, and browsers may correct it once everything is in. */
     window.addEventListener('load', function () { if (location.hash) hold(); });
-    hold();
+    /* The first look at the page waits for its first frame: measuring it any
+       earlier would lay the whole page out twice. */
+    wait();
+    queue();
   } catch (e) {}
 })();
