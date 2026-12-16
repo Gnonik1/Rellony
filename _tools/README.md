@@ -52,3 +52,6 @@ template in the script. The hub, `/safer-food-better-business/index.html`, is wr
   lists what it does.
 - The files in `guides/` aren't served at rellony.com, but this repo is public: keep research notes out of
   them.
+- The links in each article's Sources section are watched: once a week the workflow "Source watch", in Rellony-rescue,
+  compares them with its baseline and emails Giorgi if one has changed. Check the article again then, and change its
+  "Checked on" date. A new source must be added to that baseline, or the run fails.

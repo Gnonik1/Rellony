@@ -24,10 +24,11 @@
 // guesses. Straight quotes and apostrophes become curly in the text, the descriptions and the JSON-LD; the
 // Markdown keeps them straight, and addresses are never touched.
 //
-// The page shows the article's text word for word. What it adds around it: the guide's number, the reading time
-// (the article's words, its headings and the call to action included, at WORDS_A_MINUTE, rounded up), the
-// number of sources, the sections' numbers and the "On this page" lists. What it moves: in a check (see checks
-// below) the opening words "What it means:" and "If it fails:" become the label above the paragraph.
+// The page shows the article's text word for word. What it adds around it: the guide's number, the number of
+// sources, the sections' numbers, the "On this page" lists and, on the cards in Related guides, each guide's
+// reading time (the article's words, its headings and the call to action included, at WORDS_A_MINUTE, rounded
+// up), which the hub's cards show too. What it moves: in a check (see checks below) the opening words "What it
+// means:" and "If it fails:" become the label above the paragraph.
 //
 // Node 18+, no dependencies. This folder starts with an underscore, so GitHub Pages (Jekyll) does not
 // publish it; the repo itself is public.
@@ -467,7 +468,7 @@ ${jsonLd(a)}
           </ol>
         </nav>
         <h1 class="g-h1">${a.h1}</h1>
-        <p class="g-mono g-meta"><span>Checked on <time datetime="${a.checked}">${a.checkedText}</time></span> <span>${a.minutes} min read</span> <span>${a.sources.length} sources</span></p>
+        <p class="g-mono g-meta"><span>Checked on <time datetime="${a.checked}">${a.checkedText}</time></span> <span>${a.sources.length} sources</span></p>
       </div>
     </div>
   </header>
