@@ -37,7 +37,7 @@ template in the script. The hub, `/safer-food-better-business/index.html`, is wr
   `node _tools/build-guides.mjs`, then `node _tools/sync-chrome.mjs` (which adds the header, the footer and
   the versions).
 - To add one: its Markdown file in `guides/`, its entry in `GUIDES` at the top of the script (file, slug,
-  publication date, which sections are checklists, which labels are bold), its line in `PAGES` in `sync-chrome.mjs`, its address in
+  publication date and time in UTC, which sections are checklists, which labels are bold), its line in `PAGES` in `sync-chrome.mjs`, its address in
   `sitemap.xml` and its card, with the next number, on the hub. Then run both scripts.
 - `node _tools/build-guides.mjs --check` writes nothing. It exits 1 if a page differs from its Markdown, if a
   guide is missing from one of those places, or if a date is still `TODO(Giorgi)`. Run it with the other

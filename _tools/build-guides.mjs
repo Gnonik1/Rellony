@@ -38,14 +38,16 @@ const HUB_NAME = "Safer food, better business";
 const TODO = "TODO(Giorgi)";
 
 // In the hub's order, which is also the order of "Related articles".
-// published: the go-live date as YYYY-MM-DD. ticks: the sections whose lists are checklists (the home's ticks).
+// published: when the page went live, in UTC, as YYYY-MM-DDThh:mm:ss+00:00 (the time of the commit that added
+// it). For the JSON-LD only: the sitemap has its own dates. ticks: the sections whose lists are checklists (the
+// home's ticks).
 // labels: the words set in bold where a paragraph starts with them.
 const GUIDES = [
-  { file: "2026-12-14-A2-how-to-fill-in-sfbb.md", slug: "how-to-fill-in", published: "2026-12-16" },
-  { file: "2026-12-14-A1-sfbb-diary.md", slug: "sfbb-diary", published: "2026-12-16", ticks: ["The opening checks", "The closing checks"] },
-  { file: "2026-12-14-A3-opening-closing-checks.md", slug: "opening-and-closing-checks", published: "2026-12-16", labels: ["What it means:", "If it fails:"] },
-  { file: "2026-12-14-A4-sfbb-cleaning-schedule.md", slug: "cleaning-schedule", published: "2026-12-16" },
-  { file: "2026-12-14-A5-food-hygiene-inspection-checklist.md", slug: "food-hygiene-inspection-checklist", published: "2026-12-16", ticks: ["A checklist built from those three areas"] },
+  { file: "2026-12-14-A2-how-to-fill-in-sfbb.md", slug: "how-to-fill-in", published: "2026-12-16T08:09:24+00:00" },
+  { file: "2026-12-14-A1-sfbb-diary.md", slug: "sfbb-diary", published: "2026-12-16T08:09:24+00:00", ticks: ["The opening checks", "The closing checks"] },
+  { file: "2026-12-14-A3-opening-closing-checks.md", slug: "opening-and-closing-checks", published: "2026-12-16T08:09:24+00:00", labels: ["What it means:", "If it fails:"] },
+  { file: "2026-12-14-A4-sfbb-cleaning-schedule.md", slug: "cleaning-schedule", published: "2026-12-16T08:09:24+00:00" },
+  { file: "2026-12-14-A5-food-hygiene-inspection-checklist.md", slug: "food-hygiene-inspection-checklist", published: "2026-12-16T08:09:24+00:00", ticks: ["A checklist built from those three areas"] },
 ];
 
 // Text in Welsh, word for word as in the articles: it gets lang="cy", so a screen reader reads it as Welsh.
@@ -224,8 +226,10 @@ const tail = read("about/index.html").split("<!-- site-footer:end -->")[1];
 if (!org || !tail || tail.split("<!-- Cloudflare Web Analytics -->").length !== 2) stop("index.html or about/index.html: can't read the Organization or the end of the page");
 
 function jsonLd(a) {
+  // both are UTC in one format, so the later one is also the greater string
   const published = a.published;
-  const modified = published === TODO || a.checked > published ? a.checked : published;
+  const checkedAt = `${a.checked}T00:00:00+00:00`;
+  const modified = published === TODO || checkedAt > published ? checkedAt : published;
   const url = SITE + addressOf(a);
   const data = {
     "@context": "https://schema.org",
@@ -364,7 +368,7 @@ const keepChrome = (html, old) => CHROME.reduce((h, re) => { const had = re.exec
 for (const f of fs.readdirSync(path.join(tools, "guides"))) if (!GUIDES.some((g) => g.file === f)) stop(`_tools/guides/${f}: not in GUIDES (add its entry, with its slug)`);
 for (const g of GUIDES) {
   if (!fs.existsSync(path.join(tools, "guides", g.file))) stop(`_tools/guides/${g.file}: missing`);
-  if (g.published !== TODO && !/^\d{4}-\d{2}-\d{2}$/.test(g.published)) stop(`GUIDES, ${g.slug}: published must be YYYY-MM-DD`);
+  if (g.published !== TODO && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$/.test(g.published)) stop(`GUIDES, ${g.slug}: published must be YYYY-MM-DDThh:mm:ss+00:00`);
 }
 const guides = GUIDES.map(parse);
 for (const w of WELSH) if (!welshUsed.has(w)) stop(`WELSH: no article has this text: ${w.slice(0, 60)}`);
