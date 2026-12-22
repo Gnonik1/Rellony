@@ -43,12 +43,6 @@
   size-adjust: 94.74%; ascent-override: 92.68%; descent-override: 22.17%; line-gap-override: 0%;
 }
 @font-face {
-  font-family: "Archivo Fallback";
-  font-style: italic; font-weight: 600;
-  src: local("Arial Bold Italic"), local("Arial-BoldItalicMT");
-  size-adjust: 95.94%; ascent-override: 91.52%; descent-override: 21.89%; line-gap-override: 0%;
-}
-@font-face {
   font-family: "Plex Sans Fallback";
   font-style: normal; font-weight: 400;
   src: local("Arial"), local("ArialMT");
@@ -167,13 +161,12 @@ html.home {
   color: var(--bone);
   text-wrap: balance;
 }
-.h-hero h1 em { font-style: italic; font-weight: 600; }
 /* "better business" stays on one line, so a three-line H1 reads
    "Safer food, / better business — / without the hours." Under 320px the line
    would not fit its column, so there it may wrap. */
 @media (min-width: 20rem) { .h-hero h1 .h-nw { white-space: nowrap; } }
-/* Under 360px the 38px H1 does not fit: "better business —" is 298px against
-   a 280px column at 320px. 34px (267px) gives it the same three lines as at
+/* Under 360px the 38px H1 does not fit: "better business —" is 308px against
+   a 280px column at 320px. 34px (276px) gives it the same three lines as at
    390px and on a desktop. */
 @media (max-width: 22.49rem) { .h-hero h1 { font-size: 2.125rem; } }
 .h-hero__rule { display: block; width: 88px; height: 2px; margin: 1.875rem 0 1.75rem; background: var(--rule); }
