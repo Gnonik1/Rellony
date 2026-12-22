@@ -41,9 +41,14 @@ template in the script. The hub, `/safer-food-better-business/index.html`, is wr
   `node _tools/build-guides.mjs`, then `node _tools/sync-chrome.mjs` (which adds the header, the footer and
   the versions).
 - To add one: its Markdown file in `guides/`, its entry in `GUIDES` at the top of the script (file, slug,
-  publication date and time in UTC, and which sections are checklists or checks), its line in `PAGES` in
-  `sync-chrome.mjs`, its address in `sitemap.xml` and its card on the hub, with its number and reading time (the
-  script works both out, and `--check` names the right ones). Then run both scripts.
+  publication date and time in UTC, `alt`, and which sections are checklists or checks), its four images in
+  `/share/`, its line in `PAGES` in `sync-chrome.mjs`, its address in `sitemap.xml` and its card on the hub, with
+  its number and reading time (the script works both out, and `--check` names the right ones). Then run both
+  scripts.
+- The four images are named from the slug, letter case included: `[slug]-og.jpg` (1200×630), for the link
+  previews (`og:image`, `twitter:image`), and `[slug]-16x9.jpg`, `[slug]-4x3.jpg` and `[slug]-1x1.jpg`, the
+  `image` of the Article in the JSON-LD, for Google. `alt` says what the `-og` image shows. The script, `--check`
+  too, stops if one of the four is missing or `alt` is missing or empty.
 - `node _tools/build-guides.mjs --check` writes nothing. It exits 1 if a page differs from its Markdown, if a
   guide is missing from one of those places, if the hub's number or reading time for it is wrong, or if a date is
   still `TODO(Giorgi)`. Run it with the other

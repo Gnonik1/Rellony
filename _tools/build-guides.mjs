@@ -8,13 +8,16 @@
 //                                          hub, if the hub's number or reading time for it is out of date, or if
 //                                          a publication date is still TODO(Giorgi)
 //
+// Either way the script stops first if one of a guide's four images is missing from /share/ or its alt is
+// missing or empty (see GUIDES below).
+//
 // Then run _tools/sync-chrome.mjs, which fills the header and footer and puts ?v= on the stylesheet links.
 // This script leaves those parts alone: it keeps the blocks a page already has, and its --check skips them
 // (sync-chrome.mjs --check covers exactly them). The two checks can run in either order.
 //
-// A new guide: add its Markdown file here in guides/, its entry in GUIDES, its line in PAGES in
-// sync-chrome.mjs, its address in sitemap.xml and its card on the hub, then run both scripts. --check names
-// whatever is missing. The hub itself (/safer-food-better-business/index.html) is written by hand.
+// A new guide: add its Markdown file here in guides/, its entry in GUIDES (with its alt), its four images in
+// /share/, its line in PAGES in sync-chrome.mjs, its address in sitemap.xml and its card on the hub, then run
+// both scripts. --check names whatever is missing. The hub itself (/safer-food-better-business/index.html) is written by hand.
 //
 // The Markdown file. First the title as "# …", then the lines "Suggested title (n characters): …",
 // "Meta description (n characters): …" and "Checked on: 13 December 2026", then the sections. The first
@@ -43,10 +46,17 @@ const SITE = "https://rellony.com";
 const HUB = "/safer-food-better-business/";
 const HUB_NAME = "Safer food, better business";
 const TODO = "TODO(Giorgi)";
+// A guide's share images, named from its slug: "og" for the link previews, the rest the Article's image.
+const SHARE = "share";
+const ARTICLE_IMAGES = ["16x9", "4x3", "1x1"];
+const imageOf = (g, kind) => `/${SHARE}/${g.slug}-${kind}.jpg`;
 
 // In the hub's order, which is also the guides' numbers and the order of "Related guides".
 // published: when the page went live, in UTC, as YYYY-MM-DDThh:mm:ss+00:00 (the time of the commit that added
 // it). For the JSON-LD only: the sitemap has its own dates.
+// alt: what the guide's share image shows, for og:image:alt and twitter:image:alt. The images are in /share/,
+// named from the slug: [slug]-og.jpg (1200×630) for the link previews, and [slug]-16x9.jpg, [slug]-4x3.jpg and
+// [slug]-1x1.jpg, the Article's image in the JSON-LD.
 // ticks: the sections whose lists are checklists (the home's ticks).
 // pair: two sections next to each other, each a paragraph and a list, shown as two cards side by side. What
 // follows the second list goes under both.
@@ -54,11 +64,11 @@ const TODO = "TODO(Giorgi)";
 // checks: the sections where every ### is a check: a card with "What it means:" and "If it fails:" side by
 // side. The script stops if a check lacks either, unless its heading is in plain: then its text is one piece.
 const GUIDES = [
-  { file: "2026-12-14-A2-how-to-fill-in-sfbb.md", slug: "how-to-fill-in", published: "2026-12-16T08:09:24+00:00" },
-  { file: "2026-12-14-A1-sfbb-diary.md", slug: "sfbb-diary", published: "2026-12-16T08:09:24+00:00", ticks: ["The opening checks", "The closing checks"], pair: ["The opening checks", "The closing checks"] },
-  { file: "2026-12-14-A3-opening-closing-checks.md", slug: "opening-and-closing-checks", published: "2026-12-16T08:09:24+00:00", checks: ["Opening checks", "Closing checks"], plain: ["Food preparation areas are clean and disinfected; cleaning done according to the schedule"] },
-  { file: "2026-12-14-A4-sfbb-cleaning-schedule.md", slug: "cleaning-schedule", published: "2026-12-16T08:09:24+00:00" },
-  { file: "2026-12-14-A5-food-hygiene-inspection-checklist.md", slug: "food-hygiene-inspection-checklist", published: "2026-12-16T08:09:24+00:00", ticks: ["A checklist built from those three areas"], areas: "A checklist built from those three areas" },
+  { file: "2026-12-14-A2-how-to-fill-in-sfbb.md", slug: "how-to-fill-in", published: "2026-12-16T08:09:24+00:00", alt: "The Safe method completion record, with Hot holding ticked as not relevant" },
+  { file: "2026-12-14-A1-sfbb-diary.md", slug: "sfbb-diary", published: "2026-12-16T08:09:24+00:00", alt: "A week in the diary, with opening and closing checks ticked and one problem written down", ticks: ["The opening checks", "The closing checks"], pair: ["The opening checks", "The closing checks"] },
+  { file: "2026-12-14-A3-opening-closing-checks.md", slug: "opening-and-closing-checks", published: "2026-12-16T08:09:24+00:00", alt: "A list of opening checks, the first three ticked", checks: ["Opening checks", "Closing checks"], plain: ["Food preparation areas are clean and disinfected; cleaning done according to the schedule"] },
+  { file: "2026-12-14-A4-sfbb-cleaning-schedule.md", slug: "cleaning-schedule", published: "2026-12-16T08:09:24+00:00", alt: "A cleaning schedule entry for a work surface: cleaned after use, with the method in steps" },
+  { file: "2026-12-14-A5-food-hygiene-inspection-checklist.md", slug: "food-hygiene-inspection-checklist", published: "2026-12-16T08:09:24+00:00", alt: "The three areas an officer checks: handling food, the premises and managing food safety", ticks: ["A checklist built from those three areas"], areas: "A checklist built from those three areas" },
 ];
 
 // Text in Welsh, word for word as in the articles: it gets lang="cy", so a screen reader reads it as Welsh.
@@ -318,6 +328,7 @@ function jsonLd(a) {
         "@type": "Article",
         "@id": `${url}#article`,
         headline: a.h1Plain,
+        image: ARTICLE_IMAGES.map((kind) => SITE + imageOf(a, kind)),
         description: a.description,
         inLanguage: "en-GB",
         mainEntityOfPage: url,
@@ -422,16 +433,16 @@ function page(a, all) {
 <meta property="og:title" content="${attr(a.title)}">
 <meta property="og:description" content="${attr(a.description)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}/og-image.png">
-<meta property="og:image:type" content="image/png">
+<meta property="og:image" content="${SITE}${imageOf(a, "og")}">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Rellony logo with the line “Know before you commit.”">
+<meta property="og:image:alt" content="${attr(a.alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${attr(a.title)}">
 <meta name="twitter:description" content="${attr(a.description)}">
-<meta name="twitter:image" content="${SITE}/og-image.png">
-<meta name="twitter:image:alt" content="Rellony logo with the line “Know before you commit.”">
+<meta name="twitter:image" content="${SITE}${imageOf(a, "og")}">
+<meta name="twitter:image:alt" content="${attr(a.alt)}">
 
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
@@ -548,9 +559,15 @@ const keepChrome = (html, old) => CHROME.reduce((h, re) => { const had = re.exec
 
 // ------------------------------------------------------------------ run
 for (const f of fs.readdirSync(path.join(tools, "guides"))) if (!GUIDES.some((g) => g.file === f)) stop(`_tools/guides/${f}: not in GUIDES (add its entry, with its slug)`);
+// the files in /share/, by their exact names: GitHub Pages tells letter case apart, Windows doesn't
+const shared = new Set(fs.existsSync(path.join(root, SHARE)) ? fs.readdirSync(path.join(root, SHARE)) : []);
 for (const g of GUIDES) {
   if (!fs.existsSync(path.join(tools, "guides", g.file))) stop(`_tools/guides/${g.file}: missing`);
   if (g.published !== TODO && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$/.test(g.published)) stop(`GUIDES, ${g.slug}: published must be YYYY-MM-DDThh:mm:ss+00:00`);
+  if (typeof g.alt !== "string" || !g.alt.trim()) stop(`GUIDES, ${g.slug}: alt is missing or empty (the text of its share image)`);
+  for (const kind of ["og", ...ARTICLE_IMAGES]) {
+    if (!shared.has(imageOf(g, kind).slice(SHARE.length + 2))) stop(`GUIDES, ${g.slug}: the image ${imageOf(g, kind)} is missing from /${SHARE}/ (its name comes from the slug, letter case included)`);
+  }
 }
 const guides = GUIDES.map(parse);
 for (const w of WELSH) if (!welshUsed.has(w)) stop(`WELSH: no article has this text: ${w.slice(0, 60)}`);
