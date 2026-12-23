@@ -63,6 +63,29 @@ function daFontSize(field) {
 }
 
 /**
+ * Make a font measure text as it is drawn. pdf-lib draws a line as one string, without kerning, but its
+ * widthOfTextAtSize() takes kerning off ("AV", "Yo"), so some texts come out wider than it says: a long name
+ * in capitals ran past its box and was cut at the edge. It also measures "Ÿ" as the small "ÿ"; the capital is
+ * as wide as "Y". The font then answers with the sum of the single characters' widths, both to fitText() and to
+ * pdf-lib when it breaks and places the lines it draws: the two must agree. The free diary maker measures the
+ * same way (widthOf() in the site's diary-pdf.mjs).
+ */
+function measureAsDrawn(font) {
+  const kerned = font.widthOfTextAtSize.bind(font);
+  const units = new Map();
+  font.widthOfTextAtSize = (text, size) => {
+    let w = 0;
+    for (const ch of text) {
+      let u = units.get(ch);
+      if (u === undefined) units.set(ch, (u = kerned(ch === "Ÿ" ? "Y" : ch, 1)));
+      w += u;
+    }
+    return w * size;
+  };
+  return font;
+}
+
+/**
  * Choose a font size so the text fits the field's box (pdf-lib's auto-size is unreliable for multiline
  * fields). Starts at the pack's own size (or 9 pt), never below 6 pt. If it still doesn't fit, the text
  * is cut at a word boundary and reported, so the generator can shorten it.
@@ -119,7 +142,7 @@ export async function fillOfficialPack(pdfBytes, fill, opts = {}) {
   const missing = [...Object.keys(text), ...check].filter((n) => !byName.has(n));
   if (missing.length) throw new Error(`Fields not found in the pack: ${missing.slice(0, 10).join(", ")}${missing.length > 10 ? " …" : ""}`);
 
-  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const font = measureAsDrawn(await pdf.embedFont(StandardFonts.Helvetica));
   const report = { text: 0, check: 0, replacedChars: 0, readOnlySkipped: [], wrongType: [], cut: [] };
   for (const [name, value] of Object.entries(text)) {
     const f = byName.get(name);
