@@ -501,7 +501,39 @@ html.home {
   .h-price__note { margin-top: 1.25rem; }
 }
 
-/* 7. Property check ------------------------------------------------------- */
+/* 7. The diary (Phase 5) ---------------------------------------------------
+   The free diary maker, on its guide. Beside the text, three weeks of the
+   FSA's diary page, each a little lower and further left than the one behind
+   it, all sized by the panel's own width (cqw), so each shows its date. The
+   date's box and text are an SVG in the PDF's points: their numbers and the
+   8.5px come from a diary the site makes (tools/diary-preview in
+   Rellony-rescue checks them). Without container units (iPhones before
+   iOS 16) the pages go and the text takes the card. */
+.h-diary { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: clamp(2rem, 5vw, 5rem); background: var(--h-sheet); border: 1px solid rgba(74, 62, 38, 0.10); border-radius: 20px; box-shadow: var(--h-card-shadow); overflow: hidden; }
+.h-diary__text { align-self: center; padding: clamp(2rem, 5vw, 4.5rem) 0 clamp(2rem, 5vw, 4.5rem) clamp(1.25rem, 4.5vw, 4rem); }
+.h-diary__lede { margin: 1.25rem 0 0; max-width: 30em; font-size: 1.125rem; line-height: 1.6; color: var(--paper-soft); text-wrap: pretty; }
+.h-diary__btn { margin-top: 2rem; min-height: 3.5rem; padding: 0 1.875rem; font: 600 1.0625rem/1 var(--display); }
+.h-weeks { position: relative; min-height: 26rem; container-type: inline-size; background: var(--h-band); }
+.h-week { position: absolute; width: 92cqw; border-radius: 6px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(28, 26, 21, 0.07), 0 1px 2px rgba(28, 26, 21, 0.06), 0 18px 34px -16px rgba(28, 26, 21, 0.34); }
+.h-week img { display: block; width: 100%; height: auto; }
+.h-week svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.h-week rect { fill: #FFF3C9; }
+.h-week text { font: 8.5px Helvetica, Arial, sans-serif; fill: #000; }
+.h-week:nth-child(1) { left: 20cqw; top: 3rem; }
+.h-week:nth-child(2) { left: 14cqw; top: calc(3rem + 10.4cqw); }
+.h-week:nth-child(3) { left: 8cqw; top: calc(3rem + 20.8cqw); }
+@media (max-width: 900px) {
+  .h-diary { grid-template-columns: minmax(0, 1fr); }
+  .h-diary__text { padding: clamp(1.75rem, 6vw, 3rem) clamp(1.25rem, 6vw, 3rem); }
+  .h-weeks { min-height: 0; height: calc(1.75rem + 76cqw); }
+  .h-week { width: 118cqw; }
+  .h-week:nth-child(1) { left: 16cqw; top: 1.75rem; }
+  .h-week:nth-child(2) { left: 11cqw; top: calc(1.75rem + 13.3cqw); }
+  .h-week:nth-child(3) { left: 6cqw; top: calc(1.75rem + 26.6cqw); }
+}
+@supports not (width: 1cqw) { .h-weeks { display: none; } .h-diary { grid-template-columns: 1fr; } }
+
+/* 8. Property check ------------------------------------------------------- */
 .h-prop {
   position: relative;
   background: var(--band); color: var(--bone);
@@ -539,7 +571,7 @@ html.home {
 .h-st--contradicted { color: var(--contradicted); }
 .h-prop__note { margin: 1rem 0 0; font-size: 0.75rem; color: var(--sage); }
 
-/* 8. FAQ ------------------------------------------------------------------ */
+/* 9. FAQ ------------------------------------------------------------------ */
 .h-faq { max-width: 55rem; margin-inline: auto; }
 .h-faq h2 { margin: 0 0 2rem; font: 700 clamp(1.75rem, 2.6vw, 2.5rem)/1.1 var(--display); letter-spacing: -0.02em; }
 .h-faq details { border-top: 1px solid rgba(74, 62, 38, 0.16); }
@@ -563,7 +595,7 @@ html.home {
 .h-faq details[open] .h-plus { transform: rotate(45deg); }
 .h-faq details p { margin: -0.5rem 0 1.375rem; max-width: 46em; font-size: 1rem; line-height: 1.65; color: var(--paper-soft); }
 
-/* 9. Final card ----------------------------------------------------------- */
+/* 10. Final card ---------------------------------------------------------- */
 .h-final { padding: 0 var(--h-pad-x) clamp(4rem, 8vw, 7rem); }
 .h-final__card {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;

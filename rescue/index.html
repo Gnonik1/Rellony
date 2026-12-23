@@ -4,11 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- /rescue/ has no landing page yet: the Rescue band on the home page is the way in, so this sends
-     visitors there. Letters up to v0.4.2 named rellony.com/rescue; from v0.5 they name rellony.com. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'">
+     visitors there. Letters up to v0.4.2 named rellony.com/rescue; from v0.5 they name rellony.com.
+
+     The link is for a browser that doesn't follow the refresh. It shows after 3 seconds, so it never flashes
+     before the page changes. The policy below allows that one style by its hash: change both together. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-FXG6k3/P4mWDVRZp/o+WyDPSyeUJYoecJ3MsyETdMFk='; base-uri 'none'; form-action 'none'">
 <meta http-equiv="refresh" content="0; url=/">
 <title>Rellony</title>
 <meta name="robots" content="noindex">
+<style>html{background:#F4F1E9;font:500 1.0625rem/1.5 system-ui,sans-serif}p{margin:2rem}a{color:#363C29;animation:late 0s 3s both}@keyframes late{from{visibility:hidden}to{visibility:visible}}</style>
 <link rel="canonical" href="https://rellony.com/">
 </head>
 <body>

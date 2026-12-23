@@ -260,6 +260,27 @@
     a.click();
     a.remove();
   }
+  /* iPhone and iPad (Phase 5): Safari can open a PDF made here instead of saving it, and there it can't be typed
+     in, shared or saved. So the finished diary is kept as a file, nothing is saved by itself, and the main button
+     opens the share sheet (Save to Files, Print) in the press itself, as iOS asks. If files can't be shared, or
+     the sheet fails, the diary is saved as on every other device. The device test is deviceHints()'s in
+     /rescue/js/pack.js. */
+  var apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  function shareable(bytes, fileName) {
+    if (!apple || !navigator.share || !navigator.canShare) return null;
+    try {
+      var file = new File([bytes], fileName, { type: "application/pdf" });
+      return navigator.canShare({ files: [file] }) ? file : null;
+    } catch (e) { return null; }
+  }
+  /* files only: a title or text would be shared as something of its own next to the PDF */
+  function share(diary) {
+    navigator.share({ files: [diary.file] }).catch(function (e) {
+      /* the sheet was closed, or is still open */
+      if (e && (e.name === "AbortError" || e.name === "InvalidStateError")) return;
+      save(diary.url, diary.fileName);
+    });
+  }
   function setBusy(on) {
     busy = on;
     make.setAttribute("aria-disabled", String(on));
@@ -283,8 +304,8 @@
       })
       .then(function (r) {
         if (made) URL.revokeObjectURL(made.url);
-        made = { url: URL.createObjectURL(new Blob([r.bytes], { type: "application/pdf" })), fileName: r.fileName, first: first, weeks: weeks, named: !!tidy(name), lastMonday: r.lastMonday };
-        save(made.url, made.fileName);
+        made = { url: URL.createObjectURL(new Blob([r.bytes], { type: "application/pdf" })), fileName: r.fileName, file: shareable(r.bytes, r.fileName), first: first, weeks: weeks, named: !!tidy(name), lastMonday: r.lastMonday };
+        if (!made.file) save(made.url, made.fileName);
         showReady();
         countStep(COUNT);
       })
@@ -305,6 +326,7 @@
     $("dm-in-weeks").textContent = String(weeks);
     $("dm-in-reviews").textContent = String(Math.floor(weeks / 4));
     $("dm-cal-day").textContent = dayMonth(made.lastMonday);
+    $("dm-again").textContent = made.file ? "Save or print" : "Download again";
     only(ready);
     $("dm-ready-h").focus();
   }
@@ -312,7 +334,10 @@
     only(failed);
     $("dm-error-h").focus();
   }
-  $("dm-again").addEventListener("click", function () { if (made) save(made.url, made.fileName); });
+  $("dm-again").addEventListener("click", function () {
+    if (!made) return;
+    if (made.file) share(made); else save(made.url, made.fileName);
+  });
   $("dm-change").addEventListener("click", function () { only(form); $("make-h").focus(); });
   $("dm-retry").addEventListener("click", function () { only(form); make.focus(); go(); });
 
@@ -368,6 +393,7 @@
   }
 
   /* ------------------------------------------------------------------ start */
+  if (apple) $("dm-saved").lastChild.data = "Made on your device";
   fromIn.value = iso(state.first);
   state.weeks = weeksPicked();
   checkFrom();

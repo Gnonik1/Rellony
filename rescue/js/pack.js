@@ -60,10 +60,11 @@ function stateScreen(d) {
 }
 
 // ---------------------------------------------------------------- the SFBB pack, on this device
+const ua = navigator.userAgent;
+const APPLE = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 // What saving and choosing the PDF looks like on this device (step 1 and step 2 of the SFBB card).
 function deviceHints() {
-  const ua = navigator.userAgent;
-  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
+  if (APPLE) {
     return { save: "iPhone or iPad: when the PDF opens, tap Share, then Save to Files.",
       choose: "Files opens: tap Recents (or Browse) and choose the PDF you saved in step 1." };
   }
@@ -82,6 +83,22 @@ function saveFile(bytes, name, type = "application/pdf") {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+// iPhone and iPad (Phase 5): Safari can open a PDF made here instead of saving it. There the PDF goes to the share
+// sheet (Save to Files, Print), opened in the press on its button, as iOS asks; files only, no title or text.
+// shareable: the PDF as a file this device can share, or null, and then it is saved as on every other device.
+function shareable(data, name) {
+  if (!APPLE || !navigator.share || !navigator.canShare) return null;
+  try {
+    const file = new File([data], name, { type: "application/pdf" });
+    return navigator.canShare({ files: [file] }) ? file : null;
+  } catch { return null; }
+}
+// Closing the sheet, or a second press while it is open, does nothing; after any other error the file is saved.
+function share(file) {
+  navigator.share({ files: [file] }).catch((e) => {
+    if (e?.name !== "AbortError" && e?.name !== "InvalidStateError") saveFile(file, file.name);
+  });
 }
 const fileName = (business, what) => `${what} — ${String(business || "").replace(/[\\/:*?"<>|]+/g, " ").trim()}.pdf`;
 
@@ -103,7 +120,9 @@ function sfbbCard(d) {
       const { fillOfficialPack } = await import("./rescue-sfbb-fill.mjs");
       const { bytes: filled, report } = await fillOfficialPack(bytes, d.fill);
       const save = h("button", { type: "button", class: "btn" }, "Save your SFBB pack");
-      save.addEventListener("click", () => saveFile(filled, fileName(d.businessName, "SFBB pack")));
+      const name = fileName(d.businessName, "SFBB pack");
+      const shared = shareable(filled, name);
+      save.addEventListener("click", () => (shared ? share(shared) : saveFile(filled, name)));
       out.replaceChildren(
         h("p", { class: "rx-sfbb__ready" }, h("strong", {}, "Your SFBB pack is ready")),
         save,
@@ -144,7 +163,18 @@ function planButton(d) {
     note.textContent = "Making your plan…";
     try {
       const pdfMake = await loadPdfmake();
-      pdfMake.createPdf(buildDocDefinition(d.pack, d.fill)).download(fileName(d.businessName, "Your plan"));
+      const doc = pdfMake.createPdf(buildDocDefinition(d.pack, d.fill));
+      const name = fileName(d.businessName, "Your plan");
+      if (shareable("%PDF-", name)) {
+        // the press has expired by the time the PDF is made, so a second button opens the share sheet
+        // (pdfmake never calls back if it fails on the way: stop waiting after a minute)
+        const blob = await new Promise((done, failed) => { doc.getBlob(done); setTimeout(() => failed(new Error("no PDF in 60 s")), 60000); });
+        const file = new File([blob], name, { type: "application/pdf" });
+        const save = h("button", { type: "button", class: "btn btn--secondary", id: "plan-save" }, "Save your plan");
+        save.addEventListener("click", () => share(file));
+        b.replaceWith(save);
+        save.focus();
+      } else doc.download(name);
       note.textContent = "";
     } catch {
       note.textContent = fmt("We couldn't make the PDF on this device — check your connection and try again");

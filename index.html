@@ -42,7 +42,7 @@
 <link rel="preload" href="/fonts/ibm-plex-sans-400-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/archivo-600-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css?v=2545643e">
-<link rel="stylesheet" href="/home.css?v=64620b97">
+<link rel="stylesheet" href="/home.css?v=0cde13b6">
 <!-- The home page (Phase 2a, December 2026): the Safer food, better business
      pack first, the property check second. The property check itself, with
      its form and its record lookups, is /property-check/.
@@ -84,7 +84,7 @@
      with no jump. No JS → both simply show everything. */
   document.documentElement.classList.add('js');
 </script>
-<script src="/home.js?v=f580cf92" defer></script>
+<script src="/home.js?v=583e815a" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -313,7 +313,27 @@
     </div>
   </section>
 
-  <!-- 7. The property check. The check itself lives on /property-check/.
+  <!-- 7. The free diary maker (Phase 5), which lives on the SFBB diary guide. The
+       three pages are the top of the FSA's own weekly page, a picture made from
+       the diary's pages by Rellony-rescue's tools/diary-preview; home.js writes
+       the next three Mondays into their date boxes (empty without scripts). -->
+  <section id="diary" class="h-sec" aria-labelledby="diary-h">
+    <div class="h-wrap h-diary">
+      <div class="h-diary__text">
+        <p class="h-eyebrow">Free · no account</p>
+        <h2 class="h-h2" id="diary-h">Your SFBB diary, already dated</h2>
+        <p class="h-diary__lede">Choose when it starts and how long it runs. You get the FSA’s own diary pages as a PDF, ready to print.</p>
+        <a class="h-btn h-btn--dark h-diary__btn" href="/safer-food-better-business/sfbb-diary/">Make my diary</a>
+      </div>
+      <div class="h-weeks" aria-hidden="true">
+        <div class="h-week"><img src="/week-top.webp" alt="" width="1248" height="800" loading="lazy" decoding="async"><svg viewBox="0 0 390 250"><rect x="117.219" y="16.237" width="102.699" height="10.158"/><text class="h-week__date" x="119.219" y="23.488"></text></svg></div>
+        <div class="h-week"><img src="/week-top.webp" alt="" width="1248" height="800" loading="lazy" decoding="async"><svg viewBox="0 0 390 250"><rect x="117.219" y="16.237" width="102.699" height="10.158"/><text class="h-week__date" x="119.219" y="23.488"></text></svg></div>
+        <div class="h-week"><img src="/week-top.webp" alt="" width="1248" height="800" loading="lazy" decoding="async"><svg viewBox="0 0 390 250"><rect x="117.219" y="16.237" width="102.699" height="10.158"/><text class="h-week__date" x="119.219" y="23.488"></text></svg></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. The property check. The check itself lives on /property-check/.
        id="check" sits on its own element at the top of the band, so old
        links to rellony.com/#check land here with no script. Nothing on this
        page looks it up: the property-check script that does is on
@@ -346,7 +366,7 @@
     </div>
   </section>
 
-  <!-- 8. Questions. -->
+  <!-- 9. Questions. -->
   <section id="faq" class="h-sec h-sec--short" aria-labelledby="faq-h">
     <div class="h-faq">
       <h2 id="faq-h">Questions</h2>
@@ -358,7 +378,7 @@
     </div>
   </section>
 
-  <!-- 9. Final card. -->
+  <!-- 10. Final card. -->
   <section class="h-final" aria-labelledby="final-h">
     <div class="h-wrap h-final__card">
       <h2 id="final-h">Your pack, filled in tonight</h2>

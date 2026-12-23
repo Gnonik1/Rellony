@@ -73,7 +73,7 @@ const imageOf = (g, kind) => `/${SHARE}/${g.slug}-${kind}.jpg`;
 const GUIDES = [
   { file: "2026-12-14-A2-how-to-fill-in-sfbb.md", slug: "how-to-fill-in", published: "2026-12-16T08:09:24+00:00", alt: "The Safe method completion record, with Hot holding ticked as not relevant" },
   { file: "2026-12-14-A1-sfbb-diary.md", slug: "sfbb-diary", published: "2026-12-16T08:09:24+00:00", alt: "A week in the diary, with opening and closing checks ticked and one problem written down", ticks: ["The opening checks", "The closing checks"], pair: ["The opening checks", "The closing checks"],
-    tool: "diary-maker.html", script: "/diary.js", label: "Free diary maker", updated: "2026-12-23T17:00:00+00:00" },
+    tool: "diary-maker.html", script: "/diary.js", label: "Free diary maker", updated: "2026-12-23T19:30:00+00:00" },
   { file: "2026-12-14-A3-opening-closing-checks.md", slug: "opening-and-closing-checks", published: "2026-12-16T08:09:24+00:00", alt: "A list of opening checks, the first three ticked", checks: ["Opening checks", "Closing checks"], plain: ["Food preparation areas are clean and disinfected; cleaning done according to the schedule"] },
   { file: "2026-12-14-A4-sfbb-cleaning-schedule.md", slug: "cleaning-schedule", published: "2026-12-16T08:09:24+00:00", alt: "A cleaning schedule entry for a work surface: cleaned after use, with the method in steps" },
   { file: "2026-12-14-A5-food-hygiene-inspection-checklist.md", slug: "food-hygiene-inspection-checklist", published: "2026-12-16T08:09:24+00:00", alt: "The three areas an officer checks: handling food, the premises and managing food safety", ticks: ["A checklist built from those three areas"], areas: "A checklist built from those three areas" },

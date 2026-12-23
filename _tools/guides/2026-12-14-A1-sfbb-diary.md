@@ -5,7 +5,7 @@ Meta description (142 characters): Make your Safer food, better business diary: 
 
 Checked on: 13 December 2026
 
-## The short answer
+## What to write in your SFBB diary
 
 This is what goes in your Safer food, better business diary. Each day, the manager (or the person they hand the diary to) ticks that the opening checks and the closing checks were done, signs to say the safe methods were followed and supervised, and writes down anything that went wrong or changed and what was done about it. If nothing unusual happened, there is nothing more to write that day. The Food Standards Agency (FSA) says the diary "should take about one minute a day to complete, unless you have something special to write down".
 
