@@ -12,6 +12,19 @@
    The rules are the ones the home page's SFBB band used until Phase 2a
    (SFBB Phase 1b): each value trimmed, 100 characters at most, gclid 200.
 
+   When the page's own address carries none of those tags (Phase 3, December
+   2026), each link says instead which of our pages and buttons it is:
+   utm_source=rellony, utm_medium=site, utm_campaign=<page>.<button>, for
+   example home.hero or sfbb-diary.article-aside, so the weekly funnel report
+   can count where visitors start. An advert's or a partner's tags always win.
+   <button> is the link's data-start. <page> is home, guides for the hub, and
+   otherwise the folder name in the page's canonical link: read from the page
+   itself, never from the address bar. The 404 page, the only one without a
+   canonical, is served at whatever address the visitor typed, so it is always
+   not-found; a canonical of any other shape gives other. Without this file
+   (scripts off, or a page without it), the plain link works as before and the
+   report says "not known".
+
    2. The header. styles.css keeps it on screen. On phones (below 37.5rem, the
    same line as in the CSS) it hides while the reader scrolls down and comes
    back as soon as they scroll up. The first Tab brings it back for the rest of
@@ -39,9 +52,28 @@
       var v = (q.get(k) || '').trim();
       if (v) keep.set(k, v.slice(0, k === 'gclid' ? 200 : 100));
     });
-    if (!keep.toString()) return;
     var links = document.querySelectorAll('a[data-start]');
-    for (var i = 0; i < links.length; i++) links[i].href = '/rescue/start/?' + keep.toString();
+    if (keep.toString()) {
+      for (var i = 0; i < links.length; i++) links[i].href = '/rescue/start/?' + keep.toString();
+      return;
+    }
+    /* Our own page and button. The page's name comes from its canonical
+       link, written in the page, never from the address bar. */
+    var c = document.querySelector('link[rel="canonical"]');
+    var at = c ? c.getAttribute('href') || '' : '';
+    var m = /^https:\/\/rellony\.com\/(?:safer-food-better-business\/)?([a-z0-9-]{1,40})\/$/.exec(at);
+    var page = !c ? 'not-found'
+      : at === 'https://rellony.com/' ? 'home'
+      : at === 'https://rellony.com/safer-food-better-business/' ? 'guides'
+      : m ? m[1] : 'other';
+    for (var j = 0; j < links.length; j++) {
+      var button = links[j].getAttribute('data-start') || '';
+      var own = new URLSearchParams();
+      own.set('utm_source', 'rellony');
+      own.set('utm_medium', 'site');
+      own.set('utm_campaign', page + '.' + (/^[a-z0-9-]{1,30}$/.test(button) ? button : 'other'));
+      links[j].href = '/rescue/start/?' + own.toString();
+    }
   } catch (e) {}
 })();
 
