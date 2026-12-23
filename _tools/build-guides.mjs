@@ -63,9 +63,17 @@ const imageOf = (g, kind) => `/${SHARE}/${g.slug}-${kind}.jpg`;
 // areas: a section where three bold lines each name a list; each becomes a card.
 // checks: the sections where every ### is a check: a card with "What it means:" and "If it fails:" side by
 // side. The script stops if a check lacks either, unless its heading is in plain: then its text is one piece.
+// tool (Phase 4): a file here in _tools/ that goes between the olive band and the article, full width, with
+// script, the one script that makes it work (loaded with defer on this page only; add it to VERSIONED in
+// sync-chrome.mjs). The page's <head> hides the tool without scripts; the file brings its own line for that.
+// label: a word on the hub's card, after its number: "02 · Free diary maker · 6 min read".
+// updated: when the page last changed in a way that counts (the tool went live), in published's format. The
+// JSON-LD's dateModified is the latest of published, updated and the "Checked on" day, and the sitemap's
+// lastmod for the page may not be earlier than updated.
 const GUIDES = [
   { file: "2026-12-14-A2-how-to-fill-in-sfbb.md", slug: "how-to-fill-in", published: "2026-12-16T08:09:24+00:00", alt: "The Safe method completion record, with Hot holding ticked as not relevant" },
-  { file: "2026-12-14-A1-sfbb-diary.md", slug: "sfbb-diary", published: "2026-12-16T08:09:24+00:00", alt: "A week in the diary, with opening and closing checks ticked and one problem written down", ticks: ["The opening checks", "The closing checks"], pair: ["The opening checks", "The closing checks"] },
+  { file: "2026-12-14-A1-sfbb-diary.md", slug: "sfbb-diary", published: "2026-12-16T08:09:24+00:00", alt: "A week in the diary, with opening and closing checks ticked and one problem written down", ticks: ["The opening checks", "The closing checks"], pair: ["The opening checks", "The closing checks"],
+    tool: "diary-maker.html", script: "/diary.js", label: "Free diary maker", updated: "2026-12-23T17:00:00+00:00" },
   { file: "2026-12-14-A3-opening-closing-checks.md", slug: "opening-and-closing-checks", published: "2026-12-16T08:09:24+00:00", alt: "A list of opening checks, the first three ticked", checks: ["Opening checks", "Closing checks"], plain: ["Food preparation areas are clean and disinfected; cleaning done according to the schedule"] },
   { file: "2026-12-14-A4-sfbb-cleaning-schedule.md", slug: "cleaning-schedule", published: "2026-12-16T08:09:24+00:00", alt: "A cleaning schedule entry for a work surface: cleaned after use, with the method in steps" },
   { file: "2026-12-14-A5-food-hygiene-inspection-checklist.md", slug: "food-hygiene-inspection-checklist", published: "2026-12-16T08:09:24+00:00", alt: "The three areas an officer checks: handling food, the premises and managing food safety", ticks: ["A checklist built from those three areas"], areas: "A checklist built from those three areas" },
@@ -285,6 +293,7 @@ function parse(g) {
   const words = blocks.flatMap((b) => b.items ?? [b.html]).join(" ").replace(/<[^>]+>/g, "").split(/\s+/).filter(Boolean).length;
   return {
     ...g, h1, h1Plain: curly(h1Text), title: `${curly(suggested)} · Rellony`, description: curly(description), marks,
+    toolHtml: g.tool ? read(`_tools/${g.tool}`) : "",
     checked: `${on[3]}-${two(month)}-${on[1].padStart(2, "0")}`, checkedText: `${on[1]} ${on[2]} ${on[3]}`,
     number: two(GUIDES.indexOf(g) + 1), minutes: Math.ceil(words / WORDS_A_MINUTE), sections, cta, sources,
   };
@@ -319,7 +328,7 @@ function jsonLd(a) {
   // both are UTC in one format, so the later one is also the greater string
   const published = a.published;
   const checkedAt = `${a.checked}T00:00:00+00:00`;
-  const modified = published === TODO || checkedAt > published ? checkedAt : published;
+  const modified = published === TODO ? checkedAt : [checkedAt, published, a.updated].filter(Boolean).sort().at(-1);
   const url = SITE + addressOf(a);
   const data = {
     "@context": "https://schema.org",
@@ -455,7 +464,9 @@ function page(a, all) {
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/home.css">
 <link rel="stylesheet" href="/guides.css">
-<script src="/guides.js" defer></script>
+<script src="/guides.js" defer></script>${a.script ? `
+<script src="${a.script}" defer></script>` : ""}${a.toolHtml ? `
+<noscript><style>.g-maker { display: none; }</style></noscript>` : ""}
 <script type="application/ld+json">
 ${jsonLd(a)}
 </script>
@@ -466,7 +477,7 @@ ${jsonLd(a)}
 <!-- site-header:start -->
 <!-- site-header:end -->
 
-<main id="main" class="g-page">
+<main id="main" class="g-page${a.toolHtml ? " g-page--tool" : ""}">
 <article>
   <header class="g-hero h-on-olive">
     <div class="g-shell g-grid">
@@ -484,7 +495,7 @@ ${jsonLd(a)}
     </div>
   </header>
 
-  <div class="g-shell g-grid g-main">
+${a.toolHtml ? `${a.toolHtml}\n` : ""}  <div class="g-shell g-grid g-main">
   <aside class="g-aside">
     <div class="g-aside__in">
       <nav class="g-toc" aria-labelledby="toc-h">
@@ -565,6 +576,10 @@ for (const g of GUIDES) {
   if (!fs.existsSync(path.join(tools, "guides", g.file))) stop(`_tools/guides/${g.file}: missing`);
   if (g.published !== TODO && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$/.test(g.published)) stop(`GUIDES, ${g.slug}: published must be YYYY-MM-DDThh:mm:ss+00:00`);
   if (typeof g.alt !== "string" || !g.alt.trim()) stop(`GUIDES, ${g.slug}: alt is missing or empty (the text of its share image)`);
+  if (g.updated !== undefined && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$/.test(g.updated)) stop(`GUIDES, ${g.slug}: updated must be YYYY-MM-DDThh:mm:ss+00:00`);
+  if (g.tool !== undefined && (!/^[a-z0-9-]+\.html$/.test(g.tool) || !fs.existsSync(path.join(tools, g.tool)))) stop(`GUIDES, ${g.slug}: the tool _tools/${g.tool} is missing`);
+  if (g.tool !== undefined && !/^\/[a-z0-9-]+\.js$/.test(g.script ?? "")) stop(`GUIDES, ${g.slug}: a tool needs its script, as "/name.js"`);
+  if (g.script !== undefined && !fs.existsSync(path.join(root, g.script.slice(1)))) stop(`GUIDES, ${g.slug}: the script ${g.script} is missing`);
   for (const kind of ["og", ...ARTICLE_IMAGES]) {
     if (!shared.has(imageOf(g, kind).slice(SHARE.length + 2))) stop(`GUIDES, ${g.slug}: the image ${imageOf(g, kind)} is missing from /${SHARE}/ (its name comes from the slug, letter case included)`);
   }
@@ -595,7 +610,12 @@ for (const a of guides) {
   if (!sitemap.includes(`<loc>${SITE}${addressOf(a)}</loc>`)) missing.push(`${addressOf(a)}: not in sitemap.xml`);
   if (!hub.includes(`<a href="${addressOf(a)}">${a.h1}</a>`)) missing.push(`${addressOf(a)}: no card with its title on the hub`);
   const card = hub.split("<li ").find((x) => x.includes(`<a href="${addressOf(a)}">`)) ?? "";
-  if (!new RegExp(`>${a.number} · (Start here · )?${a.minutes} min read<`).test(card)) missing.push(`${addressOf(a)}: its card on the hub doesn't say "${a.number} · ${a.minutes} min read"`);
+  const label = a.label ? `${a.label} · ` : "";
+  if (!new RegExp(`>${a.number} · ${a.label ? label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : "(Start here · )?"}${a.minutes} min read<`).test(card)) missing.push(`${addressOf(a)}: its card on the hub doesn't say "${a.number} · ${label}${a.minutes} min read"`);
+  if (a.updated) {
+    const lastmod = new RegExp(`<loc>${SITE}${addressOf(a)}</loc>\\s*<lastmod>(\\d{4}-\\d{2}-\\d{2})</lastmod>`).exec(sitemap);
+    if (lastmod && lastmod[1] < a.updated.slice(0, 10)) missing.push(`sitemap.xml: the lastmod of ${addressOf(a)} is earlier than its updated, ${a.updated.slice(0, 10)}`);
+  }
   if (a.published === TODO) missing.push(`${a.slug}: published is still ${TODO}`);
 }
 if (!hub.includes(`>Guides · ${guides.length}<`)) missing.push(`the hub doesn't say "Guides · ${guides.length}"`);

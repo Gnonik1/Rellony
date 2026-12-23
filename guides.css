@@ -283,11 +283,215 @@
 .g-go { display: inline-flex; align-items: center; gap: 0.625rem; margin-top: auto; font: 600 0.9375rem/1 var(--display); color: var(--base); }
 .g-hub .g-cta { margin-top: 3.5rem; }
 
+/* The diary maker (Phase 4, December 2026) ----------------------------------
+   On the SFBB diary guide only (main.g-page--tool), full width over the foot of
+   the olive band; the article starts under it. Built from the approved canvas
+   "SFBB diary maker". /diary.js makes it work; without scripts the page's head
+   hides it and a line with the FSA's own diary shows instead.
+
+   The preview is a picture of paper, so it has the printed cover's colours:
+   the ones diary-pdf.mjs draws with (--cv-*), in Helvetica as in the PDF, sized
+   in cqw of the sheet as cover.dc.html is. The week is the FSA's own page as a
+   picture (week-page.webp, made by Rellony-rescue's tools/diary-preview), with
+   the date over its box in an SVG in the PDF's own units, so it lands where
+   the PDF puts it at any size. Browsers without cqw (iOS before 16) don't
+   get the preview at all. */
+.g-page--tool .g-maker { position: relative; margin-top: -3.75rem; }
+.g-page--tool .g-main { margin-top: 3.5rem; }
+.g-maker__card {
+  display: grid;
+  background: var(--h-sheet);
+  border: 1px solid rgba(74, 62, 38, 0.10); border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(28, 26, 21, 0.04), 0 2px 6px rgba(28, 26, 21, 0.035), 0 24px 48px -20px rgba(28, 26, 21, 0.22);
+}
+.g-maker__side { display: flex; flex-direction: column; min-width: 0; padding: 1.625rem 1.25rem 1.75rem; }
+.g-maker__form,
+.g-maker__ready,
+.g-maker__failed { display: flex; flex-direction: column; gap: 1.625rem; flex: 1; }
+.g-maker__ready, .g-maker__failed { gap: 1.5rem; }
+:where(.g-maker) p { margin: 0; }
+.g-maker__head h2 {
+  margin-top: 0.75rem;
+  font: 700 clamp(1.625rem, 2.5vw, 2.125rem)/1.1 var(--display); letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.g-maker__head h2:focus { outline: none; }
+.g-maker__head h2:focus-visible { outline: 2px solid var(--paper-ink); outline-offset: 4px; }
+.g-maker__lede { margin-top: 0.75rem; max-width: 28.75rem; font-size: 1.0625rem; line-height: 1.6; color: var(--paper-soft); text-wrap: balance; }
+
+/* the fields */
+.g-maker__field { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.g-maker__field > label,
+.g-maker__lengths legend { padding: 0; font: 600 0.9375rem/1.3 var(--text); color: var(--paper-ink); }
+.g-maker__lengths { display: block; }
+.g-maker__lengths legend { margin-bottom: 0.5rem; }
+.g-maker input[type="text"],
+.g-maker input[type="date"] {
+  display: block; width: 100%; height: 3.25rem; min-height: 0; margin: 0; padding: 0 1rem;
+  font: 400 1.0625rem/1.2 var(--text); color: var(--paper-ink);
+  background: var(--paper-well);
+  border: 1px solid var(--line-paper-firm); border-radius: var(--r-input);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+/* iOS sets a date's text in the middle, and an empty one has no height */
+.g-maker input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+@media (hover: hover) and (pointer: fine) { .g-maker input[type="date"]:hover { border-color: var(--paper-soft); } }
+.g-maker input[type="date"]:focus { outline: none; border-color: var(--paper-ink); box-shadow: inset 0 0 0 1px var(--paper-ink); }
+.g-maker input[aria-invalid="true"] { border-color: var(--contradicted-paper); }
+.g-maker input[aria-invalid="true"]:focus { box-shadow: inset 0 0 0 1px var(--contradicted-paper); }
+.g-maker__note { font-size: 0.9375rem; line-height: 1.45; color: var(--paper-soft); }
+.g-maker__msg { font-size: 0.9375rem; line-height: 1.45; font-weight: 500; color: var(--contradicted-paper); }
+
+/* How long: four radio buttons, drawn as tiles */
+.g-maker__tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+.g-maker__tile { position: relative; display: block; cursor: pointer; }
+.g-maker__tile input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.g-maker__face {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4375rem;
+  min-height: 4rem;
+  border: 1px solid var(--line-paper-firm); border-radius: 10px;
+  background: var(--paper-well); color: var(--paper-ink);
+  font: 500 0.8125rem/1 var(--text);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.g-maker__n { font: 700 1.25rem/1 var(--display); }
+@media (hover: hover) { .g-maker__tile:hover input:not(:checked) + .g-maker__face { border-color: var(--paper-soft); } }
+.g-maker__tile input:checked + .g-maker__face { background: var(--base); border-color: var(--base); box-shadow: inset 0 0 0 1px var(--base); color: var(--vellum); }
+.g-maker__tile input:focus-visible + .g-maker__face { outline: 2px solid var(--paper-ink); outline-offset: 3px; }
+
+/* Add your own checks: closed until asked for */
+.g-maker__own { border-block: 1px solid var(--line-paper); }
+.g-maker__own summary {
+  display: flex; align-items: center; gap: 0.75rem;
+  min-height: 3.25rem; cursor: pointer; list-style: none;
+  font: 600 0.9375rem/1.3 var(--text);
+}
+.g-maker__opt { font-weight: 400; color: var(--paper-soft); }
+.g-maker__own summary svg { width: 16px; height: 16px; margin-left: auto; color: var(--base); transition: transform 0.2s var(--h-ease); }
+.g-page .g-maker__own[open] > summary svg { transform: rotate(45deg); }
+.g-maker__checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); gap: 0.75rem; padding: 0.25rem 0 1.25rem; }
+.g-maker__checks .g-maker__field { gap: 0.375rem; }
+.g-maker__checks .g-maker__field > label { font-weight: 400; }
+.g-maker__checks input[type="text"] { height: 3rem; padding: 0 0.875rem; font-size: 1rem; }
+
+/* Make my diary; while it is made, the button says so and turns */
+.g-maker__go { display: flex; flex-direction: column; gap: 0.875rem; margin-top: auto; }
+.g-maker__make { width: 100%; min-height: 3.5rem; padding: 0 1.5rem; border: 0; font: 600 1.0625rem/1.25 var(--display); cursor: pointer; }
+.g-maker__make.is-busy { cursor: progress; }
+.g-maker__make.is-busy::before {
+  content: ""; flex: none; width: 1em; height: 1em; margin-right: 0.625rem;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: g-turn 0.8s linear infinite;
+}
+@keyframes g-turn { to { transform: rotate(1turn); } }
+.g-maker__go .g-maker__note { text-align: center; }
+
+/* Ready, and Not made */
+.g-maker__saved { display: flex; align-items: center; gap: 0.625rem; color: var(--confirmed-paper); }
+.g-maker__saved svg { width: 18px; height: 18px; stroke-width: 2.4; }
+.g-maker__oops { color: var(--contradicted-paper); }
+.g-maker__inside { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line-paper); }
+.g-maker__inside li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.8125rem 0; border-bottom: 1px solid var(--line-paper); }
+.g-maker__inside li span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }
+.g-maker__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem; }
+.g-maker__actions .h-btn { min-height: 3rem; padding: 0 1.375rem; border: 0; font: 600 0.9375rem/1 var(--display); cursor: pointer; }
+.g-maker__outline { background: transparent; color: var(--olive-ink); box-shadow: inset 0 0 0 1px var(--line-paper-firm); }
+@media (hover: hover) { .g-maker__outline:hover { background: var(--paper-wash-firm); } }
+.g-maker__outline:active { background: var(--press-paper); }
+.g-maker__plain {
+  display: inline-flex; align-items: center; min-height: 3rem; padding: 0 0.75rem;
+  border: 0; background: none; color: var(--olive-ink); cursor: pointer;
+  font: 600 0.9375rem/1.2 var(--display); text-decoration: underline; text-underline-offset: 4px;
+}
+@media (hover: hover) { .g-maker__plain:hover { color: var(--paper-ink); text-decoration-thickness: 2px; } }
+.g-maker__next { margin-top: auto; padding: 1.625rem clamp(1.25rem, 2vw, 1.75rem); border-radius: 14px; background: var(--base); color: var(--bone); }
+.g-maker__ask { font: 700 1.375rem/1.2 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+.g-maker__next .g-maker__ask + p { margin: 0.75rem 0 1.25rem; font-size: 1rem; line-height: 1.6; color: var(--sage); text-wrap: pretty; }
+.g-maker__start { min-height: 3rem; padding: 0 1.375rem; gap: 0.625rem; font: 600 0.9375rem/1 var(--display); }
+.g-maker__start svg { width: 16px; height: 16px; }
+
+/* The preview: a stack of paper, then the arrows */
+.g-maker__preview {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.375rem;
+  min-width: 0; padding: 1.75rem 1rem;
+  background: var(--h-band);
+}
+.g-maker__stack { position: relative; width: min(100%, 31.25rem); }
+.g-maker__stack::before,
+.g-maker__stack::after {
+  content: ""; position: absolute; inset: 0;
+  background: var(--paper-well); border-radius: 3px;
+  box-shadow: 0 1px 2px rgba(28, 26, 21, 0.10), 0 14px 30px -14px rgba(28, 26, 21, 0.28);
+}
+.g-maker__stack::before { transform: translate(12px, 10px) rotate(1.6deg); }
+.g-maker__stack::after { transform: translate(5px, 5px) rotate(0.7deg); }
+.g-maker__sheet {
+  position: relative; z-index: 1;
+  aspect-ratio: 210 / 297; overflow: hidden;
+  background: var(--paper-well); border-radius: 3px;
+  box-shadow: 0 1px 2px rgba(28, 26, 21, 0.12), 0 18px 40px -18px rgba(28, 26, 21, 0.35);
+  container-type: inline-size;
+}
+.g-maker__week { position: absolute; inset: 0; }
+.g-maker__week img { display: block; width: 100%; height: 100%; }
+/* the date, drawn at the PDF's own place in the page's own units (diary-preview.mjs checks the numbers) */
+.g-maker__week svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: none; }
+.g-maker__nav { display: flex; align-items: center; gap: 0.875rem; margin-top: 0.625rem; }
+.g-maker__arrow {
+  display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0;
+  border: 1px solid var(--line-paper-firm); border-radius: 999px;
+  background: transparent; color: var(--base); cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.g-maker__arrow svg { width: 18px; height: 18px; }
+@media (hover: hover) { .g-maker__arrow:not([aria-disabled="true"]):hover { background: var(--paper-wash-firm); } }
+.g-maker__arrow[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+.g-maker__where { min-width: 8.25rem; text-align: center; font: 600 0.9375rem/1.3 var(--text); font-variant-numeric: tabular-nums; }
+
+/* the cover, as diary-pdf.mjs draws it */
+.g-cover {
+  --cv-ink: #1C1A15; --cv-olive: #454B37; --cv-olive2: #3A4030; --cv-muted: #5C584C; --cv-rule: #B9B7AA; --cv-tint: #EEF0E7;
+  display: flex; flex-direction: column;
+  height: 100%; overflow: hidden; padding: 9cqw 8.5cqw 6.5cqw;
+  font-family: Helvetica, Arial, sans-serif; color: var(--cv-ink);
+}
+.g-cover__kicker { font: 700 2.7cqw/1.2 Helvetica, Arial, sans-serif; color: var(--cv-olive); }
+.g-cover__name { margin-top: 2.6cqw; font: 700 10.5cqw/1.02 Helvetica, Arial, sans-serif; letter-spacing: -0.025em; text-wrap: balance; overflow-wrap: anywhere; }
+.g-cover__blank { margin-top: 11cqw; font-size: 2.1cqw; line-height: 1.3; color: var(--cv-muted); }
+.g-cover__line { display: block; margin-bottom: 1.2cqw; border-bottom: 0.25cqw solid var(--cv-ink); }
+.g-cover__range { margin-top: 3cqw; font-size: 3.5cqw; line-height: 1.3; color: var(--cv-olive2); }
+.g-cover__table { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.25fr); margin-top: 7cqw; border-top: 0.3cqw solid var(--cv-olive); }
+.g-cover[data-rows="many"] .g-cover__table { margin-top: 4.5cqw; }
+.g-cover__head { grid-column: 1 / 5; padding: 1.4cqw 0; font: 700 1.95cqw/1.3 Helvetica, Arial, sans-serif; color: var(--cv-olive); }
+.g-cover__head.g-cover__review { grid-column: auto; padding-left: 1.6cqw; }
+.g-cover__rows { display: contents; }
+.g-cover__cell {
+  display: flex; align-items: center; gap: 1.2cqw;
+  padding: 1.9cqw 0; border-top: 0.12cqw solid var(--cv-rule);
+  font-size: 2.35cqw; line-height: 1.2; white-space: nowrap;
+}
+.g-cover[data-rows="some"] .g-cover__cell { padding-block: 1.3cqw; }
+.g-cover[data-rows="many"] .g-cover__cell { padding-block: 0.8cqw; }
+.g-cover__cell.g-cover__review { padding-left: 1.6cqw; background: var(--cv-tint); }
+.g-cover__cell.g-cover__none { background: none; }
+.g-cover__box { flex: none; width: 2cqw; height: 2cqw; border: 0.2cqw solid var(--cv-olive); border-radius: 0.3cqw; }
+.g-cover__tick { margin-top: 1.8cqw; font-size: 1.95cqw; line-height: 1.4; color: var(--cv-muted); }
+.g-cover__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 4cqw; margin-top: auto; padding-top: 3cqw; border-top: 0.12cqw solid var(--cv-rule); }
+.g-cover__foot img { display: block; width: 27cqw; height: auto; }
+.g-cover__foot p { text-align: right; font-size: 2.35cqw; line-height: 1.4; }
+.g-cover__legal { margin-top: 2.6cqw; font-size: 1.5cqw; line-height: 1.5; color: var(--cv-muted); }
+
+.g-maker__under { margin-top: 1.375rem; font-size: 0.9375rem; line-height: 1.55; color: var(--paper-soft); }
+.g-maker__nojs { position: relative; margin-top: -3.75rem; }
+.g-maker__nojs .g-card { margin: 0; padding: 1.375rem 1.5rem; font-size: 1.0625rem; line-height: 1.6; }
+
 /* Phones: the cards run a little wider than the band's text, and the text of
    the page lines up with it ------------------------------------------------- */
 @media (max-width: 37.49rem) {
-  .g-main { padding-inline: 1rem; }
-  .g-sec > .g-h2, .g-sec > .g-text, .g-pair__rest > .g-text, .g-sources, .g-related h2 { margin-inline: 0.25rem; }
+  .g-main, .g-maker, .g-maker__nojs { padding-inline: 1rem; }
+  .g-sec > .g-h2, .g-sec > .g-text, .g-pair__rest > .g-text, .g-sources, .g-related h2, .g-maker__under { margin-inline: 0.25rem; }
+  .g-maker__plain { padding-inline: 0; }   /* on its own line it starts where the text does */
 }
 
 @media (min-width: 37.5rem) {
@@ -302,6 +506,19 @@
   .g-first { grid-column: 1 / -1; }
   .g-cta { padding: 2.5rem; }
   .g-cta__btn { width: auto; min-height: 2.75rem; }
+  .g-maker__side { padding: 2.25rem 2.5rem 2.5rem; }
+  .g-maker__preview { padding: 2.5rem 2rem 1.75rem; }
+}
+/* the form and the preview side by side, each at least 420px as on the canvas */
+@media (min-width: 58rem) {
+  .g-maker__card { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-maker__side { padding: clamp(2.25rem, 3.4vw, 3rem); }
+  .g-maker__preview { padding: clamp(2.25rem, 3.4vw, 3rem) clamp(1.5rem, 3vw, 2.75rem) 1.75rem; }
+}
+/* without container units (iOS before 16) the cover would come out broken: no preview, the form alone */
+@supports not (width: 1cqw) {
+  .g-maker__preview { display: none; }
+  .g-maker__card { grid-template-columns: minmax(0, 1fr); }
 }
 @media (min-width: 48rem) {
   /* padding as in the CTA. At this width, and at 43.375rem from 64rem, all five
@@ -333,6 +550,10 @@
   .g-body :is(section, details)[id] { scroll-margin-top: 2rem; }
   .g-fold { display: none; }
   .g-aside { display: block; padding-top: 8.75rem; }
+  .g-page--tool .g-maker, .g-maker__nojs { margin-top: -7rem; }
+  .g-page--tool .g-main { margin-top: 5rem; }
+  .g-page--tool .g-aside { padding-top: 0; }
+  .g-maker__under { margin-top: 1.5rem; }
   /* the header, and 24px. On a low screen the list scrolls inside, so that the
      card under it stays on screen. */
   .g-aside__in { position: sticky; top: calc(6.5rem + 1px); display: flex; flex-direction: column; max-height: calc(100vh - 8rem); }
@@ -421,6 +642,9 @@
   .g-meta::before { animation: none; }
   .g-link, .g-toc ol::before, .g-more { transition: none; }
   .g-link:hover { transform: none; }
+  /* the ring in the button stands still: the words say what is happening */
+  .g-maker__make.is-busy::before { animation: none; border-right-color: currentColor; opacity: 0.5; }
+  .g-maker__face, .g-maker__own summary svg, .g-maker__arrow, .g-maker input { transition: none; }
 }
 
 /* On paper: the article alone, its title in ink and its sources open */
@@ -429,7 +653,8 @@
   .g-hero, .g-h1, .g-hero .g-mono, .g-crumbs a { color: var(--paper-ink); }
   .g-main { margin-top: 0; }
   .g-grid { display: block; }
-  .g-aside, .g-fold, .g-more, .g-cta, .g-related { display: none; }
+  .g-aside, .g-fold, .g-more, .g-cta, .g-related, .g-maker, .g-maker__nojs { display: none; }
+  .g-page--tool .g-main { margin-top: 0; }
   .g-card { box-shadow: none; }
   .g-check { break-inside: avoid; }
   .g-sources details::details-content { content-visibility: visible; }

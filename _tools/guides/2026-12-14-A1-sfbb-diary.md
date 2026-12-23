@@ -1,7 +1,7 @@
-# SFBB diary: what to write every day
+# SFBB diary: make yours, and what to write in it
 
-Suggested title (35 characters): SFBB diary: what to write every day
-Meta description (145 characters): What to write in your Safer food, better business diary each day: opening and closing checks, problems and what you did, and the 4-weekly review.
+Suggested title (47 characters): SFBB diary: make yours free, dated week by week
+Meta description (142 characters): Make your Safer food, better business diary: the FSA's own pages, dated for your weeks, as a free PDF. Then see what to write in it every day.
 
 Checked on: 13 December 2026
 

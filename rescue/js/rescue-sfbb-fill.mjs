@@ -66,8 +66,9 @@ function daFontSize(field) {
  * Choose a font size so the text fits the field's box (pdf-lib's auto-size is unreliable for multiline
  * fields). Starts at the pack's own size (or 9 pt), never below 6 pt. If it still doesn't fit, the text
  * is cut at a word boundary and reported, so the generator can shorten it.
+ * Also used by the free diary maker (the site's diary-pdf.mjs) for the dates and the owner's own checks.
  */
-function fitText(field, font, text) {
+export function fitText(field, font, text) {
   const rect = field.acroField.getWidgets()[0].getRectangle();
   const pad = 2;
   const bounds = { x: pad, y: pad, width: Math.max(1, rect.width - 2 * pad - 2), height: Math.max(1, rect.height - 2 * pad) };

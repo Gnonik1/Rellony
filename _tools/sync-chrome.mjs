@@ -73,7 +73,7 @@ const BLOCKS = [
 const SECTIONS = ["/safer-food-better-business/"];
 const HERE = '<span class="rl-menu__here">You are here</span>';
 
-const VERSIONED = ["styles.css", "home.css", "guides.css", "rescue/rescue.css", "site.js", "home.js", "guides.js"];
+const VERSIONED = ["styles.css", "home.css", "guides.css", "rescue/rescue.css", "site.js", "home.js", "guides.js", "diary.js"];
 const SITE_JS_LINE = '<script src="/site.js" defer></script>\n';
 
 const lf = (s) => s.replace(/\r\n/g, "\n");

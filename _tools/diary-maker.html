@@ -1,0 +1,142 @@
+  <!-- The free diary maker (Phase 4, December 2026): _tools/build-guides.mjs puts this file here, between the
+       olive band and the article, on the SFBB diary guide only. /diary.js makes it work; without scripts the
+       head's <noscript> hides it, and the line under it shows instead. Nothing typed here leaves the device. -->
+  <section class="g-maker g-shell" id="diary-maker" aria-labelledby="make-h">
+    <div class="g-maker__card">
+      <div class="g-maker__side">
+        <form class="g-maker__form" id="dm-form" method="dialog" novalidate>
+          <div class="g-maker__head">
+            <p class="g-mono">Free · no account</p>
+            <h2 id="make-h" tabindex="-1">Your diary, dated and ready to print</h2>
+            <p class="g-maker__lede">The FSA’s own diary pages, with your weeks already filled in.</p>
+          </div>
+
+          <div class="g-maker__field">
+            <label for="dm-name">Business name</label>
+            <input id="dm-name" type="text" maxlength="60" autocomplete="organization" spellcheck="false" aria-describedby="dm-name-msg">
+            <p class="g-maker__msg" id="dm-name-msg" hidden></p>
+          </div>
+
+          <div class="g-maker__field">
+            <label for="dm-from">Start in the week of</label>
+            <input id="dm-from" type="date" aria-describedby="dm-from-note">
+            <p class="g-maker__note" id="dm-from-note">First page: Monday 4 January 2027</p>
+          </div>
+
+          <fieldset class="g-maker__field g-maker__lengths">
+            <legend>How long</legend>
+            <div class="g-maker__tiles">
+              <label class="g-maker__tile"><input type="radio" name="dm-weeks" value="4"><span class="g-maker__face"><span class="g-maker__n">4</span> <span>weeks</span></span></label>
+              <label class="g-maker__tile"><input type="radio" name="dm-weeks" value="12" checked><span class="g-maker__face"><span class="g-maker__n">12</span> <span>weeks</span></span></label>
+              <label class="g-maker__tile"><input type="radio" name="dm-weeks" value="26"><span class="g-maker__face"><span class="g-maker__n">26</span> <span>weeks</span></span></label>
+              <label class="g-maker__tile"><input type="radio" name="dm-weeks" value="52"><span class="g-maker__face"><span class="g-maker__n">52</span> <span>weeks</span></span></label>
+            </div>
+          </fieldset>
+
+          <details class="g-maker__own" id="dm-own">
+            <summary>Add your own checks <span class="g-maker__opt">optional</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></summary>
+            <div class="g-maker__checks">
+              <div class="g-maker__field">
+                <label for="dm-open-1">Opening check</label>
+                <input id="dm-open-1" type="text" maxlength="100" autocomplete="off" aria-describedby="dm-open-1-msg">
+                <p class="g-maker__msg" id="dm-open-1-msg" hidden></p>
+              </div>
+              <div class="g-maker__field">
+                <label for="dm-close-1">Closing check</label>
+                <input id="dm-close-1" type="text" maxlength="100" autocomplete="off" aria-describedby="dm-close-1-msg">
+                <p class="g-maker__msg" id="dm-close-1-msg" hidden></p>
+              </div>
+              <div class="g-maker__field">
+                <label for="dm-open-2">Another opening check</label>
+                <input id="dm-open-2" type="text" maxlength="100" autocomplete="off" aria-describedby="dm-open-2-msg">
+                <p class="g-maker__msg" id="dm-open-2-msg" hidden></p>
+              </div>
+              <div class="g-maker__field">
+                <label for="dm-close-2">Another closing check</label>
+                <input id="dm-close-2" type="text" maxlength="100" autocomplete="off" aria-describedby="dm-close-2-msg">
+                <p class="g-maker__msg" id="dm-close-2-msg" hidden></p>
+              </div>
+            </div>
+          </details>
+
+          <div class="g-maker__go">
+            <button class="h-btn h-btn--dark g-maker__make" type="submit" id="dm-make"><span>Make my diary</span></button>
+            <p class="g-maker__note" id="dm-pages">17-page PDF, made on your device</p>
+          </div>
+          <p class="vh" id="dm-status" role="status"></p>
+        </form>
+
+        <div class="g-maker__ready" id="dm-ready" hidden>
+          <div class="g-maker__head">
+            <p class="g-mono g-maker__saved" id="dm-saved"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Saved to your device</p>
+            <h2 id="dm-ready-h" tabindex="-1" aria-describedby="dm-saved dm-range">Your diary is ready</h2>
+            <p class="g-maker__lede" id="dm-range">4 January 2027 to 28 March 2027</p>
+          </div>
+          <ul class="g-maker__inside">
+            <li><span id="dm-in-cover">Cover, with your business name</span><span>1</span></li>
+            <li><span>Opening and closing checks</span><span>1</span></li>
+            <li><span>Weekly pages, dated</span><span id="dm-in-weeks">12</span></li>
+            <li><span>4-weekly reviews</span><span id="dm-in-reviews">3</span></li>
+          </ul>
+          <div class="g-maker__actions">
+            <button class="h-btn h-btn--dark" type="button" id="dm-again">Download again</button>
+            <button class="h-btn g-maker__outline" type="button" id="dm-cal"><span>Add <span id="dm-cal-day">22 March</span> to my calendar</span></button>
+            <button class="g-maker__plain" type="button" id="dm-change">Change it</button>
+          </div>
+          <div class="g-maker__next h-on-olive">
+            <p class="g-maker__ask">Every day, the diary asks you to sign that your safe methods were followed. Are yours written down?</p>
+            <p>The diary is free. The free check comes next: about 4 minutes, no payment. If you then want your safe methods filled in for you, it is £74.</p>
+            <a class="h-btn h-btn--light g-maker__start" href="/rescue/start/" data-start="diary-maker">Start free<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+        </div>
+
+        <div class="g-maker__failed" id="dm-error" hidden>
+          <div class="g-maker__head">
+            <p class="g-mono g-maker__oops">Not made</p>
+            <h2 id="dm-error-h" tabindex="-1" aria-describedby="dm-error-say">Your diary couldn’t be made</h2>
+            <p class="g-maker__lede" id="dm-error-say">Nothing was saved. Check your connection, then try again. Or print the FSA’s own blank diary pages.</p>
+          </div>
+          <div class="g-maker__actions">
+            <button class="h-btn h-btn--dark" type="button" id="dm-retry">Try again</button>
+            <a class="g-maker__plain" href="https://www.gov.uk/government/publications/safer-food-better-business-for-caterers">The FSA’s own diary on GOV.UK</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="g-maker__preview">
+        <div class="g-maker__stack">
+          <div class="g-maker__sheet" id="dm-page" role="img" aria-label="Preview of the cover: a line for the business name, 4 January to 28 March 2027, with a tick box for each week and each 4-weekly review.">
+            <div class="g-cover" id="dm-cover" data-rows="few">
+              <p class="g-cover__kicker">SFBB diary</p>
+              <p class="g-cover__name" id="dm-cover-name" hidden></p>
+              <div class="g-cover__blank" id="dm-cover-blank"><span class="g-cover__line"></span>Business name</div>
+              <p class="g-cover__range" id="dm-cover-range">4 January to 28 March 2027</p>
+              <div class="g-cover__table">
+                <span class="g-cover__head">Week commencing</span><span class="g-cover__head g-cover__review">4-weekly review</span>
+                <div class="g-cover__rows" id="dm-cover-rows"><span class="g-cover__cell"><span class="g-cover__box"></span>4 Jan</span><span class="g-cover__cell"><span class="g-cover__box"></span>11 Jan</span><span class="g-cover__cell"><span class="g-cover__box"></span>18 Jan</span><span class="g-cover__cell"><span class="g-cover__box"></span>25 Jan</span><span class="g-cover__cell g-cover__review"><span class="g-cover__box"></span>Review 1</span><span class="g-cover__cell"><span class="g-cover__box"></span>1 Feb</span><span class="g-cover__cell"><span class="g-cover__box"></span>8 Feb</span><span class="g-cover__cell"><span class="g-cover__box"></span>15 Feb</span><span class="g-cover__cell"><span class="g-cover__box"></span>22 Feb</span><span class="g-cover__cell g-cover__review"><span class="g-cover__box"></span>Review 2</span><span class="g-cover__cell"><span class="g-cover__box"></span>1 Mar</span><span class="g-cover__cell"><span class="g-cover__box"></span>8 Mar</span><span class="g-cover__cell"><span class="g-cover__box"></span>15 Mar</span><span class="g-cover__cell"><span class="g-cover__box"></span>22 Mar</span><span class="g-cover__cell g-cover__review"><span class="g-cover__box"></span>Review 3</span></div>
+              </div>
+              <p class="g-cover__tick">Tick off each week as you finish it.</p>
+              <div class="g-cover__foot">
+                <img src="/brand/rellony-lockup-flat.svg" alt="" width="1070" height="303" loading="lazy" decoding="async">
+                <p>Next diary from <span id="dm-cover-next">29 March 2027</span><br><strong>Make it free at rellony.com/diary</strong></p>
+              </div>
+              <p class="g-cover__legal">©Crown copyright material from “Safer food, better business” Food Standards Agency, (29 January 2020) used under the terms of the Open Government Licence v3. The diary pages are the FSA’s own; this cover is Rellony’s and was not produced by the FSA. The FSA doesn’t endorse Rellony.</p>
+            </div>
+            <div class="g-maker__week" id="dm-week" hidden>
+              <img id="dm-week-img" alt="" width="1000" height="1414" decoding="async" data-src="/safer-food-better-business/sfbb-diary/week-page.webp">
+              <svg viewBox="0 0 595.276 841.89" aria-hidden="true" focusable="false"><rect x="141.219" y="50.237" width="102.699" height="10.158" fill="#FFF3C9"/><text id="dm-week-date" x="143.219" y="57.488" font-size="8.5" font-family="Helvetica, Arial, sans-serif" fill="#000">4 January 2027</text></svg>
+            </div>
+          </div>
+        </div>
+        <div class="g-maker__nav">
+          <button class="g-maker__arrow" type="button" id="dm-prev" aria-label="Previous page" aria-controls="dm-page" aria-disabled="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+          <p class="g-maker__where" id="dm-where" aria-live="polite">Cover</p>
+          <button class="g-maker__arrow" type="button" id="dm-next" aria-label="Next page" aria-controls="dm-page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <p class="g-maker__under">We fill in the dates, your business name and your own checks. Ticks, notes and signatures stay yours, every day. The FSA doesn’t endorse Rellony. Prefer blank pages? They are <a href="https://www.gov.uk/government/publications/safer-food-better-business-for-caterers">free on GOV.UK</a>.</p>
+  </section>
+  <noscript>
+    <div class="g-shell g-maker__nojs"><p class="g-card">The diary maker needs JavaScript. The FSA’s own diary pages are <a href="https://www.gov.uk/government/publications/safer-food-better-business-for-caterers">free on GOV.UK</a>.</p></div>
+  </noscript>
